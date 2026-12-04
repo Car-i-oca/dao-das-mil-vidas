@@ -289,6 +289,7 @@ teste('combate: guarda reduz o dano e esquiva evita o golpe', () => {
     s.tecnicas.push('passo-de-garca'); s.qi = 50;
     const c = iniciarCombate(s, 'ladrao-dique');
     c.intencao = 'golpe-direto';
+    c.intencaoVista = true; // intenção lida: o inimigo não troca de movimento
     c.jogador.qi = 50;
     const antes = c.jogador.vida;
     turno(s, defesa);
