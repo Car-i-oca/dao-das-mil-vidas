@@ -124,7 +124,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
   const LUGAR_J = new THREE.Vector3(6.6, 0, 5);
   const LUGAR_I = new THREE.Vector3(9.6, 0, 5);
   const LUGAR_MEDITA = new THREE.Vector3(5.6, 0, 6);
-  let jogador: Personagem = criarPersonagem(aparenciaDaTrilha('andarilho'));
+  let jogador: Personagem = criarPersonagem({ ...aparenciaDaTrilha('andarilho'), modelo: 'ladino' });
   let reinoJogador = 0;
   let corJogador = 0x9fe6a0;
   let inimigo: Personagem | null = null;
@@ -285,7 +285,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
       const chave = `${trilha}`;
       if ((jogador.grupo.userData.trilha as string) === chave) return;
       cena.remove(jogador.grupo);
-      jogador = criarPersonagem(aparenciaDaTrilha(trilha));
+      jogador = criarPersonagem({ ...aparenciaDaTrilha(trilha), modelo: 'ladino' });
       jogador.grupo.userData.trilha = chave;
       cena.add(jogador.grupo);
       colocarMeditando();

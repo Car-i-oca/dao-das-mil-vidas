@@ -25,6 +25,15 @@ As dependências indiretas (listadas em `package-lock.json`) têm licenças perm
 
 Modelos, cenários e partículas da 2.0 são **gerados por código** em `src2/three/` (originais). A música e os efeitos sonoros da 2.0 são **sintetizados em tempo real** por `src2/audio/som.ts` (originais, nenhum arquivo de áudio). Nenhum modelo, animação, textura, som ou fonte de terceiros foi incluído até agora.
 
+### Protótipo visual 3D (branch , aguardando aprovação)
+
+| Asset | Uso | Licença | Fonte |
+|---|---|---|---|
+|  (KayKit : Adventurers Character Pack 1.0, Kay Lousberg) | personagem do jogador, com 76 animações | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 · licença: https://creativecommons.org/publicdomain/zero/1.0/ |
+|  (KayKit : Skeletons Character Pack 1.0, Kay Lousberg) | inimigo humanoide do protótipo, com 95 animações | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 · licença: https://creativecommons.org/publicdomain/zero/1.0/ |
+
+Os modelos ficam em . Atribuição não é obrigatória (a licença é CC0); o autor pede, sem exigir, o crédito a Kay Lousberg (www.kaylousberg.com), que será dado na tela de créditos.
+
 ## Android (APK)
 O APK inclui o AndroidX e o Capacitor Android (Apache-2.0 e MIT). Nenhum outro componente de terceiros.
 

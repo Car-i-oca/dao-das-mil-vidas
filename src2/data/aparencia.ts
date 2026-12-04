@@ -8,6 +8,8 @@ export interface Aparencia {
   arma: Arma;
   besta: boolean;
   escala: number;
+  /** Modelo 3D do pacote KayKit (opcional); sem ele, o personagem procedural. */
+  modelo?: string;
 }
 
 /** Aparência a partir da trilha (cores e arma de cada caminho). */

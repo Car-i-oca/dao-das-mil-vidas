@@ -78,3 +78,10 @@
 - **Medido (bot estratégico, 200 vidas):** ritmo dos reinos e vitórias iguais ao da Tarefa 2 (os eventos novos não mexem no combate).
 - **Faltou:** várias marcas (`favor-de-harin`, `contratou-o-rapaz`, `agulha-da-peregrina`...) são só memória do personagem por enquanto, sem evento que as leia; retornos extras de Yeonseong e da Estepe; tela dedicada para ver o que o personagem já viveu.
 - **Build:** `test2` 48 OK · `build` OK.
+
+## 2026-12-04 — Tarefa 4: protótipo do visual 3D (branch `feat/visual-3d`, NÃO está na main)
+- **Pacote escolhido:** KayKit (Kay Lousberg, CC0), baixado do repositório oficial no GitHub. Motivo: licença CC0 confirmada no `LICENSE.txt`, arquivos `.glb` prontos, esqueleto único com ~76 animações (ataque, bloqueio, esquiva, dano, morte, comemorar, sentar) que cobrem todas as ações do jogo. Quaternius foi descartado por ora porque os downloads dele são por pastas do Google Drive, sem link direto.
+- **Feito:** `src2/three/personagem-glb.ts` carrega o modelo, aplica material toon e contorno de tinta (o mesmo estilo do cenário) e mapeia as 12 ações (`parado`, `golpe`, `pesado`, `defesa`, `esquiva`, `foco`, `dano`, `queda`, `vitoria`, `meditar`, `andar`, `rompimento`) para as animações do pacote. Mesma interface do personagem procedural: o resto do jogo não mudou. `?visual=proc` na URL volta ao visual antigo.
+- **Prints:** `docs/renascimento/visual/antes-luta.png` e `depois-luta.png` (390×844, mesma luta). Script: `tools/e2e2/antes-depois.cjs`.
+- **Limites do protótipo:** o KayKit não tem animais, então as feras seguem procedurais (e destoam); todo inimigo humano virou o esqueleto; só uma classe de jogador (ladino); o enquadramento da câmera de luta corta um pouco o inimigo na direita; cada `.glb` pesa ~3,6–4,8 MB (dá para reduzir tirando as animações que o jogo não usa).
+- **Build:** `test2` e `build` OK na branch.

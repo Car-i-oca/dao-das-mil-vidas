@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { comTinta, toon } from './materiais';
+import { criarPersonagemGlb } from './personagem-glb';
 
 import type { Aparencia } from '../data/aparencia';
 export type { Aparencia, Arma } from '../data/aparencia';
@@ -138,7 +139,14 @@ function besta(a: Aparencia) {
   return { raiz, quadril, tronco, cabeca, pE, pD, tE, tD, cauda };
 }
 
+/** Visual novo (KayKit) por padrão; o parâmetro visual=proc na URL volta aos personagens procedurais. */
+const VISUAL_PROC = typeof location !== 'undefined' && /[?&]visual=proc/.test(location.search);
 export function criarPersonagem(a: Aparencia): Personagem {
+  if (a.modelo && !VISUAL_PROC && !a.besta) return criarPersonagemGlb(a.modelo, a);
+  return criarPersonagemProcedural(a);
+}
+
+function criarPersonagemProcedural(a: Aparencia): Personagem {
   const grupo = new THREE.Group();
   const peito = new THREE.Object3D();
   let acao: Acao = 'parado';
