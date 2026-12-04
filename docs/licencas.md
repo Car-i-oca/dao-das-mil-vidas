@@ -23,7 +23,7 @@ As dependências indiretas (listadas em `package-lock.json`) têm licenças perm
 | `three` 0.170.0 | motor 3D da 2.0 (vai dentro do jogo) | MIT | https://github.com/mrdoob/three.js |
 | `@types/three` 0.170.0 | tipos para o TypeScript (só desenvolvimento) | MIT | DefinitelyTyped |
 
-Modelos, cenários e partículas da 2.0 são **gerados por código** em `src2/three/` (originais). Nenhum modelo, animação, textura, som ou fonte de terceiros foi incluído até agora; quando entrar algum (somente CC0 ou licença livre para uso comercial), ele será listado nesta tabela com a fonte e o link da licença.
+Modelos, cenários e partículas da 2.0 são **gerados por código** em `src2/three/` (originais). A música e os efeitos sonoros da 2.0 são **sintetizados em tempo real** por `src2/audio/som.ts` (originais, nenhum arquivo de áudio). Nenhum modelo, animação, textura, som ou fonte de terceiros foi incluído até agora; quando entrar algum (somente CC0 ou licença livre para uso comercial), ele será listado nesta tabela com a fonte e o link da licença.
 
 ## Android (APK)
 O APK inclui o AndroidX e o Capacitor Android (Apache-2.0 e MIT). Nenhum outro componente de terceiros.

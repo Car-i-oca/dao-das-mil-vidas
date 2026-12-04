@@ -2,7 +2,12 @@ import { sortearEvento } from '../core/eventos';
 import {
   chanceMeridiano, chanceRompimento, custoMeridiano, meridianosAbertos, MERIDIANOS, podeRomper, qiMax, REINOS, trilhaDe,
 } from '../core/cultivo';
-import { acaoAbrirMeridiano, acaoPurificar, acaoRomper, criarLacos, dataTexto, descansar, explorar, idade, pedirEntrada, semanasViagem, trabalhar, treinar, viajar, type Resultado } from '../core/tempo';
+import { acaoAbrirMeridiano, acaoPurificar, acaoRomper, ano, criarLacos, dataTexto, descansar, explorar, fundarSeita, idade, pedirEntrada, podeFundar, semanasViagem, trabalhar, treinar, viajar, type Resultado } from '../core/tempo';
+import { NOME_SEITA, noticiasDesde, resumoDe } from '../core/mundo';
+import { atualizarCodex } from '../core/legado';
+import { CODEX } from '../data/codex';
+import { RIVAIS } from '../data/rivais';
+import { som } from '../audio/som';
 import { seitaDe, SEITAS } from '../data/seitas';
 import { NPCS, humorDe } from '../data/npcs';
 import { NOME_ATRIBUTO, type Atributo } from '../data/personagem';
@@ -17,7 +22,7 @@ const ICONES: Record<Ctx['aba'], string> = {
   lacos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c1-4 4-6 6-6s5 2 6 6M12 20c1-4 2-6 4-6s5 2 6 6"/></svg>',
   diario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 3h12l2 2v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
 };
-const NOME_ABA: Record<Ctx['aba'], string> = { jornada: 'Jornada', cultivo: 'Cultivo', lacos: 'Laços', diario: 'Diário' };
+const NOME_ABA: Record<Ctx['aba'], string> = { jornada: 'Jornada', cultivo: 'Cultivo', lacos: 'Mundo', diario: 'Diário' };
 
 const POS: Record<RegiaoId, [number, number]> = {
   estepe: [58, 44], yeonseong: [170, 70], ohak: [250, 34], lamparina: [292, 92], bambuzal: [128, 132], margens: [48, 150], cais: [150, 196], baixio: [252, 166],
@@ -58,9 +63,14 @@ function jornada(ctx: Ctx): string {
   const rotas = (Object.keys(r.rotas) as RegiaoId[])
     .map((d) => `<button class="botao" data-viajar="${d}">${esc(REGIOES[d].nome)}<small>${semanasViagem(s, d)} semana(s) de ${s.regiao === 'cais' || d === 'cais' ? 'barco' : 'estrada'}${d === 'margens' && s.reino < 2 ? ' · perigo mortal' : ''}</small></button>`)
     .join('');
+  const fundar = podeFundar(s);
+  const tutorial = !ctx.legado.tutorialVisto && ctx.legado.vidas.length === 0;
   return `
+    ${tutorial ? `<div class="quadro evento entra"><h3>Primeiros passos</h3><p>Cada ação gasta semanas ou meses: escolha bem onde gastar os anos. <b>Meditar</b> enche o Qi; na aba <b>Cultivo</b>, use o Qi para abrir meridianos e, com meridianos suficientes, tente o <b>rompimento</b> para o próximo reino. Explorar leva a lutas; entrar numa seita abre técnicas. O mundo anda sozinho enquanto você vive.</p><button class="botao" data-acao="tutorial">Entendi</button></div>` : ''}
     ${ctx.ultimo ? `<div class="quadro acontecimento entra"><p>${esc(ctx.ultimo)}</p></div>` : ''}
-    <div class="quadro corte"><h2>${esc(r.nome)}</h2><p>${esc(r.resumo)}</p></div>
+    ${ctx.noticias.length ? `<div class="quadro entra"><h3>Enquanto você esteve fora</h3>${ctx.noticias.map((n) => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
+    <div class="quadro corte"><h2>${esc(r.nome)}</h2><p>${esc(resumoDe(s, s.regiao, r.resumo))}</p></div>
+    ${!fundar ? '<button class="botao primario" data-acao="fundar">Fundar a sua própria seita<small>Encerra a vida com o final do Fundador · 150 de prata</small></button>' : ''}
     <div class="atributos">${atr}</div>
     <div class="grade">
       <button class="botao" data-treinar="corpo">Treinar o corpo<small>1 mês · Corpo</small></button>
@@ -145,7 +155,29 @@ function lacos(ctx: Ctx): string {
             .join('')
         : '<p class="dica">Ninguém importante sabe seu nome ainda.</p>'
     }</div>
+    ${mundo(ctx)}
     <div class="quadro"><h3>Reputação</h3>${reps.length ? reps.map((r) => `<p>${esc(REGIOES[r].nome)}: <b>${Math.floor(s.reputacao[r]!)}</b></p>`).join('') : '<p class="dica">Nenhuma ainda.</p>'}</div>`;
+}
+
+function mundo(ctx: Ctx): string {
+  const s = ctx.estado!;
+  const m = s.mundo;
+  const seitas = Object.entries(m.seitas)
+    .map(([id, e]) => `<p style="margin:6px 0 2px">${esc(NOME_SEITA[id].replace(/^(a|o|os) /, ''))}${e.destruida ? ' · <b>caiu</b>' : ''}</p>${e.destruida ? '' : barra('Poder', e.poder, 100, id === 'lua-afogada' ? 'corr' : 'qi')}`)
+    .join('');
+  const rivais = RIVAIS.map((mr) => {
+    const r = m.rivais.find((x) => x.id === mr.id)!;
+    const conhece = s.npcs[mr.id] !== undefined || r.vitorias + r.derrotas > 0;
+    if (!conhece) return `<div class="npc"><div><b>???</b><div class="dica">Alguém da sua geração cultiva ${esc(REGIOES[mr.regiao].em)}.</div></div></div>`;
+    const lembra = s.memorias[mr.id]?.[0];
+    return `<div class="npc"><div><b>${esc(mr.nome)}</b><div class="dica">${r.vivo ? `Reino ${r.reino} · ${esc(REGIOES[r.regiao].nome)}` : `Morreu ${esc(r.causa ?? '')}`} · duelos ${r.derrotas}×${r.vitorias}</div>${lembra ? `<div class="dica">Lembra que você ${esc(lembra)}.</div>` : ''}</div><span class="humor">${humorDe(s.npcs[mr.id] ?? 0)}</span></div>`;
+  }).join('');
+  return `<div class="quadro"><h3>O mundo</h3>${barra('Largura da Fenda', m.fenda, 100, 'corr')}
+      ${m.guerra ? '<p class="aviso-perigo">Guerra entre a Lâmina Serena e a Lua Afogada.</p>' : ''}
+      ${m.invasao && m.invasao.resultado === null ? '<p class="aviso-perigo">O Sétimo Vento cerca Yeonseong.</p>' : ''}
+      ${seitas}</div>
+    <div class="quadro"><h3>Sua geração</h3>${rivais}</div>
+    ${m.noticias.length ? `<div class="quadro"><h3>Notícias</h3>${m.noticias.slice(0, 5).map((n) => `<p><span class="etiqueta">Ano ${n.ano}</span>${esc(n.texto)}</p>`).join('')}</div>` : ''}`;
 }
 
 function diario(ctx: Ctx): string {
@@ -159,6 +191,7 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
   ctx.palco?.definirModo(ctx.aba === 'cultivo' ? 'cultivo' : 'jogo');
   ctx.palco?.definirRegiao(REGIOES[s.regiao]);
   ctx.palco?.definirJogador(trilhaDe(s), s.reino, TRILHAS[trilhaDe(s)].cor);
+  som.musica(s.regiao);
   const conteudo = { jornada, cultivo, lacos, diario }[ctx.aba](ctx);
   const podeRomperAgora = !podeRomper(s);
   app.innerHTML = `
@@ -176,15 +209,28 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
   const hud = app.querySelector<HTMLElement>('.hud')!;
   document.documentElement.style.setProperty('--hud-h', `${hud.offsetHeight}px`);
 
-  const agir = (r: Resultado) => {
+  const agir = (r: Resultado, cena?: 'treinar' | 'meditar' | 'andar' | 'estudar') => {
     if (!r.ok) {
       aviso(r.texto, 'ruim');
       return;
     }
     ctx.ultimo = r.texto;
+    ctx.noticias = [];
+    if (cena) ctx.palco?.encenar(cena);
     if (!s.combate && !s.cena) sortearEvento(s);
+    for (const id of atualizarCodex(ctx.legado, s)) aviso(`Nova página no codex: ${CODEX.find((c) => c.id === id)!.titulo}`, 'bom');
+    ctx.salvarLegado();
     ctx.salvar();
     ctx.render();
+  };
+  const ir = (d: RegiaoId) => {
+    const antes = s.mundo.visitas[d] ?? s.anoInicial;
+    const r = viajar(s, d);
+    agir(r, 'andar');
+    if (r.ok && s.regiao === d) {
+      ctx.noticias = noticiasDesde(s.mundo, d, antes).map((n) => `Ano ${n.ano}: ${n.texto}`);
+      if (ctx.noticias.length && !s.eventoPendente && !s.combate) ctx.render();
+    }
   };
   app.querySelectorAll<HTMLButtonElement>('[data-aba]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -193,16 +239,27 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
     }),
   );
   app.querySelector('[data-acao="menu"]')!.addEventListener('click', irTitulo);
-  app.querySelectorAll<HTMLButtonElement>('[data-treinar]').forEach((b) => b.addEventListener('click', () => agir(treinar(s, b.dataset.treinar as 'corpo' | 'fluxo' | 'mente'))));
-  app.querySelectorAll<HTMLButtonElement>('[data-viajar]').forEach((b) => b.addEventListener('click', () => agir(viajar(s, b.dataset.viajar as RegiaoId))));
+  app.querySelectorAll<HTMLButtonElement>('[data-treinar]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const a = b.dataset.treinar as 'corpo' | 'fluxo' | 'mente';
+      agir(treinar(s, a), a === 'corpo' ? 'treinar' : a === 'fluxo' ? 'meditar' : 'estudar');
+    }),
+  );
+  app.querySelectorAll<HTMLButtonElement>('[data-viajar]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.viajar as RegiaoId)));
   app.querySelectorAll<SVGGElement>('[data-ir]').forEach((g) =>
     g.addEventListener('click', () => {
       const d = g.dataset.ir as RegiaoId;
-      if (d) agir(viajar(s, d));
+      if (d) ir(d);
     }),
   );
-  app.querySelector('[data-acao="trabalhar"]')?.addEventListener('click', () => agir(trabalhar(s)));
-  app.querySelector('[data-acao="explorar"]')?.addEventListener('click', () => agir(explorar(s)));
+  app.querySelector('[data-acao="trabalhar"]')?.addEventListener('click', () => agir(trabalhar(s), 'andar'));
+  app.querySelector('[data-acao="tutorial"]')?.addEventListener('click', () => {
+    ctx.legado.tutorialVisto = true;
+    ctx.salvarLegado();
+    ctx.render();
+  });
+  app.querySelector('[data-acao="fundar"]')?.addEventListener('click', () => agir(fundarSeita(s)));
+  app.querySelector('[data-acao="explorar"]')?.addEventListener('click', () => agir(explorar(s), 'andar'));
   app.querySelector('[data-acao="lacos"]')?.addEventListener('click', () => agir(criarLacos(s)));
   app.querySelector('[data-acao="descansar"]')?.addEventListener('click', () => agir(descansar(s)));
   app.querySelector('[data-acao="seita"]')?.addEventListener('click', () => agir(pedirEntrada(s)));
@@ -217,7 +274,7 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
       }
       const r = acaoAbrirMeridiano(s, i);
       if (r.ok) aviso(r.texto, (s.meridianos[i] as number) === 1 ? 'bom' : 'ruim');
-      agir(r);
+      agir(r, 'meditar');
     }),
   );
 }

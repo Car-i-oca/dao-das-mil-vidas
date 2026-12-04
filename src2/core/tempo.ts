@@ -5,6 +5,7 @@ import { aleatorio, chance, inteiro } from './rng';
 import { seitaDe, SEITAS } from '../data/seitas';
 import { abrirMeridiano, atualizarTecnicas, idadeVelhice, purificar, qiMax, romper } from './cultivo';
 import { iniciarCombate, sortearInimigo } from './combate';
+import { simularAno } from './mundo';
 
 export const SEMANAS_ANO = 48;
 const ESTACOES = ['Primavera', 'Verão', 'Outono', 'Inverno'] as const;
@@ -41,6 +42,7 @@ export function passar(s: Estado, semanas: number): void {
   const antes = idade(s);
   s.semana += semanas;
   for (let a = antes + 1; a <= idade(s); a++) {
+    if (s.vivo) simularAno(s, s.anoInicial + a - 15);
     if (a > idadeVelhice(s) - 5) {
       s.desgaste += Math.ceil((a - idadeVelhice(s) + 5) / 2);
       s.saudeMax = calcularSaudeMax(s);
@@ -62,6 +64,7 @@ export function passar(s: Estado, semanas: number): void {
 export const CAUSA: Record<NonNullable<Estado['causa']>, string> = {
   velhice: 'de velhice',
   combate: 'em combate',
+  final: 'no fim da própria história',
   rompimento: 'tentando um rompimento que o corpo não aguentou',
   febre: 'consumido pela febre de Qi',
   ferimentos: 'de ferimentos',
@@ -203,6 +206,7 @@ export function viajar(s: Estado, destino: RegiaoId): Resultado {
   passar(s, semanas);
   if (!s.vivo) return { ok: true, texto: 'Morreu no caminho.' };
   s.regiao = destino;
+  s.mundo.visitas[destino] = ano(s);
   const texto = `Chegou ${REGIOES[destino].para} depois de ${semanas} semana${semanas > 1 ? 's' : ''} de ${barco ? 'barco' : 'estrada'}.`;
   anotar(s, texto);
   return { ok: true, texto };
@@ -279,4 +283,24 @@ export function acaoPurificar(s: Estado): Resultado {
   passar(s, 4);
   anotar(s, r.texto);
   return r;
+}
+
+/** O final "O Fundador": quem chegou longe pode simplesmente criar a própria seita. */
+export function podeFundar(s: Estado): string | null {
+  if (s.reino < 4) return 'É preciso estar no reino da Grande Circulação.';
+  if (s.prata < 150) return 'É preciso juntar 150 de prata para comprar o vale.';
+  if (!Object.values(s.reputacao).some((r) => (r ?? 0) >= 30)) return 'É preciso ter reputação 30 em alguma região.';
+  return null;
+}
+
+export function fundarSeita(s: Estado): Resultado {
+  const motivo = podeFundar(s);
+  if (motivo) return { ok: false, texto: motivo };
+  s.prata -= 150;
+  s.final = 'fundador';
+  s.vivo = false;
+  s.causa = 'final';
+  const texto = 'Você para de perseguir a Fenda e funda a sua própria seita.';
+  anotar(s, texto);
+  return { ok: true, texto };
 }

@@ -1,4 +1,8 @@
-import { INIMIGOS, RIVAL, type ModeloInimigo } from '../data/inimigos';
+import { FILHA_DA_SEDA, GONG, INIMIGOS, RIVAL, type ModeloInimigo } from '../data/inimigos';
+import { RIVAIS } from '../data/rivais';
+import { TECNICAS } from '../data/tecnicas';
+import { afeicao, lembrar } from './efeitos';
+import { oa, ele } from '../data/npcs';
 import { tecnicaPorId, type Tecnica, type TrilhaId } from '../data/tecnicas';
 import type { Estado } from './estado';
 import { qiMax, trilhaDe } from './cultivo';
@@ -53,8 +57,45 @@ export interface Combate {
   besta: boolean;
 }
 
-export function modeloPorId(id: string): ModeloInimigo | undefined {
+export function modeloPorId(id: string, s?: Estado): ModeloInimigo | undefined {
+  if (id.startsWith('rival:')) return modeloDoRival(id.slice(6), s);
+  if (id === GONG.id) return GONG;
+  if (id === FILHA_DA_SEDA.id) return FILHA_DA_SEDA;
   return id === RIVAL.id ? RIVAL : INIMIGOS.find((m) => m.id === id);
+}
+
+/** Um rival luta com as técnicas da trilha dele até o reino que alcançou. */
+function modeloDoRival(id: string, s?: Estado): ModeloInimigo | undefined {
+  const r = RIVAIS.find((x) => x.id === id);
+  if (!r) return undefined;
+  const estado = s?.mundo.rivais.find((x) => x.id === id);
+  const reino = estado?.reino ?? 0;
+  const grupos = new Set<string>();
+  const tecnicas = ['golpe-direto', 'guarda', 'respirar'];
+  for (const t of TECNICAS) {
+    if (t.trilha !== r.trilha || t.reino > reino) continue;
+    if (t.grupo) {
+      if (grupos.has(t.grupo)) continue;
+      grupos.add(t.grupo);
+    }
+    tecnicas.push(t.id);
+  }
+  const placar = estado ? estado.vitorias - estado.derrotas : 0;
+  return {
+    id: `rival:${id}`,
+    nome: r.nome,
+    regioes: [],
+    reino,
+    forca: 1.1 * r.talento,
+    tecnicas,
+    besta: false,
+    feminino: Boolean(r.feminino),
+    letal: false,
+    prata: [0, 0],
+    cor: r.cor,
+    abertura: placar > 0 ? `${r.nome} sorri de canto: "Você me deve uma revanche, lembra?"` : placar < 0 ? `${r.nome} não diz nada. Só ergue a guarda, do jeito que você ensinou da última vez.` : `${r.nome} afasta os pés na largura dos ombros. "Vamos ver."`,
+    vitoria: `${r.nome} cai de joelhos, sem ar. Vai se lembrar disso por muito tempo.`,
+  };
 }
 
 export function lutadorDoJogador(s: Estado): Lutador {
@@ -131,7 +172,7 @@ function decidirInimigo(c: Combate, s: Estado): void {
 }
 
 export function iniciarCombate(s: Estado, modeloId: string, reinoInimigo?: number, abertura?: string): Combate {
-  const m = modeloPorId(modeloId)!;
+  const m = modeloPorId(modeloId, s)!;
   const reino = reinoInimigo ?? m.reino;
   const c: Combate = {
     modelo: m.id,
@@ -308,13 +349,24 @@ export function fugir(s: Estado): string | null {
 
 function encerrar(c: Combate, s: Estado, fim: NonNullable<Combate['fim']>): void {
   c.fim = fim;
-  const m = modeloPorId(c.modelo)!;
+  const m = modeloPorId(c.modelo, s)!;
+  if (c.modelo.startsWith('rival:') && fim !== 'fuga') {
+    const id = c.modelo.slice(6);
+    const r = s.mundo.rivais.find((x) => x.id === id);
+    if (r) {
+      if (fim === 'vitoria') r.derrotas += 1;
+      else r.vitorias += 1;
+    }
+    afeicao(s, id, fim === 'vitoria' ? 1 : -1);
+    lembrar(s, id, fim === 'vitoria' ? `${oa(id)} venceu num duelo` : `perdeu para ${ele(id)} num duelo`);
+  }
   s.qi = Math.max(0, Math.min(c.jogador.qiMax, c.jogador.qi));
   s.saude = Math.max(0, Math.min(s.saudeMax, c.jogador.vida));
   if (fim === 'vitoria') {
     const prata = inteiro(s.rng, m.prata[0], m.prata[1]);
     s.prata += prata;
     s.vitorias += 1;
+    if (!s.marcas.includes(`venceu:${c.modelo}`)) s.marcas.push(`venceu:${c.modelo}`);
     s.atributos.corpo = Math.round((s.atributos.corpo + 0.25) * 100) / 100;
     if (c.besta) s.qi = Math.min(c.jogador.qiMax, s.qi + 6 + c.inimigo.reino * 6);
     if (s.saude <= 0) s.saude = 1;

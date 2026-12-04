@@ -1,4 +1,5 @@
 import { calcularSaudeMax, VERSAO_SAVE, type Estado } from './estado';
+import { mundoInicial } from './mundo';
 import { ORIGENS } from '../data/personagem';
 import { REGIOES } from '../data/regioes';
 
@@ -57,7 +58,7 @@ export function desserializar(texto: string | null): Estado | null {
     eventosVistos: Array.isArray(o.eventosVistos) ? (o.eventosVistos.filter((x) => typeof x === 'string') as string[]) : [],
     eventoPendente: typeof o.eventoPendente === 'string' ? o.eventoPendente : null,
     vivo: o.vivo !== false,
-    ...(o.causa === 'velhice' || o.causa === 'febre' || o.causa === 'ferimentos' || o.causa === 'combate' || o.causa === 'rompimento' ? { causa: o.causa } : {}),
+    ...(o.causa === 'velhice' || o.causa === 'febre' || o.causa === 'ferimentos' || o.causa === 'combate' || o.causa === 'rompimento' || o.causa === 'final' ? { causa: o.causa } : {}),
     reino: Math.max(0, Math.min(5, Math.floor(num(o.reino, 0)))),
     qi: Math.max(0, num(o.qi, 0)),
     meridianos: Array.isArray(o.meridianos) && o.meridianos.length === 12 ? o.meridianos.map((m) => (m === 1 || m === 2 ? m : 0)) : Array(12).fill(0),
@@ -66,6 +67,10 @@ export function desserializar(texto: string | null): Estado | null {
     combate: o.combate && typeof o.combate === 'object' && 'jogador' in o.combate && 'inimigo' in o.combate ? (o.combate as Estado['combate']) : null,
     cena: null,
     vitorias: Math.max(0, Math.floor(num(o.vitorias, 0))),
+    mundo: o.mundo && typeof o.mundo === 'object' && 'seitas' in o.mundo && 'rivais' in o.mundo ? (o.mundo as Estado['mundo']) : mundoInicial(312 + Math.floor(num(o.semana, 0) / 48)),
+    memorias: o.memorias && typeof o.memorias === 'object' ? (o.memorias as Estado['memorias']) : {},
+    agenda: Array.isArray(o.agenda) ? (o.agenda as Estado['agenda']).filter((x) => x && typeof x.ano === 'number' && typeof x.id === 'string') : [],
+    ...(typeof o.final === 'string' ? { final: o.final } : {}),
     rng: { semente: num((o.rng as { semente?: unknown } | undefined)?.semente, 1) >>> 0 },
   };
   s.saudeMax = calcularSaudeMax(s);

@@ -24,6 +24,8 @@ export interface Palco {
   definirModo(m: Modo): void;
   definirJogador(trilha: string, reino: number, cor: number): void;
   romper(sucesso: boolean, cor: number): void;
+  /** Pequena encenação da ação da Jornada (treinar, meditar, andar). */
+  encenar(acao: 'treinar' | 'meditar' | 'andar' | 'estudar'): void;
   arenaIniciar(inimigo: Aparencia): void;
   arenaTurno(golpes: GolpeVisual[], cor: number): number;
   arenaFim(vencedor: 'jogador' | 'inimigo' | 'fuga'): void;
@@ -278,6 +280,23 @@ export function criarPalco(alvo: HTMLElement): Palco {
         tremor = sucesso ? 0.8 : 0.4;
         if (!sucesso) jogador.fazer('dano');
       });
+    },
+    encenar(acao) {
+      if (modo === 'arena') return;
+      if (acao === 'treinar') {
+        jogador.fazer('golpe');
+        daqui(0.55, () => jogador.fazer('pesado'));
+        daqui(1.4, () => jogador.fazer('golpe'));
+        daqui(2, () => colocarMeditando());
+      } else if (acao === 'meditar') {
+        colocarMeditando();
+        for (let i = 0; i < 6; i++) daqui(i * 0.2, () => fx.aura(peitoMundo(jogador), corJogador, 8, 0.7));
+      } else if (acao === 'andar') {
+        jogador.fazer('andar', 1.6);
+        daqui(1.7, () => colocarMeditando());
+      } else {
+        jogador.fazer('foco');
+      }
     },
     arenaIniciar(ap) {
       modo = 'arena';

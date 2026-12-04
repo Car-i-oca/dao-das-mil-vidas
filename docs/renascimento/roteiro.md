@@ -50,17 +50,35 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [ ] Testar fluidez num celular intermediário de verdade (só foi testado no navegador do PC)
 - [ ] Trocar personagens gerados por modelos CC0 com esqueleto, se ficarem melhores
 
-## F6 — Mundo vivo
-- [ ] Rivais que cultivam em paralelo; seitas que sobem e caem; NPCs com memória
+## Polimento de F1–F5 (feito)
+- [x] O personagem 3D encena as ações da Jornada (treino, meditação com aura, caminhada)
+- [x] Dicas táticas no combate (destaca a técnica que faz sentido no turno) e concordância de gênero nas frases
+- [x] Tutorial curto na primeira vida; confirmação antes de abandonar uma vida; tela de fim com epílogo
 
-## F7 — História
-- [ ] Arcos 1–5 ramificados, diálogos com memória, finais
+## F6 — Mundo vivo (feito)
+- [x] O mundo simula um ano a cada ano de jogo (`core/mundo.ts`): a Fenda alarga, seitas ganham e perdem poder, guerra entre a Lâmina e a Lua, invasão do Sétimo Vento, seitas que caem
+- [x] 5 rivais da geração do jogador cultivam em paralelo, mudam de região, morrem em guerras ou de velhice; encontros e duelos com placar
+- [x] NPCs guardam memórias do que o jogador fez e as citam
+- [x] Voltar a uma região mostra o que mudou ("Enquanto você esteve fora") e a descrição muda com o estado do mundo
+- [x] Aba Mundo: Fenda, poder das seitas, guerra, sua geração, notícias
 
-## F8 — Áudio
-- [ ] Trilha por região e por luta; efeitos sonoros
+## F7 — História (feito)
+- [x] Consequências que voltam anos depois (família Ok, a volta da velha Gong, cinco invernos depois)
+- [x] Arco do Tratado Partido (fragmento, pista, mergulho, cofre dos Mok, Tratado reunido)
+- [x] Arco do Inverno do Sétimo Vento (defender, saquear, negociar a paz, ficar longe)
+- [x] Arco do Leito Sem Céu com 3 finais (A Muralha, O Rio Devolvido, O Terceiro Golpe) + O Fundador + O Anônimo
+- [x] Epílogo que conta o destino de quem cruzou a vida do jogador
 
-## F9 — Legado entre vidas
-- [ ] Linhagem, herança, codex, conquistas
+## F8 — Áudio (feito)
+- [x] Trilha generativa por região e para o combate, sintetizada na hora (cítara, flauta, bordão, tambores); sem arquivos de terceiros
+- [x] Efeitos: golpes, defesa, esquiva, foco, evento (gongo), rompimento, falha, vitória, derrota, cliques
+- [x] Música e efeitos liga/desliga na tela inicial (guardado no legado)
+
+## F9 — Legado entre vidas (feito)
+- [x] Linhagem com todas as vidas passadas
+- [x] Herança: a próxima vida escolhe uma técnica, o manual da família, a bolsa ou o nome da família
+- [x] Codex com 23 páginas (regiões, seitas, pessoas, bestas, mistérios)
+- [x] 17 conquistas
 
 ## F10 — Polimento e balanceamento
 - [ ] Quando a 2.0 superar a 1.x: avisar o Andre para aprovar a troca (não trocar sozinho)

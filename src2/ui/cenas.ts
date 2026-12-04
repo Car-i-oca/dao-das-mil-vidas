@@ -2,6 +2,9 @@ import { eventoAberto, resolverEvento } from '../core/eventos';
 import { escolherTecnica, REINOS, trilhaDe } from '../core/cultivo';
 import { tecnicaPorId, TRILHAS } from '../data/tecnicas';
 import { esc, type Ctx } from './comum';
+import { som } from '../audio/som';
+
+let ultimoEventoSom = '';
 
 const TIPO: Record<string, string> = { golpe: 'Golpe', abertura: 'Abertura', quebra: 'Quebra', finalizador: 'Finalizador', guarda: 'Guarda', esquiva: 'Esquiva', foco: 'Foco' };
 export const nomeTipo = (t: string) => TIPO[t] ?? t;
@@ -12,6 +15,8 @@ export function cenaRompimento(ctx: Ctx, app: HTMLElement): void {
   const cena = s.cena!;
   const cor = TRILHAS[trilhaDe(s)].cor;
   ctx.palco?.romper(cena.sucesso, cor);
+  som.musica('silencio');
+  som.efeito(cena.sucesso ? 'rompimento' : 'falha');
   const reino = REINOS[Math.min(cena.reino, REINOS.length - 1)];
   app.innerHTML = `
     <div class="cinema ${cena.sucesso ? '' : 'falha'}">
@@ -58,6 +63,10 @@ export function cenaEscolhaTecnica(ctx: Ctx, app: HTMLElement): void {
 export function cenaEvento(ctx: Ctx, app: HTMLElement): void {
   const s = ctx.estado!;
   const ev = eventoAberto(s)!;
+  if (ultimoEventoSom !== `${ev.id}:${s.semana}`) {
+    ultimoEventoSom = `${ev.id}:${s.semana}`;
+    som.efeito('evento');
+  }
   app.innerHTML = `<div class="sobre escuro"><div class="rolavel"><section class="tela entra">
     <div class="quadro evento corte"><h3>${esc(ev.titulo)}</h3><div class="balao"><p>${esc(ev.texto(s))}</p></div></div>
     <div class="opcoes">${ev.opcoes

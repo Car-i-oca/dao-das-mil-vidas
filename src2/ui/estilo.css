@@ -191,3 +191,6 @@ button:disabled { cursor: default; }
   .luta-topo .nome, .luta-base .nome { font-size: 14px; margin-bottom: 2px; }
   .intencao { margin-top: 4px; padding: 3px 6px; font-size: 12px; }
 }
+.golpes .botao.destaque { background: var(--ouro); box-shadow: 3px 3px 0 var(--sangue); animation: pulsar 1.2s ease-in-out infinite; }
+@keyframes pulsar { 50% { transform: scale(1.03); } }
+.abas3 .botao:last-child:nth-child(odd) { grid-column: auto; }

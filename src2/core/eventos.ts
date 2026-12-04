@@ -1,29 +1,143 @@
-import { EVENTOS, eventoPorId, type Evento } from '../data/eventos';
+import { EVENTOS, eventoPorId as eventoFixo, type Evento } from '../data/eventos';
+import { RIVAIS } from '../data/rivais';
+import { ele } from '../data/npcs';
 import type { Estado } from './estado';
+import { afeicao, atributo, lembrar, reputacao } from './efeitos';
+import { iniciarCombate } from './combate';
 import { chance, escolher } from './rng';
-import { dataTexto } from './tempo';
+import { ano, dataTexto, idade } from './tempo';
+
+const NOMES_REINO = ['Corpo Mortal', 'Meridianos Despertos', 'Fluxo Contínuo', 'Núcleo Formado', 'Grande Circulação', 'Retorno ao Vazio'];
 
 /** Eventos que podem acontecer agora, na região atual. */
 export function eventosPossiveis(s: Estado): Evento[] {
-  return EVENTOS.filter((e) => e.regiao === s.regiao && !s.eventosVistos.includes(e.id) && (e.condicao?.(s) ?? true));
+  return EVENTOS.filter((e) => (e.regiao === s.regiao || e.regiao === 'qualquer') && !s.eventosVistos.includes(e.id) && !e.soAgenda && (e.condicao?.(s) ?? true));
+}
+
+/** Encontro com um rival vivo que está na mesma região (no máximo um por rival por ano). */
+function eventoDeRival(id: string, s: Estado): Evento | undefined {
+  const modelo = RIVAIS.find((r) => r.id === id);
+  const r = s.mundo.rivais.find((x) => x.id === id);
+  if (!modelo || !r) return undefined;
+  const a = s.npcs[id] ?? 0;
+  const humor = a >= 4 ? 'amigo' : a <= -4 ? 'inimigo' : 'rival';
+  const lembranca = s.memorias[id]?.[0];
+  return {
+    id: `rival:${id}`,
+    regiao: 'qualquer',
+    titulo: modelo.nome,
+    texto: () =>
+      `${modelo.quem} ${r.reino ? `Hoje no reino ${r.reino}, ${NOMES_REINO[r.reino]}` : 'Ainda não rompeu reino nenhum'}${r.seita ? '' : ', sem seita'}. ${modelo.fala[humor]}${lembranca ? ` ${ele(id) === 'ela' ? 'Ela' : 'Ele'} não esqueceu que você ${lembranca}.` : ''}`,
+    opcoes: [
+      {
+        texto: 'Desafiar para um duelo',
+        efeito(s2) {
+          iniciarCombate(s2, `rival:${id}`);
+          return `Vocês se afastam três passos. ${modelo.nome} espera você atacar primeiro.`;
+        },
+      },
+      {
+        texto: 'Sentar e trocar notícias',
+        efeito(s2) {
+          afeicao(s2, id, 3);
+          atributo(s2, 'mente', 0.4);
+          lembrar(s2, id, `dividiu uma refeição com ${ele(id)}`);
+          return `Vocês conversam até a lamparina apagar. ${modelo.nome} conta como rompeu para o reino ${r.reino}, e você aprende alguma coisa com isso.`;
+        },
+      },
+      {
+        texto: 'Fingir que não viu',
+        efeito(s2) {
+          afeicao(s2, id, -1);
+          return `Você baixa a cabeça e passa. ${modelo.nome} percebe, e isso diz mais do que qualquer palavra.`;
+        },
+      },
+    ],
+  };
+}
+
+function eventoDeLuto(id: string): Evento | undefined {
+  const modelo = RIVAIS.find((r) => r.id === id);
+  if (!modelo) return undefined;
+  return {
+    id: `luto:${id}`,
+    regiao: 'qualquer',
+    titulo: `A morte de ${modelo.nome}`,
+    texto: (s) => {
+      const r = s.mundo.rivais.find((x) => x.id === id);
+      return `Um mensageiro traz a notícia: ${modelo.nome} morreu ${r?.causa ?? ''}. ${(s.npcs[id] ?? 0) >= 4 ? 'Você se lembra da última vez que riram juntos.' : (s.npcs[id] ?? 0) <= -4 ? 'Você esperava sentir alívio. Não sente.' : 'Era alguém que você media com os olhos desde a juventude.'}`;
+    },
+    opcoes: [
+      {
+        texto: 'Ir até o enterro',
+        efeito(s) {
+          const r = s.mundo.rivais.find((x) => x.id === id);
+          if (r) reputacao(s, r.regiao, 4);
+          lembrar(s, id, 'foi ao enterro');
+          return 'Você fica no fundo, perto da porta. Na saída, alguém da família agradece com um aceno que você vai guardar.';
+        },
+      },
+      {
+        texto: 'Treinar sozinho em memória',
+        efeito(s) {
+          atributo(s, 'corpo', 0.8);
+          return 'Você repete a técnica preferida do morto até as mãos sangrarem. É o único luto que sabe fazer.';
+        },
+      },
+    ],
+  };
+}
+
+export function eventoPorId(id: string, s?: Estado): Evento | undefined {
+  if (id.startsWith('rival:') && s) return eventoDeRival(id.slice(6), s);
+  if (id.startsWith('luto:')) return eventoDeLuto(id.slice(5));
+  return eventoFixo(id);
 }
 
 /**
- * Depois de cada ação: talvez abra um evento. A Cheia do Baixio é garantida
- * na primeira ação feita no Baixio; os outros têm 35% de chance por ação.
+ * Depois de cada ação: talvez abra um evento. Primeiro as consequências agendadas
+ * (que voltam anos depois), depois a Cheia do Baixio (garantida na primeira ação no Baixio),
+ * depois encontros com rivais, depois eventos da região (35%).
  */
 export function sortearEvento(s: Estado): Evento | null {
-  if (!s.vivo || s.eventoPendente) return null;
+  if (!s.vivo || s.eventoPendente || s.combate) return null;
+  const agora = ano(s);
+  const devido = s.agenda.findIndex((a) => {
+    if (a.ano > agora) return false;
+    const ev = eventoPorId(a.id, s);
+    return !ev || ev.regiao === 'qualquer' || ev.regiao === s.regiao;
+  });
+  if (devido >= 0) {
+    const { id } = s.agenda.splice(devido, 1)[0];
+    const ev = eventoPorId(id, s);
+    if (ev && !s.eventosVistos.includes(id) && (ev.condicao?.(s) ?? true)) {
+      s.eventoPendente = id;
+      return ev;
+    }
+  }
   const possiveis = eventosPossiveis(s);
-  if (possiveis.length === 0) return null;
   const cheia = possiveis.find((e) => e.id === 'cheia-do-baixio');
-  const ev = cheia ?? (chance(s.rng, 0.35) ? escolher(s.rng, possiveis) : null);
+  if (cheia) {
+    s.eventoPendente = cheia.id;
+    return cheia;
+  }
+  if (idade(s) >= 17) {
+    const aqui = s.mundo.rivais.filter((r) => r.vivo && r.regiao === s.regiao && r.visto !== agora && !(r.id === 'eun-ho' && !s.eventosVistos.includes('duelo-eun-ho') && idade(s) < 18));
+    if (aqui.length && chance(s.rng, 0.12)) {
+      const r = escolher(s.rng, aqui);
+      r.visto = agora;
+      s.eventoPendente = `rival:${r.id}`;
+      return eventoDeRival(r.id, s)!;
+    }
+  }
+  if (possiveis.length === 0) return null;
+  const ev = chance(s.rng, 0.35) ? escolher(s.rng, possiveis) : null;
   if (ev) s.eventoPendente = ev.id;
   return ev;
 }
 
 export function eventoAberto(s: Estado): Evento | null {
-  return s.eventoPendente ? eventoPorId(s.eventoPendente) ?? null : null;
+  return s.eventoPendente ? eventoPorId(s.eventoPendente, s) ?? null : null;
 }
 
 export function resolverEvento(s: Estado, indice: number): string | null {
@@ -31,9 +145,9 @@ export function resolverEvento(s: Estado, indice: number): string | null {
   if (!ev) return null;
   const op = ev.opcoes[indice];
   if (!op || !(op.disponivel?.(s) ?? true)) return null;
-  const texto = op.efeito(s);
   s.eventoPendente = null;
-  s.eventosVistos.push(ev.id);
+  if (!ev.id.startsWith('rival:')) s.eventosVistos.push(ev.id);
+  const texto = op.efeito(s);
   if (s.saude <= 0) {
     s.vivo = false;
     s.causa = 'ferimentos';

@@ -33,6 +33,22 @@ export const INIMIGOS: ModeloInimigo[] = [
   { id: 'monge-errante', nome: 'Monge errante', regioes: ['lamparina', 'ohak'], reino: 2, forca: 1, tecnicas: ['palma-fria', 'monge-imovel', 'sopro-lamparina'], besta: false, letal: false, prata: [2, 6], cor: 0xc9a227, abertura: 'Um monge de olhos fechados pede uma luta "só para aquecer as mãos".', vitoria: 'O monge abre os olhos, sorri e agradece a lição.' },
 ];
 
+/** Gong Bi-ryeo, se voltar para cobrar a denúncia (arco 1). */
+export const GONG: ModeloInimigo = {
+  id: 'gong-bi-ryeo', nome: 'Gong Bi-ryeo', regioes: [], reino: 3, forca: 1.2,
+  tecnicas: ['corte-reto', 'lamina-abre', 'mil-degraus', 'serenidade', 'guarda'], besta: false, feminino: true, letal: false, prata: [0, 0], cor: 0x6b6f78,
+  abertura: 'A velha Gong tira a seda cinza da espada. "Seis anos numa cela da Lâmina Serena. Agora quero ver o que você virou."',
+  vitoria: 'Gong apoia a espada no chão e ri, cansada. "Pelo menos aprendeu alguma coisa." Ela vai embora mancando.',
+};
+
+/** A jovem de Yeonseong que volta para cobrar o saque (arco 4). */
+export const FILHA_DA_SEDA: ModeloInimigo = {
+  id: 'filha-da-seda', nome: 'A filha da rua da seda', regioes: [], reino: 2, forca: 1.1,
+  tecnicas: ['golpe-direto', 'agulha-afogada', 'nevoa-roxa', 'guarda'], besta: false, feminino: true, letal: false, prata: [0, 0], cor: 0x7a2e3a,
+  abertura: 'A jovem saca duas agulhas compradas dos Mok. Ela treinou cinco anos para este dia.',
+  vitoria: 'A jovem cai de joelhos e chora de raiva, não de dor. Você vai embora sem saber o nome dela.',
+};
+
 /** Encontro especial: o rival. */
 export const RIVAL: ModeloInimigo = {
   id: 'eun-ho',

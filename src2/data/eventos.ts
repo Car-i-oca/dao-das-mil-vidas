@@ -1,6 +1,6 @@
 import type { Estado } from '../core/estado';
-import { afeicao, atributo, corromper, ferir, marcar, reputacao, tem, teste } from '../core/efeitos';
-import { passar } from '../core/tempo';
+import { afeicao, atributo, corromper, ferir, lembrar, marcar, reputacao, tem, terminar, teste } from '../core/efeitos';
+import { ano, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
 import type { RegiaoId } from './regioes';
 
@@ -14,10 +14,12 @@ export interface Opcao {
 
 export interface Evento {
   id: string;
-  regiao: RegiaoId;
+  regiao: RegiaoId | 'qualquer';
   titulo: string;
   texto: (s: Estado) => string;
   condicao?: (s: Estado) => boolean;
+  /** Só acontece quando agendado (consequência que volta anos depois). */
+  soAgenda?: boolean;
   opcoes: Opcao[];
 }
 
@@ -37,12 +39,14 @@ export const EVENTOS: Evento[] = [
           if (teste(s, ['corpo'], 7)) {
             reputacao(s, 'baixio', 6);
             marcar(s, 'salvou-ok');
+            s.agenda.push({ ano: ano(s) + 8, id: 'ok-agradecem' });
             return 'Você arranca as duas crianças dos Ok de cima do telhado. De manhã, o Baixio inteiro sabe seu nome.';
           }
           ferir(s, 8);
           passar(s, 1);
           reputacao(s, 'baixio', 3);
           marcar(s, 'salvou-ok');
+          s.agenda.push({ ano: ano(s) + 8, id: 'ok-agradecem' });
           return 'Uma coisa de escamas morde seu ombro no meio do caminho, mas você chega. Salva as crianças e passa uma semana com febre.';
         },
       },
@@ -60,6 +64,7 @@ export const EVENTOS: Evento[] = [
           s.prata += 6;
           reputacao(s, 'baixio', -4);
           marcar(s, 'fugiu-da-cheia');
+          lembrar(s, 'eun-ho', 'fugiu para o dique na noite da Cheia');
           if (s.npcs['eun-ho'] !== undefined) afeicao(s, 'eun-ho', -4);
           return 'Você salva a si mesmo, e ainda acha um saquinho de prata boiando. Do dique, vê Cha Eun-ho voltar para a água sozinho. Ele não esquece quem ficou no seco.';
         },
@@ -116,6 +121,7 @@ export const EVENTOS: Evento[] = [
           passar(s, 12);
           afeicao(s, 'gong', 4);
           marcar(s, 'aluno-gong');
+          lembrar(s, 'gong', 'aprendeu a respiração com ela');
           marcar(s, 'carta-gong');
           return 'Três meses de madrugadas. No fim, ela escreve uma carta com um selo velho: "Mostre isto no portão de Ohak. Não diga meu nome em voz alta." (Fluxo +1,5; carta de recomendação.)';
         },
@@ -127,6 +133,8 @@ export const EVENTOS: Evento[] = [
           afeicao(s, 'gong', -15);
           reputacao(s, 'ohak', 8);
           marcar(s, 'denunciou-gong');
+          lembrar(s, 'gong', 'a entregou à Lâmina Serena');
+          s.agenda.push({ ano: ano(s) + 6, id: 'gong-volta' });
           return 'Dois discípulos de túnica cinza levam Gong em silêncio. Você recebe 30 de prata e um aceno respeitoso nos Montes de Ohak. Ela não olha para trás.';
         },
       },
@@ -442,8 +450,7 @@ export const EVENTOS: Evento[] = [
         texto: 'Lutar com ele',
         efeito(s) {
           marcar(s, 'duelou-eun-ho');
-          const reinoRival = Math.max(1, Math.min(4, Math.floor((idade(s) - 15) / 5)));
-          iniciarCombate(s, 'eun-ho', reinoRival);
+          iniciarCombate(s, 'rival:eun-ho');
           return 'Vocês se afastam três passos. A praça inteira fica em silêncio.';
         },
       },
@@ -620,6 +627,310 @@ export const EVENTOS: Evento[] = [
         efeito(s) {
           atributo(s, 'mente', 0.5);
           return 'Você volta tábua por tábua. Quando chega à pedra firme, o caçador já não está lá.';
+        },
+      },
+    ],
+  },
+  // ——— Consequências que voltam anos depois ———
+  {
+    id: 'ok-agradecem',
+    regiao: 'qualquer',
+    soAgenda: true,
+    titulo: 'As crianças da palafita',
+    texto: () =>
+      'Um rapaz e uma moça que você não reconhece param na sua frente e fazem uma reverência funda. São as crianças da família Ok, que você tirou do telhado na noite da Cheia. Cresceram. Ele carrega um embrulho; ela, uma carta.',
+    opcoes: [
+      {
+        texto: 'Abrir o embrulho',
+        efeito(s) {
+          s.prata += 40;
+          reputacao(s, 'baixio', 6);
+          marcar(s, 'familia-ok');
+          return 'Quarenta moedas de prata, juntadas por oito anos de colheita. "Mamãe disse que dívida de vida não se paga, mas que dava para começar." (+40 de prata.)';
+        },
+      },
+      {
+        texto: 'Ler a carta',
+        efeito(s) {
+          atributo(s, 'mente', 1);
+          marcar(s, 'familia-ok');
+          marcar(s, 'sabe-do-leito');
+          return 'A carta é do avô Ok, que pescou na Fenda a vida inteira: "No fundo, debaixo do brilho, ainda corre água. Eu ouvi. E ouvi espadas." (Mente +1; um segredo do mundo.)';
+        },
+      },
+    ],
+  },
+  {
+    id: 'gong-volta',
+    regiao: 'qualquer',
+    soAgenda: true,
+    titulo: 'A velha Gong voltou',
+    texto: () =>
+      'Numa estrada vazia, uma figura magra de cinza espera sentada numa pedra. Gong Bi-ryeo, seis anos mais velha e muito mais dura. A Lâmina Serena a soltou, ou ela fugiu. Pela forma como segura a espada, tanto faz.',
+    opcoes: [
+      {
+        texto: 'Pedir perdão de joelhos',
+        efeito(s) {
+          if (s.atributos.presenca >= 6 || (s.npcs['gong'] ?? 0) > -10) {
+            afeicao(s, 'gong', 8);
+            lembrar(s, 'gong', 'pediu perdão de joelhos');
+            return 'Gong olha por muito tempo. Depois guarda a espada. "Perdão não. Mas uma dívida, sim. Um dia eu cobro." Ela vai embora pela estrada.';
+          }
+          afeicao(s, 'gong', -2);
+          iniciarCombate(s, 'gong-bi-ryeo');
+          return 'Gong cospe no chão. "Joelho no chão não devolve seis anos." Ela se levanta.';
+        },
+      },
+      {
+        texto: 'Sacar a arma',
+        efeito(s) {
+          iniciarCombate(s, 'gong-bi-ryeo');
+          return 'Gong se levanta da pedra sem pressa.';
+        },
+      },
+    ],
+  },
+  // ——— Arco 3: o Tratado Partido ———
+  {
+    id: 'mergulho-do-tratado',
+    regiao: 'cais',
+    titulo: 'A barcaça afundada',
+    condicao: (s) => tem(s, 'pista-tratado') && !tem(s, 'metade-ryu'),
+    texto: () =>
+      'Pyo leva você de novo até a curva do rio desviado. A água é preta e fria. Lá embaixo, segundo ele, está a metade do Tratado escrita por Ryu Cheon-gak, dentro de uma caixa de bronze.',
+    opcoes: [
+      {
+        texto: 'Mergulhar com o Qi segurando a respiração',
+        exige: 'reino 3',
+        disponivel: (s) => s.reino >= 3,
+        efeito(s) {
+          if (teste(s, ['corpo', 'fluxo'], 30)) {
+            marcar(s, 'metade-ryu');
+            afeicao(s, 'pyo', 3);
+            return 'Três minutos no escuro, contando as batidas do coração. A caixa de bronze sobe com você. Dentro, rolos secos, escritos com uma letra impaciente: a metade de Ryu Cheon-gak.';
+          }
+          ferir(s, Math.ceil(s.saudeMax * 0.4));
+          return 'A correnteza puxa você contra o casco podre. Pyo tira você da água meio afogado. A caixa continua lá embaixo, esperando.';
+        },
+      },
+      {
+        texto: 'Pagar um mergulhador do Cais (80 de prata)',
+        exige: '80 de prata',
+        disponivel: (s) => s.prata >= 80,
+        efeito(s) {
+          s.prata -= 80;
+          marcar(s, 'metade-ryu');
+          marcar(s, 'pyo-sabe-do-tratado');
+          return 'Uma remadora de pulmão enorme desce e volta com a caixa. Você tem a metade de Ryu. Pyo também viu tudo, e Pyo vende o que sabe.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'cofre-dos-mok',
+    regiao: 'yeonseong',
+    titulo: 'O cofre dos Mok',
+    condicao: (s) => idade(s) >= 22 && !tem(s, 'metade-bok') && (tem(s, 'segredo-mok') || tem(s, 'metade-ryu') || (s.npcs['harin'] ?? 0) >= 8),
+    texto: (s) =>
+      `${tem(s, 'metade-ryu') ? 'Na metade de Ryu há uma frase: "a Rainha guardou a dela com os mercadores".' : 'Corre um boato na casa de chá.'} O Clã Mok tem, desde a fundação, um cofre que só um herdeiro por geração sabe abrir. Nesta geração, é Mok Ha-rin.`,
+    opcoes: [
+      {
+        texto: 'Pedir a Ha-rin',
+        exige: 'amizade de Mok Ha-rin',
+        disponivel: (s) => (s.npcs['harin'] ?? 0) >= 8,
+        efeito(s) {
+          marcar(s, 'metade-bok');
+          afeicao(s, 'harin', 3);
+          lembrar(s, 'harin', 'conseguiu que ela abrisse o cofre da família');
+          return 'Ha-rin abre o cofre à meia-noite, com as mãos tremendo. "Meu pai me mataria. Ele nunca leu isto: tem medo." Dentro, a metade de Bok Hyang-mi, com uma letra fina e paciente.';
+        },
+      },
+      {
+        texto: 'Invadir o cofre',
+        efeito(s) {
+          if (teste(s, ['mente', 'presenca'], 22)) {
+            marcar(s, 'metade-bok');
+            marcar(s, 'inimigo-mok');
+            afeicao(s, 'harin', -10);
+            s.mundo.seitas['cla-mok'].poder = Math.max(0, s.mundo.seitas['cla-mok'].poder - 10);
+            return 'Você entra pelo telhado, abre a fechadura com uma agulha e sai antes do galo cantar, com a metade de Bok Hyang-mi. O Clã Mok vai saber quem foi. Ha-rin também.';
+          }
+          iniciarCombate(s, 'capanga-mok', Math.max(2, s.reino));
+          return 'Um sino toca em algum lugar da casa. Passos no corredor.';
+        },
+      },
+      {
+        texto: 'Contar à Lâmina Serena onde está o cofre',
+        efeito(s) {
+          reputacao(s, 'ohak', 10);
+          marcar(s, 'entregou-cofre');
+          s.mundo.seitas['cla-mok'].poder = Math.max(0, s.mundo.seitas['cla-mok'].poder - 15);
+          s.mundo.seitas['lamina-serena'].poder = Math.min(100, s.mundo.seitas['lamina-serena'].poder + 10);
+          return 'A Lâmina Serena confisca o cofre "em nome do reino". Você nunca vê o que tinha dentro, mas Yeom Sa-hyeon passa a responder seus cumprimentos.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'tratado-reunido',
+    regiao: 'qualquer',
+    titulo: 'O Tratado Partido',
+    condicao: (s) => tem(s, 'metade-ryu') && tem(s, 'metade-bok'),
+    texto: () =>
+      'Você estende as duas metades lado a lado. As frases se encaixam como dentes de uma engrenagem. Ryu escreveu sobre um golpe que não volta; Bok, sobre um corpo que recebe qualquer golpe. Juntas, contam outra história: no nono dia, nenhum dos dois quis matar o outro. O golpe final foi dado contra o céu, e o céu rachou. Eles ainda estão lá embaixo, segurando a rachadura.',
+    opcoes: [
+      {
+        texto: 'Estudar o Tratado até entender',
+        efeito(s) {
+          marcar(s, 'tratado-completo');
+          atributo(s, 'mente', 2);
+          atributo(s, 'fluxo', 1);
+          passar(s, 12);
+          s.agenda.push({ ano: ano(s) + 1, id: 'chamado-do-leito' });
+          return 'Um inverno inteiro de leitura. No fim, você entende: a Fenda não é uma ferida, é uma porta segurada por dois velhos cansados. Alguém precisa decidir o que fazer com ela. (Mente +2, Fluxo +1.)';
+        },
+      },
+      {
+        texto: 'Queimar as duas metades',
+        efeito(s) {
+          marcar(s, 'queimou-tratado');
+          s.marcas = s.marcas.filter((m) => m !== 'metade-ryu' && m !== 'metade-bok');
+          return 'O papel antigo queima rápido. Algumas histórias não deveriam ter final. Você nunca vai saber se fez bem.';
+        },
+      },
+    ],
+  },
+  // ——— Arco 4: o Inverno do Sétimo Vento ———
+  {
+    id: 'inverno-do-vento',
+    regiao: 'qualquer',
+    soAgenda: true,
+    titulo: 'O Inverno do Sétimo Vento',
+    texto: (s) =>
+      `Os cavaleiros do khan Tae Ma-seok desceram sobre os campos de Yeonseong. As colheitas queimam, as estradas estão cheias de refugiados e o Clã Mok paga qualquer preço por espadas. ${s.seita === 'setimo-vento' ? 'O khan mandou chamar você.' : s.seita ? 'Sua seita ainda não decidiu de que lado fica.' : 'Ninguém manda em você. Isso é bom e é ruim.'}`,
+    opcoes: [
+      {
+        texto: 'Defender as muralhas de Yeonseong',
+        efeito(s) {
+          marcar(s, 'defendeu-yeonseong');
+          reputacao(s, 'yeonseong', 12);
+          reputacao(s, 'estepe', -8);
+          s.mundo.seitas['setimo-vento'].poder = Math.max(0, s.mundo.seitas['setimo-vento'].poder - 8);
+          s.regiao = 'yeonseong';
+          s.agenda.push({ ano: ano(s) + 5, id: 'filhos-do-inverno' });
+          iniciarCombate(s, 'cavaleiro-ferro', Math.max(2, s.reino));
+          return 'Você sobe nas muralhas com uma tocha. Na terceira noite, um cavaleiro de armadura de escamas escala a escada bem na sua frente.';
+        },
+      },
+      {
+        texto: 'Cavalgar com o Sétimo Vento',
+        exige: 'ser do Sétimo Vento ou ter sangue da estepe',
+        disponivel: (s) => s.seita === 'setimo-vento' || tem(s, 'sangue-sete-ventos'),
+        efeito(s) {
+          marcar(s, 'saqueou-yeonseong');
+          s.prata += 60;
+          reputacao(s, 'estepe', 12);
+          reputacao(s, 'yeonseong', -20);
+          s.mundo.seitas['setimo-vento'].poder = Math.min(100, s.mundo.seitas['setimo-vento'].poder + 8);
+          s.agenda.push({ ano: ano(s) + 5, id: 'filhos-do-inverno' });
+          return 'Você entra em Yeonseong pela porta que o fogo abriu. Volta com 60 de prata e um silêncio que não vai embora.';
+        },
+      },
+      {
+        texto: 'Negociar a paz entre o khan e os Mok',
+        exige: 'Presença 12 ou fama nas duas terras',
+        disponivel: (s) => s.atributos.presenca >= 12 || ((s.reputacao.estepe ?? 0) >= 15 && (s.reputacao.yeonseong ?? 0) >= 10),
+        efeito(s) {
+          marcar(s, 'pacificador');
+          if (s.mundo.invasao) s.mundo.invasao.resultado = 'paz';
+          for (const r of ['estepe', 'yeonseong'] as const) reputacao(s, r, 10);
+          afeicao(s, 'harin', 4);
+          passar(s, 8);
+          s.agenda.push({ ano: ano(s) + 5, id: 'filhos-do-inverno' });
+          return 'Dois meses em tendas e salões, entre um velho que quer uma última vitória e uma família que só conta moedas. No fim, o khan aceita terras de pasto em troca de cavalos. Ninguém fica feliz, e ninguém mais morre.';
+        },
+      },
+      {
+        texto: 'Ficar longe da guerra',
+        efeito(s) {
+          atributo(s, 'fluxo', 0.8);
+          passar(s, 12);
+          return 'Você passa o inverno meditando longe das estradas. Quando a neve derrete, a guerra já tem outros heróis e outros culpados.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'filhos-do-inverno',
+    regiao: 'qualquer',
+    soAgenda: true,
+    titulo: 'Cinco invernos depois',
+    texto: (s) =>
+      tem(s, 'saqueou-yeonseong')
+        ? 'Uma jovem de Yeonseong segue você por três dias. No quarto, ela para na sua frente: "Minha casa era a terceira da rua da seda. Você estava lá."'
+        : tem(s, 'pacificador')
+          ? 'Uma comitiva com bandeiras da estepe e dos Mok chega junto, coisa que ninguém tinha visto antes. Querem que você seja testemunha de um casamento entre as duas casas.'
+          : 'Na praça de Yeonseong, ergueram uma estátua de madeira dos defensores do Inverno. Um dos rostos é parecido com o seu.',
+    opcoes: [
+      {
+        texto: 'Encarar o que vem',
+        efeito(s) {
+          if (tem(s, 'saqueou-yeonseong')) {
+            iniciarCombate(s, 'filha-da-seda', Math.max(2, s.reino - 1));
+            return 'Você não foge. Talvez seja a única coisa certa que ainda pode fazer.';
+          }
+          if (tem(s, 'pacificador')) {
+            for (const r of ['estepe', 'yeonseong'] as const) reputacao(s, r, 6);
+            s.prata += 30;
+            return 'Você testemunha o casamento de Tae Hwi-gang com uma prima de Ha-rin. Na festa, o velho khan bebe à sua saúde e jura que nunca mais desce para o sul enquanto você viver. (+30 de prata.)';
+          }
+          reputacao(s, 'yeonseong', 8);
+          s.prata += 20;
+          return 'Uma criança deixa uma flor de papel aos pés da estátua e olha para você sem entender por que você está rindo. (+20 de prata dos comerciantes agradecidos.)';
+        },
+      },
+    ],
+  },
+  // ——— Arco 5: o Leito Sem Céu ———
+  {
+    id: 'chamado-do-leito',
+    regiao: 'margens',
+    titulo: 'O Leito Sem Céu',
+    condicao: (s) => s.reino >= 4 && (tem(s, 'tratado-completo') || (tem(s, 'sabe-do-leito') && tem(s, 'segredo-abade'))),
+    texto: (s) =>
+      `Você desce pela raiz mais funda da Fenda até o brilho virar água. No fundo corre o Rio Gyeol, morno, e sobre ele, parados no meio de um golpe há ${ano(s)} anos, estão dois velhos: Ryu Cheon-gak com a espada erguida para cima, Bok Hyang-mi com as palmas abertas debaixo dela. A rachadura no céu passa exatamente entre os dois. Eles não se mexem, mas você sabe que eles sabem que você chegou.`,
+    opcoes: [
+      {
+        texto: 'Selar a Fenda com uma muralha de Qi',
+        exige: 'reino 4 e Corpo 20',
+        disponivel: (s) => s.atributos.corpo >= 20,
+        efeito(s) {
+          terminar(s, 'muralha');
+          return 'Você ergue as mãos entre os dois mestres e empurra todo o seu Qi para cima.';
+        },
+      },
+      {
+        texto: 'Beber o rio inteiro',
+        efeito(s) {
+          terminar(s, 'rio-devolvido');
+          return 'Você se ajoelha no Leito e bebe.';
+        },
+      },
+      {
+        texto: 'Acordar os dois mestres',
+        exige: 'ter lido o Tratado inteiro',
+        disponivel: (s) => tem(s, 'tratado-completo'),
+        efeito(s) {
+          terminar(s, 'terceiro-golpe');
+          return 'Você diz em voz alta a última frase do Tratado, a única que estava nas duas metades.';
+        },
+      },
+      {
+        texto: 'Subir de volta e pensar mais',
+        efeito(s) {
+          s.eventosVistos = s.eventosVistos.filter((e) => e !== 'chamado-do-leito');
+          s.agenda.push({ ano: ano(s) + 2, id: 'chamado-do-leito' });
+          return 'Você sobe. Lá de baixo, a água continua correndo. Ela espera; sempre esperou.';
         },
       },
     ],

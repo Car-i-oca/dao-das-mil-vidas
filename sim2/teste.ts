@@ -1,6 +1,6 @@
 /** Testes do núcleo do Murim Quest 2.0. Rodar: npm run test2 */
 import assert from 'node:assert/strict';
-import { criarPersonagem, modsDe, validarEscolhas, type Escolhas } from '../src2/core/estado';
+import { criarPersonagem, modsDe, validarEscolhas, VERSAO_SAVE, type Escolhas } from '../src2/core/estado';
 import { aleatorio, novoRng } from '../src2/core/rng';
 import { CHAVE_SAVE, carregar, desserializar, salvar, serializar, type Armazem } from '../src2/core/save';
 import { eventoAberto, eventosPossiveis, resolverEvento, sortearEvento } from '../src2/core/eventos';
@@ -8,6 +8,10 @@ import { EVENTOS } from '../src2/data/eventos';
 import { abrirMeridiano, atualizarTecnicas, escolherTecnica, idadeVelhice, podeRomper, qiMax, romper, REINOS } from '../src2/core/cultivo';
 import { concluirCombate, iniciarCombate, turno } from '../src2/core/combate';
 import { TECNICAS } from '../src2/data/tecnicas';
+import { simularAno } from '../src2/core/mundo';
+import { fundarSeita, podeFundar, passar } from '../src2/core/tempo';
+import { legadoVazio, opcoesHeranca, registrarVida } from '../src2/core/legado';
+import { FINAIS } from '../src2/data/finais';
 import { SEITAS } from '../src2/data/seitas';
 import { criarLacos, pedirEntrada, explorar, idade, semanasViagem, trabalhar, treinar, viajar, SEMANAS_ANO } from '../src2/core/tempo';
 import { DEFEITOS, ORIGENS, TALENTOS } from '../src2/data/personagem';
@@ -94,7 +98,7 @@ teste('save: dado corrompido ou de outro jogo vira null', () => {
 teste('save: versão antiga sem campos novos é migrada', () => {
   const antigo = { nome: 'Velho', origem: 'canais', regiao: 'cais', atributos: { corpo: 5 }, prata: 3, saude: 999 };
   const s = desserializar(JSON.stringify(antigo))!;
-  assert.equal(s.versao, 2);
+  assert.equal(s.versao, VERSAO_SAVE);
   assert.equal(s.desgaste, 0);
   assert.equal(s.atributos.fluxo, 3);
   assert.equal(s.saude, s.saudeMax);
@@ -323,11 +327,123 @@ teste('reino alto: inimigos dois reinos abaixo caem sem luta ao explorar', () =>
 teste('save: um save da versão 1 ganha cultivo vazio ao carregar', () => {
   const v1 = { versao: 1, nome: 'Antigo', origem: 'canais', regiao: 'baixio', atributos: { corpo: 4 }, saude: 30 };
   const s = desserializar(JSON.stringify(v1))!;
-  assert.equal(s.versao, 2);
+  assert.equal(s.versao, VERSAO_SAVE);
   assert.equal(s.reino, 0);
   assert.equal(s.meridianos.length, 12);
   assert.ok(s.tecnicas.includes('guarda'));
   assert.equal(s.combate, null);
+});
+
+teste('mundo vivo: em 30 anos os rivais cultivam, a Fenda alarga e há notícias', () => {
+  const s = criarPersonagem(base);
+  const fenda = s.mundo.fenda;
+  for (let a = 1; a <= 30; a++) simularAno(s, 312 + a);
+  assert.ok(s.mundo.fenda > fenda + 15);
+  assert.ok(s.mundo.rivais.some((r) => r.reino >= 2));
+  assert.ok(s.mundo.noticias.length > 0);
+});
+
+teste('mundo vivo: o tempo passado pelas ações move o mundo', () => {
+  const s = criarPersonagem(base);
+  passar(s, 48 * 5);
+  assert.equal(s.mundo.anoSimulado, 317);
+});
+
+teste('mundo vivo: se a seita do jogador cai, ele fica sem seita e mantém as técnicas', () => {
+  const s = criarPersonagem(base);
+  s.seita = 'lua-afogada';
+  s.tecnicas.push('mordida-lua');
+  s.mundo.seitas['lua-afogada'].poder = 2;
+  s.mundo.seitas['lamina-serena'].poder = 10;
+  simularAno(s, 313);
+  if (!s.mundo.seitas['lua-afogada'].destruida) { s.mundo.seitas['lua-afogada'].poder = 0; simularAno(s, 314); }
+  assert.ok(s.mundo.seitas['lua-afogada'].destruida);
+  assert.equal(s.seita, null);
+  assert.ok(s.tecnicas.includes('mordida-lua'));
+});
+
+teste('consequência agendada: denunciar a velha Gong traz ela de volta seis anos depois', () => {
+  const s = criarPersonagem({ ...base, origem: 'boticario' });
+  s.eventoPendente = 'assoalho-da-gong';
+  resolverEvento(s, 1);
+  assert.ok(s.agenda.some((a) => a.id === 'gong-volta'));
+  s.semana += 48 * 6;
+  assert.equal(sortearEvento(s)?.id, 'gong-volta');
+});
+
+teste('história: o Tratado reunido leva ao Leito Sem Céu e a um final', () => {
+  const s = criarPersonagem(base);
+  s.marcas.push('metade-ryu', 'metade-bok');
+  assert.ok(eventosPossiveis(s).some((e) => e.id === 'tratado-reunido'));
+  s.eventoPendente = 'tratado-reunido';
+  resolverEvento(s, 0);
+  assert.ok(s.marcas.includes('tratado-completo'));
+  s.reino = 4;
+  s.regiao = 'margens';
+  s.semana += 48 * 2;
+  const ev = sortearEvento(s);
+  assert.equal(ev?.id, 'chamado-do-leito');
+  resolverEvento(s, 2);
+  assert.equal(s.final, 'terceiro-golpe');
+  assert.equal(s.vivo, false);
+  assert.ok(FINAIS.some((f) => f.id === s.final));
+});
+
+teste('história: "subir e pensar mais" no Leito deixa voltar depois', () => {
+  const s = criarPersonagem(base);
+  s.marcas.push('tratado-completo');
+  s.reino = 4;
+  s.regiao = 'margens';
+  s.eventoPendente = 'chamado-do-leito';
+  resolverEvento(s, 3);
+  assert.ok(s.vivo && !s.eventosVistos.includes('chamado-do-leito'));
+  assert.ok(s.agenda.some((a) => a.id === 'chamado-do-leito'));
+});
+
+teste('final do Fundador exige reino, prata e reputação', () => {
+  const s = criarPersonagem(base);
+  assert.ok(podeFundar(s));
+  s.reino = 4; s.prata = 200; s.reputacao.baixio = 30;
+  assert.equal(podeFundar(s), null);
+  fundarSeita(s);
+  assert.equal(s.final, 'fundador');
+});
+
+teste('legado: a vida entra na linhagem, destrava conquistas e deixa herança', () => {
+  const l = legadoVazio();
+  const s = criarPersonagem(base);
+  s.tecnicas.push('corte-reto');
+  s.vivo = false;
+  const novas = registrarVida(l, s);
+  assert.equal(l.vidas.length, 1);
+  assert.ok(novas.includes('anonimo'));
+  assert.deepEqual(registrarVida(l, s), []);
+  const ops = opcoesHeranca(l);
+  const tec = ops.find((o) => o.tipo === 'tecnica')!;
+  assert.equal(tec.tecnica, 'corte-reto');
+  const filho = criarPersonagem({ ...base, heranca: tec });
+  assert.ok(filho.tecnicas.includes('corte-reto'));
+  const manual = criarPersonagem({ ...base, heranca: { tipo: 'manual', ancestral: 'X' } });
+  assert.equal(manual.atributos.fluxo, criarPersonagem(base).atributos.fluxo + 1.5);
+});
+
+teste('rival: o duelo fica registrado e ele lembra', () => {
+  const s = criarPersonagem(base);
+  const c = iniciarCombate(s, 'rival:eun-ho');
+  c.inimigo.vida = 1; c.intencao = 'respirar';
+  turno(s, 'golpe-direto');
+  assert.equal(c.fim, 'vitoria');
+  assert.equal(s.mundo.rivais.find((r) => r.id === 'eun-ho')!.derrotas, 1);
+  assert.ok(s.memorias['eun-ho'][0].includes('duelo'));
+  assert.ok(s.marcas.includes('venceu:rival:eun-ho'));
+});
+
+teste('save: versão 2 ganha um mundo ao carregar', () => {
+  const v2 = { versao: 2, nome: 'Antigo', origem: 'canais', regiao: 'baixio', semana: 96 };
+  const s = desserializar(JSON.stringify(v2))!;
+  assert.equal(s.mundo.anoSimulado, 314);
+  assert.equal(s.mundo.rivais.length, 5);
+  assert.deepEqual(s.agenda, []);
 });
 
 console.log(`\n${n} testes passaram.`);

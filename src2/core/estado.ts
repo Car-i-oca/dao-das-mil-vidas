@@ -2,8 +2,9 @@ import { DEFEITOS, MODS_NEUTROS, ORIGENS, TALENTOS, type Atributo, type Mods, ty
 import type { RegiaoId } from '../data/regioes';
 import { novoRng, type Rng } from './rng';
 import type { Combate } from './combate';
+import { mundoInicial, type Mundo } from './mundo';
 
-export const VERSAO_SAVE = 2;
+export const VERSAO_SAVE = 3;
 export const IDADE_INICIAL = 15;
 
 export interface Estado {
@@ -47,8 +48,15 @@ export interface Estado {
   /** Cena para a interface mostrar uma vez (rompimento, vitória...). */
   cena: { tipo: 'rompimento'; reino: number; sucesso: boolean } | null;
   vitorias: number;
+  mundo: Mundo;
+  /** O que cada pessoa lembra do jogador (mais recente primeiro). */
+  memorias: Record<string, string[]>;
+  /** Consequências marcadas para anos futuros. */
+  agenda: { ano: number; id: string }[];
+  /** Final alcançado (quando a vida termina por um dos finais da história). */
+  final?: string;
   vivo: boolean;
-  causa?: 'velhice' | 'febre' | 'ferimentos' | 'combate' | 'rompimento';
+  causa?: 'velhice' | 'febre' | 'ferimentos' | 'combate' | 'rompimento' | 'final';
   rng: Rng;
 }
 
@@ -58,6 +66,16 @@ export interface Escolhas {
   talentos: string[];
   defeito: string;
   semente: number;
+  /** Herança escolhida de uma vida anterior (F9). */
+  heranca?: Heranca;
+}
+
+export interface Heranca {
+  tipo: 'tecnica' | 'manual' | 'bolsa' | 'nome';
+  tecnica?: string;
+  prata?: number;
+  regiao?: RegiaoId;
+  ancestral: string;
 }
 
 const BASE: Record<Atributo, number> = { corpo: 3, fluxo: 3, mente: 3, presenca: 3 };
@@ -89,7 +107,7 @@ export function criarPersonagem(e: Escolhas): Estado {
   for (const t of tracos) corrupcao += t.corrupcao ?? 0;
   for (const k of Object.keys(atributos) as Atributo[]) atributos[k] = Math.max(1, atributos[k]);
   const saudeMax = 20 + atributos.corpo * 4;
-  return {
+  const s: Estado = {
     versao: VERSAO_SAVE,
     nome: e.nome.trim(),
     origem: origem.id,
@@ -119,9 +137,25 @@ export function criarPersonagem(e: Escolhas): Estado {
     combate: null,
     cena: null,
     vitorias: 0,
+    mundo: mundoInicial(312),
+    memorias: {},
+    agenda: [],
     vivo: true,
     rng: novoRng(e.semente),
   };
+  s.mundo.visitas[s.regiao] = 312;
+  const h = e.heranca;
+  if (h) {
+    s.marcas.push(`herdeiro-${h.tipo}`);
+    if (h.tipo === 'tecnica' && h.tecnica && !s.tecnicas.includes(h.tecnica)) s.tecnicas.push(h.tecnica);
+    if (h.tipo === 'manual') {
+      s.atributos.fluxo += 1.5;
+      s.atributos.mente += 1.5;
+    }
+    if (h.tipo === 'bolsa') s.prata += Math.min(100, h.prata ?? 0);
+    if (h.tipo === 'nome' && h.regiao) s.reputacao[h.regiao] = (s.reputacao[h.regiao] ?? 0) + 8;
+  }
+  return s;
 }
 
 /** Junta origem, talentos e defeito num único conjunto de modificadores. */

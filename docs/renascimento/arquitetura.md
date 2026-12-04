@@ -22,9 +22,12 @@ src2/
     cultivo.ts        meridianos, reinos, rompimento, árvore de técnicas
     combate.ts        combate por turnos (puro, sem DOM)
     eventos.ts        sorteio e resolução de eventos
-    efeitos.ts        efeitos usados pelos eventos (afeição, corrupção, testes)
+    efeitos.ts        efeitos usados pelos eventos (afeição, corrupção, testes, memória, finais)
+    mundo.ts          simulação anual do mundo (Fenda, seitas, guerras, rivais, notícias)
+    legado.ts         linhagem, herança, codex e conquistas (chave murim-quest-2-legado)
   data/               conteúdo escrito à mão (regiões, origens, talentos, defeitos, eventos, seitas, técnicas, inimigos, NPCs, aparência)
   ui/                 telas DOM e estilo (criacao, jogo com abas, cenas, combate)
+  audio/              som.ts: trilha generativa e efeitos com Web Audio (sem arquivos)
   three/              palco 3D: terreno, cenários por região, personagens animados, arena, partículas
 sim2/                 testes e bot do 2.0 (rodam com tsx)
 vite.config.2.ts      build da 2.0 → dist2/

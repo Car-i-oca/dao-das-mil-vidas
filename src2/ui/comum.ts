@@ -1,6 +1,7 @@
 import type { Estado } from '../core/estado';
 import type { Armazem } from '../core/save';
 import type { Palco } from '../three/palco';
+import type { Legado } from '../core/legado';
 
 export interface Ctx {
   estado: Estado | null;
@@ -9,8 +10,12 @@ export interface Ctx {
   /** Último acontecimento mostrado no topo da Jornada. */
   ultimo: string | null;
   aba: 'jornada' | 'cultivo' | 'lacos' | 'diario';
+  legado: Legado;
+  /** Notícias da região mostradas na chegada ("enquanto você esteve fora"). */
+  noticias: string[];
   render(): void;
   salvar(): void;
+  salvarLegado(): void;
 }
 
 export function esc(t: string): string {

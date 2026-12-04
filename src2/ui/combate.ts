@@ -4,6 +4,7 @@ import { tecnicaPorId, TRILHAS } from '../data/tecnicas';
 import { aparenciaDaTrilha, type Aparencia } from '../data/aparencia';
 import { nomeTipo } from './cenas';
 import { barra, esc, tremer, type Ctx } from './comum';
+import { som } from '../audio/som';
 
 let arenaDe: Combate | null = null;
 let animando = false;
@@ -39,11 +40,25 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
   const minhas = j.tecnicas.map((id) => tecnicaPorId(id)!).filter(Boolean);
   const estado = (l: typeof j) => [l.atordoado ? 'atordoado' : '', l.aberto > 0 ? 'aberto' : '', l.veneno > 0 ? `veneno ${l.veneno}` : '', l.foco ? 'focado' : ''].filter(Boolean).join(' · ');
   const fim = c.fim;
+  som.musica(fim ? 'silencio' : 'combate');
+  // Dica tática: destaca a técnica que faz sentido agora (sem jogar pelo jogador).
+  const usaveis = minhas.filter((t) => custoQi(j, t) <= j.qi);
+  const melhor = (tipos: string[]) => usaveis.filter((t) => tipos.includes(t.tipo)).sort((a, b) => b.dano - a.dano)[0]?.id;
+  const expostoI = e.aberto > 0 || e.atordoado;
+  const dica = fim
+    ? null
+    : expostoI
+      ? { id: melhor(['finalizador', 'golpe']), texto: `${e.nome} está ${e.atordoado ? (e.feminino ? 'atordoada' : 'atordoado') : e.feminino ? 'aberta' : 'aberto'}: golpes e finalizadores causam o dobro.` }
+      : c.intencaoVista && ['golpe', 'finalizador'].includes(intencao.tipo)
+        ? { id: melhor(['esquiva', 'guarda']), texto: `${e.nome} vai atacar: uma guarda segura, uma esquiva evita.` }
+        : c.intencaoVista && intencao.tipo === 'guarda'
+          ? { id: melhor(['quebra', 'foco', 'abertura']), texto: `${e.nome} vai se defender: quebras atravessam a guarda; também é hora de respirar.` }
+          : null;
   app.innerHTML = `
     <div class="sobre">
       <div class="luta-topo">
         <div class="nome"><span>${esc(e.nome)}</span><span class="dica">Reino ${e.reino}${estado(e) ? ` · ${estado(e)}` : ''}</span></div>
-        <div class="luta-barras">${barra('Vida', e.vida, e.vidaMax, '')}${barra('Qi', e.qi, e.qiMax, 'qi')}${barra('Postura', e.postura, e.posturaMax, 'postura')}</div>
+        <div class="luta-barras">${barra('Vida', e.vida, e.vidaMax, '')}${barra('Qi', e.qi, e.qiMax, 'qi')}${barra('Post.', e.postura, e.posturaMax, 'postura')}</div>
         ${
           fim
             ? ''
@@ -53,9 +68,10 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         }
       </div>
       <div class="luta-base">
+        ${dica ? `<div class="intencao" style="margin:0 0 6px">${esc(dica.texto)}</div>` : ''}
         <div class="registro">${c.log.slice(-3).map((l) => `<div>${esc(l)}</div>`).join('')}</div>
         <div class="nome"><span>${esc(j.nome)}</span><span class="dica">${estado(j) || `Turno ${c.turno}`}</span></div>
-        <div class="luta-barras">${barra('Vida', j.vida, j.vidaMax, '')}${barra('Qi', j.qi, j.qiMax, 'qi')}${barra('Postura', j.postura, j.posturaMax, 'postura')}</div>
+        <div class="luta-barras">${barra('Vida', j.vida, j.vidaMax, '')}${barra('Qi', j.qi, j.qiMax, 'qi')}${barra('Post.', j.postura, j.posturaMax, 'postura')}</div>
         <div style="height:8px"></div>
         ${
           fim
@@ -63,7 +79,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
             : `<div class="golpes">${minhas
                 .map((t) => {
                   const custo = custoQi(j, t);
-                  return `<button class="botao" data-tec="${t.id}" ${custo > j.qi || animando ? 'disabled' : ''}>${esc(t.nome)}<small>${nomeTipo(t.tipo)} · ${custo} Qi</small></button>`;
+                  return `<button class="botao${dica?.id === t.id ? ' destaque' : ''}" data-tec="${t.id}" ${custo > j.qi || animando ? 'disabled' : ''}>${esc(t.nome)}<small>${nomeTipo(t.tipo)} · ${custo} Qi</small></button>`;
                 })
                 .join('')}<button class="botao fugir" data-acao="fugir" ${animando ? 'disabled' : ''}>Fugir<small>${c.letal ? 'besta letal' : 'perde a luta'}</small></button></div>`
         }
@@ -79,7 +95,11 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
     for (const g of golpes) {
       const pesado = g.tipo === 'finalizador' || g.tipo === 'quebra';
       setTimeout(() => {
-        if (g.tipo === 'guarda' || g.tipo === 'esquiva' || g.tipo === 'foco') return;
+        if (g.tipo === 'guarda' || g.tipo === 'esquiva' || g.tipo === 'foco') {
+          som.efeito(g.tipo === 'guarda' ? 'defesa' : g.tipo === 'esquiva' ? 'esquiva' : 'foco');
+          return;
+        }
+        som.efeito(!g.acerto ? 'esquiva' : pesado ? 'pesado' : 'golpe');
         if (!g.acerto) numero(app, 'Errou!', g.lado === 'jogador' ? 'inimigo' : 'jogador', 'erro');
         else {
           numero(app, String(g.dano), g.lado === 'jogador' ? 'jogador' : 'inimigo');
@@ -90,7 +110,10 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
     }
     setTimeout(() => {
       animando = false;
-      if (c.fim) ctx.palco?.arenaFim(c.fim === 'vitoria' ? 'jogador' : c.fim === 'derrota' ? 'inimigo' : 'fuga');
+      if (c.fim) {
+        ctx.palco?.arenaFim(c.fim === 'vitoria' ? 'jogador' : c.fim === 'derrota' ? 'inimigo' : 'fuga');
+        som.efeito(c.fim === 'vitoria' ? 'vitoria' : c.fim === 'derrota' ? 'derrota' : 'passo');
+      }
       ctx.salvar();
       telaCombate(ctx, app);
     }, Math.max(dur, atraso) * 1000 + 150);

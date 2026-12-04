@@ -1,5 +1,16 @@
 # DEVLOG do Renascimento (Murim Quest 2.0)
 
+## 2026-12-04 (madrugada seguinte, a pedido do Andre) — polimento de F1–F5 e F6 a F9
+- **Polimento:** encenação 3D das ações, dicas táticas no combate, concordância de gênero (inimigas, rivais, meridianos, seitas), tutorial da primeira vida, confirmação antes de abandonar uma vida.
+- **F6:** `core/mundo.ts` (simulação anual: Fenda, poder das seitas, guerra, invasão, quedas, 5 rivais em `data/rivais.ts`), memórias dos NPCs, notícias por região, descrições que mudam, aba Mundo. Save v3 com migração da v2.
+- **F7:** agenda de consequências; arcos do Tratado Partido, do Inverno do Sétimo Vento e do Leito Sem Céu; 4 finais escritos + O Anônimo; epílogo (`data/finais.ts`). Total: 30 eventos fixos + encontros com rivais e lutos.
+- **F8:** `src2/audio/som.ts`, trilha generativa por região e combate e 12 efeitos, tudo sintetizado com Web Audio (nenhum arquivo de terceiros).
+- **F9:** `core/legado.ts` (linhagem, herança, conquistas), `data/codex.ts`, tela de Legado e passo de herança na criação.
+- **Testes:** 41 testes; bot com 300 vidas seguidas e legado acumulado: reino médio 3,4; mortes: rompimento 36%, combate 25%, finais 26% (a maioria Fundador, porque o bot funda assim que pode); finais da Fenda são raros (A Muralha e O Rio Devolvido 2 vezes cada; O Terceiro Golpe exige o arco do Tratado inteiro e o bot não completou). Em média 0,3 seita cai por vida.
+- **Prints:** 26 telas × 4 tamanhos, 0 vazamentos, 0 erros. **Revisor:** 4ª rodada; corrigidas frases montadas com sujeito trocado, gênero das rivais, plurais e 3 promessas sem efeito.
+- **Faltou:** testar o áudio e o 3D num celular de verdade; F10 (polimento e balanceamento com partidas humanas).
+- **Build:** `build2` OK · `test2` OK · `build` da 1.x OK.
+
 ## 2026-12-04 (noite, a pedido do Andre: "faz até o F5") — F1 a F5
 - **F1:** fechada. Lote 2 de 9 eventos (Lamparina Fria, Cais, Margens, rival, um evento por seita), aba Laços com NPCs, mapa tocável, criação em 3 passos.
 - **F2:** `core/cultivo.ts` — 12 meridianos, 6 reinos, rompimento (chance visível, falha fere e corrompe, risco de morte nos reinos 4 e 5), velhice adiada 12 anos por reino, árvore de técnicas (`data/tecnicas.ts`: 5 trilhas, 38 técnicas, bifurcações nos reinos 2 e 4), purificação.

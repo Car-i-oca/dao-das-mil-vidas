@@ -50,7 +50,7 @@ Rotas: o Baixio liga Yeonseong e o Cais; Yeonseong liga Ohak, o Bambuzal e a Est
 Discípulos de cada seita que entram no mundo no mesmo período do jogador; cultivam, sobem de cargo, morrem em guerras. Lista de nomes em `src2/data/` (todos inéditos).
 
 ## Mistérios
-1. Onde estão os corpos de Ryu Cheon-gak e Bok Hyang-mi? (Resposta: no Leito Sem Céu, ainda lutando, presos num instante.)
+1. Onde estão os corpos de Ryu Cheon-gak e Bok Hyang-mi? (Resposta: no Leito Sem Céu, parados no meio do último golpe, segurando juntos a rachadura que o golpe abriu no céu. O golpe final foi dado contra o céu, não um contra o outro.)
 2. Por que a Fenda cresce mais rápido em alguns anos? (Resposta: ela reage a quem bebe Qi selvagem perto dela.)
 3. Quem é o Abade Sem Sombra? (Resposta: o último discípulo vivo de Bok Hyang-mi, mantido pelo Qi selvagem que ele jura não beber.)
 4. A segunda metade do Tratado está com o Clã Mok desde a fundação da família.

@@ -3,6 +3,20 @@ import type { RegiaoId } from '../data/regioes';
 import { calcularSaudeMax, modsDe, type Estado } from './estado';
 import { aleatorio } from './rng';
 
+/** Guarda uma lembrança do que o jogador fez com alguém (até 6 por pessoa). */
+export function lembrar(s: Estado, npc: string, texto: string): void {
+  const l = (s.memorias[npc] ??= []);
+  l.unshift(texto);
+  if (l.length > 6) l.length = 6;
+}
+
+/** Encerra a vida por um dos finais da história. */
+export function terminar(s: Estado, final: string): void {
+  s.final = final;
+  s.vivo = false;
+  s.causa = 'final';
+}
+
 export const tem = (s: Estado, marca: string) => s.marcas.includes(marca);
 
 export function marcar(s: Estado, marca: string): void {

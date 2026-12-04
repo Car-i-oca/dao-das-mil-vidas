@@ -13,6 +13,12 @@ export const NPCS: Npc[] = [
   { id: 'dok', nome: 'Dok Gu-ryong', papel: 'Patriarca da Lua Afogada' },
 ];
 
+/** Pronomes de quem o jogador conhece (para montar frases). */
+const FEMININAS = new Set(['gong', 'harin', 'dam-bi', 'bo-ri']);
+export const ehFeminina = (id: string) => FEMININAS.has(id);
+export const ele = (id: string) => (ehFeminina(id) ? 'ela' : 'ele');
+export const oa = (id: string) => (ehFeminina(id) ? 'a' : 'o');
+
 export function humorDe(afeicao: number): string {
   if (afeicao <= -12) return 'Inimigo jurado';
   if (afeicao <= -4) return 'Hostil';

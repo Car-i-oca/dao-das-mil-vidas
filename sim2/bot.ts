@@ -12,6 +12,8 @@ import { acaoAbrirMeridiano, acaoPurificar, acaoRomper, criarLacos, descansar, e
 import { DEFEITOS, ORIGENS, TALENTOS } from '../src2/data/personagem';
 import { REGIOES, type RegiaoId } from '../src2/data/regioes';
 import { tecnicaPorId } from '../src2/data/tecnicas';
+import { fundarSeita, podeFundar } from '../src2/core/tempo';
+import { legadoVazio, opcoesHeranca, registrarVida } from '../src2/core/legado';
 
 const vidas = Number(process.argv[2] ?? 300);
 const r = novoRng(2026);
@@ -19,6 +21,9 @@ type Linha = { idade: number; reino: number; vitorias: number; corr: number };
 const grupos = new Map<string, Linha[]>();
 const causas = new Map<string, number>();
 let eventos = 0, lutas = 0, rompimentos = 0, falhas = 0;
+const finais = new Map<string, number>();
+let caidas = 0, rivaisReino = 0, codex = 0;
+const legado = legadoVazio();
 const add = (k: string, l: Linha) => grupos.set(k, [...(grupos.get(k) ?? []), l]);
 
 function lutar(s: Estado): void {
@@ -63,6 +68,7 @@ function viver(s: Estado): void {
     const fechado = s.meridianos.indexOf(0);
     if (fechado >= 0 && s.qi >= custoMeridiano(s) && aleatorio(r) < 0.7) { acaoAbrirMeridiano(s, fechado); continue; }
     if (s.regiao === 'lamparina' && s.corrupcao > 30) { acaoPurificar(s); continue; }
+    if (!podeFundar(s) && aleatorio(r) < 0.02) { fundarSeita(s); continue; }
     if (!s.seita && aleatorio(r) < 0.05) pedirEntrada(s);
     const x = aleatorio(r);
     if (s.saude < s.saudeMax * 0.4) descansar(s);
@@ -82,8 +88,13 @@ function viver(s: Estado): void {
 
 for (let i = 0; i < vidas; i++) {
   const talentos = [...TALENTOS].sort(() => aleatorio(r) - 0.5).slice(0, 2).map((t) => t.id);
-  const s = criarPersonagem({ nome: `Bot${i}`, origem: escolher(r, ORIGENS).id, talentos, defeito: escolher(r, DEFEITOS).id, semente: i + 1 });
+  const ops = opcoesHeranca(legado);
+  const s = criarPersonagem({ nome: `Bot${i}`, origem: escolher(r, ORIGENS).id, talentos, defeito: escolher(r, DEFEITOS).id, semente: i + 1, heranca: ops.length ? escolher(r, ops) : undefined });
   viver(s);
+  registrarVida(legado, s);
+  finais.set(s.final ?? (s.reino < 2 ? 'anônimo' : 'morte comum'), (finais.get(s.final ?? (s.reino < 2 ? 'anônimo' : 'morte comum')) ?? 0) + 1);
+  caidas += Object.values(s.mundo.seitas).filter((e) => e.destruida).length;
+  rivaisReino += s.mundo.rivais.reduce((a, b) => a + b.reino, 0) / s.mundo.rivais.length;
   const l = { idade: idade(s), reino: s.reino, vitorias: s.vitorias, corr: s.corrupcao };
   add('todas', l);
   add(`origem:${s.origem}`, l);
@@ -100,3 +111,5 @@ const reinos = [0, 1, 2, 3, 4, 5].map((n) => grupos.get('todas')!.filter((l) => 
 console.log(`\nReino final: ${reinos.map((v, n) => `${n}: ${v}`).join(' · ')}`);
 console.log(`Por vida: ${(eventos / vidas).toFixed(1)} eventos, ${(lutas / vidas).toFixed(1)} lutas, ${(rompimentos / vidas).toFixed(2)} rompimentos (${falhas} falhas no total).`);
 console.log(`Causas de morte: ${[...causas].map(([k, v]) => `${k} ${v}`).join(', ')}`);
+console.log(`Finais: ${[...finais].map(([k, v]) => `${k} ${v}`).join(', ')}`);
+console.log(`Mundo por vida: ${(caidas / vidas).toFixed(2)} seitas caídas, reino médio dos rivais ${(rivaisReino / vidas).toFixed(1)}. Legado após ${vidas} vidas: ${legado.codex.length} páginas do codex, ${legado.conquistas.length} conquistas.`);
