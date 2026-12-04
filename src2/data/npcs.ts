@@ -10,6 +10,7 @@ export const NPCS: Npc[] = [
   { id: 'harin', nome: 'Mok Ha-rin', papel: 'Herdeira do Clã Mok' },
   { id: 'pyo', nome: 'Pyo Dal-su', papel: 'Chefe dos Remadores do Cais' },
   { id: 'abade', nome: 'O Abade Sem Sombra', papel: 'Abade da Lamparina Fria' },
+  { id: 'khan', nome: 'Tae Ma-seok', papel: 'Khan dos Cavaleiros do Sétimo Vento' },
   { id: 'dok', nome: 'Dok Gu-ryong', papel: 'Patriarca da Lua Afogada' },
 ];
 

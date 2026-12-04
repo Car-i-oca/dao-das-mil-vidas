@@ -530,4 +530,20 @@ teste('combate: save antigo (versão 3) com luta em andamento carrega com os cam
   assert.equal(turno(r, 'guarda'), null);
 });
 
+teste('toda opção de todo evento tem consequência própria (muda o estado) e não trava', () => {
+  const foto = (s: ReturnType<typeof criarPersonagem>) => JSON.stringify([s.marcas, s.atributos, s.prata, s.saude, s.qi, s.corrupcao, s.reputacao, s.npcs, s.agenda, s.semana, s.seita, s.final, !!s.combate, s.vivo, s.meridianos, s.tecnicas]);
+  for (const e of EVENTOS) {
+    e.opcoes.forEach((o, i) => {
+      const s = criarPersonagem({ ...base, semente: 40 + i });
+      s.reino = 3; s.saude = s.saudeMax; s.prata = 200; s.qi = 20; s.regiao = e.regiao === 'qualquer' ? 'baixio' : e.regiao;
+      s.marcas.push('fragmento-tratado', 'pista-tratado', 'metade-ryu', 'metade-bok', 'tratado-completo', 'cavalo');
+      const antes = foto(s);
+      const txt = o.efeito(s);
+      assert.ok(typeof txt === 'string' && txt.length > 20, `${e.id} #${i} sem texto`);
+      assert.notEqual(foto(s), antes, `${e.id} #${i} (${o.texto}) não muda nada`);
+      e.texto(s);
+    });
+  }
+});
+
 console.log(`\n${n} testes passaram.`);
