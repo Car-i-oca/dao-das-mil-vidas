@@ -1,7 +1,9 @@
 import './ui/estilo.css';
 import { criarPersonagem, validarEscolhas, type Escolhas, type Estado } from './core/estado';
 import { apagar, carregar, salvar, type Armazem } from './core/save';
-import { CAUSA, criarLacos, dataComPreposicao, dataTexto, descansar, explorar, idade, semanasViagem, trabalhar, treinar, viajar, type Resultado } from './core/tempo';
+import { eventoAberto, resolverEvento, sortearEvento } from './core/eventos';
+import { seitaDe, SEITAS } from './data/seitas';
+import { CAUSA, criarLacos, dataComPreposicao, dataTexto, pedirEntrada, descansar, explorar, idade, semanasViagem, trabalhar, treinar, viajar, type Resultado } from './core/tempo';
 import { DEFEITOS, NOME_ATRIBUTO, ORIGENS, TALENTOS, type Atributo } from './data/personagem';
 import { REGIOES, type RegiaoId } from './data/regioes';
 import type { Palco } from './three/palco';
@@ -129,6 +131,7 @@ function telaCriacao(): void {
 function agir(r: Resultado): void {
   if (!estado) return;
   ultimo = r.texto;
+  sortearEvento(estado);
   salvar(armazem, estado);
   telaJogo();
 }
@@ -144,6 +147,9 @@ function telaJogo(): void {
   const atr = (Object.keys(NOME_ATRIBUTO) as Atributo[])
     .map((k) => `<div><b>${Math.floor(s.atributos[k])}</b><span>${NOME_ATRIBUTO[k]}</span></div>`)
     .join('');
+  const ev = eventoAberto(s);
+  const seitaAqui = SEITAS.find((x) => x.regiao === s.regiao);
+  const minhaSeita = seitaDe(s.seita);
   const rotas = (Object.keys(r.rotas) as RegiaoId[])
     .map((d) => `<button class="botao" data-viajar="${d}">${esc(REGIOES[d].nome)}<small>${semanasViagem(s, d)} semana(s) de ${s.regiao === 'cais' || d === 'cais' ? 'barco' : 'estrada'}</small></button>`)
     .join('');
@@ -152,7 +158,7 @@ function telaJogo(): void {
       <header class="hud">
         <div class="nome">${esc(s.nome)}</div>
         <button class="menu" data-acao="menu">Menu</button>
-        <div class="dica">${idade(s)} anos · ${s.prata} de prata</div>
+        <div class="dica">${idade(s)} anos · ${s.prata} de prata${minhaSeita ? ` · ${esc(minhaSeita.nome)}` : ''}</div>
         <div class="data">${esc(dataTexto(s))}</div>
         <div class="barras">
           <div class="barra"><i style="width:${pct(s.saude, s.saudeMax)}%"></i><span>Saúde ${s.saude}/${s.saudeMax}</span></div>
@@ -162,7 +168,16 @@ function telaJogo(): void {
       <div class="atributos">${atr}</div>
       <div class="quadro"><h2>${esc(r.nome)}</h2><p>${esc(r.resumo)}</p></div>
       ${ultimo ? `<div class="quadro acontecimento"><p>${esc(ultimo)}</p></div>` : ''}
-      <div class="grade">
+      ${
+        ev
+          ? `<div class="quadro evento"><h2>${esc(ev.titulo)}</h2><p>${esc(ev.texto(s))}</p></div>
+      <div class="opcoes">${ev.opcoes
+        .map((o, i) => {
+          const livre = o.disponivel?.(s) ?? true;
+          return `<button class="botao" data-opcao="${i}" ${livre ? '' : 'disabled'}>${esc(o.texto)}${!livre && o.exige ? `<small>Exige ${esc(o.exige)}</small>` : ''}</button>`;
+        })
+        .join('')}</div>`
+          : `<div class="grade">
         <button class="botao" data-treinar="corpo">Treinar o corpo<small>1 mês</small></button>
         <button class="botao" data-treinar="fluxo">Meditar<small>1 mês · Fluxo</small></button>
         <button class="botao" data-treinar="mente">Estudar<small>1 mês · Mente</small></button>
@@ -170,19 +185,33 @@ function telaJogo(): void {
         <button class="botao" data-acao="explorar">Explorar<small>1 mês · risco ${r.perigo}</small></button>
         <button class="botao" data-acao="lacos">Criar laços<small>2 semanas · reputação ${Math.floor(s.reputacao[s.regiao] ?? 0)}</small></button>
         <button class="botao" data-acao="descansar">Descansar<small>2 semanas</small></button>
+        ${seitaAqui && !s.seita ? `<button class="botao" data-acao="seita">Pedir entrada<small>${esc(seitaAqui.nome)} · 1 mês</small></button>` : ''}
       </div>
-      <div class="quadro"><h3>Estradas</h3><div class="opcoes">${rotas}</div></div>
+      <div class="quadro"><h3>Estradas</h3><div class="opcoes">${rotas}</div></div>`
+      }
       <details class="quadro"><summary><b>Diário</b></summary><ul class="diario">${s.diario.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></details>
     </section>`;
+  app.querySelector('[data-acao="menu"]')!.addEventListener('click', telaTitulo);
+  app.querySelectorAll<HTMLButtonElement>('[data-opcao]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const texto = resolverEvento(s, Number(b.dataset.opcao));
+      if (texto === null) return;
+      ultimo = texto;
+      salvar(armazem, s);
+      app.scrollTop = 0;
+      telaJogo();
+    }),
+  );
+  if (ev) return;
   app.querySelectorAll<HTMLButtonElement>('[data-treinar]').forEach((b) =>
     b.addEventListener('click', () => agir(treinar(s, b.dataset.treinar as 'corpo' | 'fluxo' | 'mente'))),
   );
   app.querySelectorAll<HTMLButtonElement>('[data-viajar]').forEach((b) => b.addEventListener('click', () => agir(viajar(s, b.dataset.viajar as RegiaoId))));
   app.querySelector('[data-acao="trabalhar"]')!.addEventListener('click', () => agir(trabalhar(s)));
   app.querySelector('[data-acao="explorar"]')!.addEventListener('click', () => agir(explorar(s)));
+  app.querySelector('[data-acao="seita"]')?.addEventListener('click', () => agir(pedirEntrada(s)));
   app.querySelector('[data-acao="lacos"]')!.addEventListener('click', () => agir(criarLacos(s)));
   app.querySelector('[data-acao="descansar"]')!.addEventListener('click', () => agir(descansar(s)));
-  app.querySelector('[data-acao="menu"]')!.addEventListener('click', telaTitulo);
 }
 
 function telaFim(s: Estado): void {

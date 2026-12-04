@@ -1,5 +1,13 @@
 # DEVLOG do Renascimento (Murim Quest 2.0)
 
+## 2026-12-04 (tarde, com o Andre presente) — F1: eventos e seitas
+- **Push:** o commit da F0 (352bb1d) foi enviado pelo Git GUI no PC do Andre (o shell do Cowork não tem permissão de push).
+- **Feito:** motor de eventos (`src2/core/eventos.ts`): depois de cada ação, 35% de chance de abrir um evento da região; a Cheia do Baixio é garantida na primeira ação no Baixio. Primeiro lote de 10 eventos escritos à mão, com consequências que ficam: marcas lidas depois (carta da velha Gong abre a Lâmina Serena; cavalo encurta viagens; quem fugiu da Cheia perde a confiança de Eun-ho), afeição de NPCs, reputação, corrupção. 4 seitas com regras de entrada diferentes (Lâmina Serena: Corpo 8 e reputação em Ohak ou carta; Lamparina Fria: Fluxo 7; Lua Afogada: precisa de Qi selvagem no corpo; Sétimo Vento: cavalo e Corpo 9, ou sangue da estepe) e bônus de 40% no treino do atributo da seita na sede. Save carrega os campos novos (npcs, seita, eventos vistos, evento aberto).
+- **Testes:** 22 testes; bot: 9,4 eventos por vida, 99% entram em alguma seita (o bot sorteia ações; a Lua Afogada é a mais comum porque ele explora muito as Margens).
+- **Prints:** tela de evento nos 4 tamanhos, 0 vazamentos, 0 erros de JS. Revisor separado: corrigidos tempo que não passava em eventos longos, marca com nome errado e 4 ajustes de português.
+- **Faltou:** tela de laços com os NPCs, segundo lote de eventos, bot com metas de impacto por escolha.
+- **Build:** `build2` OK · `test2` OK.
+
 ## 2026-12-04 — F0 completa, F1 começada
 - **Contexto:** a execução agendada da madrugada não conseguiu trabalhar (o PC ficou offline por mais de 4 horas). O Andre liberou a exclusão de arquivos para o git e pediu para seguir à tarde.
 - **Feito (F0):** branch `renascimento` criada a partir de `main`. `visao.md`, `mundo.md` (Reino de Daeryun e a Fenda: 8 regiões, 6 facções, 8 personagens, mistérios, 5 arcos, 5 finais), `arquitetura.md` e `roteiro.md`. App 2.0 separado em `src2/` (entrada, `vite.config.2.ts` → `dist2/`, `tsconfig.2.json`), cena 3D Three.js carregada sob demanda (terreno low-poly toon partido pela Fenda brilhante, montanhas com contorno de tinta, cultivador meditando, Qi subindo em partículas, cores que mudam por região, pausa com a aba oculta). Workflow `android-renascimento.yml`: push em `renascimento` gera um APK "Murim Quest 2.0 (teste)" com o appId `app.cultivo.jogo.renascimento` e publica na pré-release `renascimento-latest`. O workflow e a release da 1.x não mudaram.

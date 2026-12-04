@@ -2,6 +2,7 @@ import { REGIOES, type RegiaoId } from '../data/regioes';
 import type { Atributo } from '../data/personagem';
 import { calcularSaudeMax, modsDe, IDADE_INICIAL, type Estado } from './estado';
 import { aleatorio, chance, inteiro } from './rng';
+import { seitaDe, SEITAS } from '../data/seitas';
 
 export const SEMANAS_ANO = 48;
 const ESTACOES = ['Primavera', 'Verão', 'Outono', 'Inverno'] as const;
@@ -34,7 +35,7 @@ function anotar(s: Estado, texto: string): void {
 }
 
 /** Passa o tempo; o envelhecimento cobra saúde depois dos 50. */
-function passar(s: Estado, semanas: number): void {
+export function passar(s: Estado, semanas: number): void {
   const antes = idade(s);
   s.semana += semanas;
   for (let a = antes + 1; a <= idade(s); a++) {
@@ -87,7 +88,9 @@ export function treinar(s: Estado, alvo: Exclude<Atributo, 'presenca'>): Resulta
   // Rendimento decrescente: sem cultivo (F2), cada ponto custa mais que o anterior.
   const teto = 12 / (12 + Math.max(0, s.atributos[alvo] - 3));
   const freio = 1 - Math.min(0.5, s.corrupcao / 200);
-  const ganho = (0.6 + aleatorio(s.rng) * 0.4) * m[t.mod] * freio * teto;
+  const seita = seitaDe(s.seita);
+  const bonusSeita = seita && seita.atributo === alvo && seita.regiao === s.regiao ? 1.4 : 1;
+  const ganho = (0.6 + aleatorio(s.rng) * 0.4) * m[t.mod] * freio * teto * bonusSeita;
   const antes = Math.floor(s.atributos[alvo]);
   s.atributos[alvo] = Math.round((s.atributos[alvo] + ganho) * 100) / 100;
   if (alvo === 'corpo') {
@@ -169,7 +172,8 @@ export function semanasViagem(s: Estado, destino: RegiaoId): number | null {
   if (base === undefined) return null;
   const m = modsDe(s);
   const barco = s.regiao === 'cais' || destino === 'cais';
-  const semanas = base * m.viagem * (barco && m.medoAgua ? 2 : 1);
+  const cavalo = s.marcas.includes('cavalo') && !barco ? 0.75 : 1;
+  const semanas = base * m.viagem * cavalo * (barco && m.medoAgua ? 2 : 1);
   return Math.max(1, Math.round(semanas));
 }
 
@@ -206,6 +210,25 @@ export function criarLacos(s: Estado): Resultado {
   s.reputacao[s.regiao] = Math.min(50, Math.round((atual + ganho) * 10) / 10);
   passar(s, 2);
   const texto = `${FRASE_LACOS[s.regiao]} Reputação aqui: ${Math.floor(s.reputacao[s.regiao]!)}.`;
+  anotar(s, texto);
+  return { ok: true, texto };
+}
+
+/** Pedir entrada na seita da região atual. Leva um mês, aceito ou não. */
+export function pedirEntrada(s: Estado): Resultado {
+  if (!s.vivo) return { ok: false, texto: 'Tarde demais para pedir qualquer coisa.' };
+  const seita = SEITAS.find((x) => x.regiao === s.regiao);
+  if (!seita) return { ok: false, texto: 'Não há seita aqui.' };
+  if (s.seita) return { ok: false, texto: `Você já pertence a ${seitaDe(s.seita)!.nome}.` };
+  const recusa = seita.recusa(s);
+  passar(s, 4);
+  if (recusa) {
+    anotar(s, `Recusado na ${seita.nome}: ${recusa}`);
+    return { ok: true, texto: recusa };
+  }
+  s.seita = seita.id;
+  s.marcas.push(`membro-${seita.id}`);
+  const texto = `Aceito na ${seita.nome}. ${seita.boasVindas}`;
   anotar(s, texto);
   return { ok: true, texto };
 }

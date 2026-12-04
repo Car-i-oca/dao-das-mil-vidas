@@ -9,13 +9,15 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Núcleo testável: RNG com semente, estado, save versionado com migração
 - [x] Workflow do APK de teste (appId e nome próprios)
 
-## F1 — Loop novo
+## F1 — Loop novo (em andamento)
 - [x] Criação de personagem: nome, origem, 2 talentos, 1 defeito (com efeitos mecânicos)
 - [x] Mapa de regiões com rotas; viajar gasta tempo
 - [x] Calendário: ações gastam semanas/meses; estações e idade
 - [x] Ações básicas: treinar, trabalhar, explorar, descansar (primeira versão)
-- [ ] Criar laços (NPCs com afeição) e pedir entrada em seitas
-- [ ] Eventos escritos à mão por região (primeiro lote: Baixio das Garças)
+- [x] Criar laços (reputação por região) e pedir entrada em 4 seitas com exigências próprias e bônus de treino na sede
+- [~] NPCs nomeados com afeição (Gong, Cha Eun-ho, Pyo, Mok Ha-rin) mexida pelos eventos; falta tela de laços e encontros diretos
+- [x] Eventos escritos à mão por região: primeiro lote de 10 (Baixio ×3, Cais, Yeonseong ×2, Ohak, Bambuzal, Estepe, Margens)
+- [ ] Segundo lote de eventos (Lamparina Fria, mais Cais e Margens, eventos ligados à seita do jogador)
 - [ ] Bot que joga vidas inteiras e mede o impacto de origem/talento/defeito
 
 ## F2 — Cultivo

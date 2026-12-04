@@ -27,6 +27,13 @@ export interface Estado {
   /** Reputação por região (0–50): abre portas e melhora o trabalho. */
   reputacao: Partial<Record<RegiaoId, number>>;
   diario: string[];
+  /** Afeição dos personagens nomeados (−20 a 20). */
+  npcs: Record<string, number>;
+  /** Seita em que o jogador entrou (id de SEITAS) ou null. */
+  seita: string | null;
+  eventosVistos: string[];
+  /** Evento aberto esperando a escolha do jogador. */
+  eventoPendente: string | null;
   vivo: boolean;
   causa?: 'velhice' | 'febre' | 'ferimentos';
   rng: Rng;
@@ -87,6 +94,10 @@ export function criarPersonagem(e: Escolhas): Estado {
     marcas: [origem.marca],
     reputacao: { [origem.regiao]: 3 },
     diario: [],
+    npcs: origem.id === 'canais' ? { 'eun-ho': 5 } : origem.id === 'boticario' ? { gong: 5 } : origem.id === 'mercador' ? { harin: -3 } : {},
+    seita: null,
+    eventosVistos: [],
+    eventoPendente: null,
     vivo: true,
     rng: novoRng(e.semente),
   };

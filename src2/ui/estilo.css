@@ -78,3 +78,5 @@ button { font: inherit; cursor: pointer; }
 .diario { max-height: 40vh; overflow-y: auto; font-size: 13px; padding-left: 18px; margin: 0; }
 .diario li { margin-bottom: 4px; }
 .menu { align-self: start; justify-self: end; background: none; border: 2px solid var(--papel); color: var(--papel); padding: 4px 10px; font-size: 13px; min-height: 32px; }
+.evento { border-left: 6px solid var(--qi); }
+.evento h2 { color: var(--tinta); }

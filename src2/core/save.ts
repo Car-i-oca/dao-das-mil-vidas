@@ -52,6 +52,10 @@ export function desserializar(texto: string | null): Estado | null {
     marcas: Array.isArray(o.marcas) ? (o.marcas.filter((x) => typeof x === 'string') as string[]) : [],
     reputacao: lerReputacao(o.reputacao),
     diario: Array.isArray(o.diario) ? (o.diario.filter((x) => typeof x === 'string') as string[]).slice(0, 40) : [],
+    npcs: lerNumeros(o.npcs, -20, 20),
+    seita: typeof o.seita === 'string' ? o.seita : null,
+    eventosVistos: Array.isArray(o.eventosVistos) ? (o.eventosVistos.filter((x) => typeof x === 'string') as string[]) : [],
+    eventoPendente: typeof o.eventoPendente === 'string' ? o.eventoPendente : null,
     vivo: o.vivo !== false,
     ...(o.causa === 'velhice' || o.causa === 'febre' || o.causa === 'ferimentos' ? { causa: o.causa } : {}),
     rng: { semente: num((o.rng as { semente?: unknown } | undefined)?.semente, 1) >>> 0 },
@@ -59,6 +63,15 @@ export function desserializar(texto: string | null): Estado | null {
   s.saudeMax = calcularSaudeMax(s);
   s.saude = Math.min(s.saude, s.saudeMax);
   return s;
+}
+
+function lerNumeros(v: unknown, min: number, max: number): Record<string, number> {
+  const r: Record<string, number> = {};
+  if (!v || typeof v !== 'object') return r;
+  for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+    if (typeof x === 'number' && Number.isFinite(x)) r[k] = Math.max(min, Math.min(max, x));
+  }
+  return r;
 }
 
 function lerReputacao(v: unknown): Estado['reputacao'] {

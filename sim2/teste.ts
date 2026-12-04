@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { criarPersonagem, modsDe, validarEscolhas, type Escolhas } from '../src2/core/estado';
 import { aleatorio, novoRng } from '../src2/core/rng';
 import { CHAVE_SAVE, carregar, desserializar, salvar, serializar, type Armazem } from '../src2/core/save';
-import { criarLacos, explorar, idade, semanasViagem, trabalhar, treinar, viajar, SEMANAS_ANO } from '../src2/core/tempo';
+import { eventoAberto, eventosPossiveis, resolverEvento, sortearEvento } from '../src2/core/eventos';
+import { EVENTOS } from '../src2/data/eventos';
+import { SEITAS } from '../src2/data/seitas';
+import { criarLacos, pedirEntrada, explorar, idade, semanasViagem, trabalhar, treinar, viajar, SEMANAS_ANO } from '../src2/core/tempo';
 import { DEFEITOS, ORIGENS, TALENTOS } from '../src2/data/personagem';
 import { REGIOES, type RegiaoId } from '../src2/data/regioes';
 
@@ -143,6 +146,65 @@ teste('explorar nas Margens fere quem não treinou', () => {
   for (let i = 0; i < 6 && s.vivo; i++) explorar(s);
   assert.ok(s.saude < antes);
   assert.ok(s.semana <= 6 * 4 && s.semana < SEMANAS_ANO);
+});
+
+teste('a Cheia do Baixio abre na primeira ação no Baixio e cada opção leva a um lugar diferente', () => {
+  const marcas = new Set<string>();
+  for (let i = 0; i < 3; i++) {
+    const s = criarPersonagem({ ...base, semente: 100 + i });
+    trabalhar(s);
+    assert.equal(sortearEvento(s)?.id, 'cheia-do-baixio');
+    assert.ok(resolverEvento(s, i));
+    assert.equal(s.eventoPendente, null);
+    marcas.add(s.marcas.filter((m) => m !== 'origem-arrozeiro').join(','));
+  }
+  assert.equal(marcas.size, 3);
+});
+
+teste('eventos não repetem e opção travada não resolve', () => {
+  const s = criarPersonagem({ ...base, origem: 'mercador' });
+  s.semana = 48 * 3;
+  s.prata = 0;
+  s.eventoPendente = 'torneio-cem-laminas';
+  assert.equal(resolverEvento(s, 0), null);
+  assert.ok(resolverEvento(s, 1));
+  assert.ok(!eventosPossiveis(s).some((e) => e.id === 'torneio-cem-laminas'));
+  assert.equal(eventoAberto(s), null);
+});
+
+teste('todo evento tem textos de opção únicos e todas as regiões com seita têm eventos', () => {
+  const textos = new Set<string>();
+  for (const e of EVENTOS) for (const o of e.opcoes) {
+    assert.ok(!textos.has(o.texto), o.texto);
+    textos.add(o.texto);
+  }
+  for (const seita of SEITAS) assert.ok(EVENTOS.some((e) => e.regiao === seita.regiao) || seita.regiao === 'lamparina', seita.id);
+});
+
+teste('seitas: a carta da velha Gong abre a Lâmina Serena até para quem tem fama de ladrão', () => {
+  const s = criarPersonagem({ ...base, defeito: 'fama-ladrao' });
+  s.atributos.corpo = 9;
+  s.regiao = 'ohak';
+  pedirEntrada(s);
+  assert.equal(s.seita, null);
+  s.marcas.push('carta-gong');
+  pedirEntrada(s);
+  assert.equal(s.seita, 'lamina-serena');
+});
+
+teste('seita: membro treina o atributo da seita mais rápido na sede', () => {
+  const a = criarPersonagem(base), b = criarPersonagem(base);
+  a.regiao = b.regiao = 'ohak';
+  a.seita = 'lamina-serena';
+  for (let i = 0; i < 12; i++) (treinar(a, 'corpo'), treinar(b, 'corpo'));
+  assert.ok(a.atributos.corpo > b.atributos.corpo + 1.5, `${a.atributos.corpo} vs ${b.atributos.corpo}`);
+});
+
+teste('cavalo encurta viagens por terra', () => {
+  const s = criarPersonagem({ ...base, origem: 'mercador', talentos: ['ossos-ferro', 'olhos-garca'] });
+  const sem = semanasViagem(s, 'estepe')!;
+  s.marcas.push('cavalo');
+  assert.ok(semanasViagem(s, 'estepe')! < sem);
 });
 
 console.log(`\n${n} testes passaram.`);

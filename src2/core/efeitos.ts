@@ -1,0 +1,41 @@
+import type { Atributo } from '../data/personagem';
+import type { RegiaoId } from '../data/regioes';
+import { calcularSaudeMax, modsDe, type Estado } from './estado';
+import { aleatorio } from './rng';
+
+export const tem = (s: Estado, marca: string) => s.marcas.includes(marca);
+
+export function marcar(s: Estado, marca: string): void {
+  if (!tem(s, marca)) s.marcas.push(marca);
+}
+
+export function afeicao(s: Estado, npc: string, delta: number): void {
+  const m = delta > 0 ? modsDe(s).lacos : 1;
+  s.npcs[npc] = Math.max(-20, Math.min(20, Math.round(((s.npcs[npc] ?? 0) + delta * m) * 10) / 10));
+}
+
+export function reputacao(s: Estado, regiao: RegiaoId, delta: number): void {
+  s.reputacao[regiao] = Math.max(0, Math.min(50, (s.reputacao[regiao] ?? 0) + delta));
+}
+
+export function atributo(s: Estado, a: Atributo, delta: number): void {
+  s.atributos[a] = Math.max(1, Math.round((s.atributos[a] + delta) * 100) / 100);
+  if (a === 'corpo') s.saudeMax = calcularSaudeMax(s);
+}
+
+/** Corrupção do Qi selvagem passa pelo modificador (Sangue Frio, Aprendiz da boticária...). */
+export function corromper(s: Estado, base: number): number {
+  const c = Math.round(base * modsDe(s).corrupcao);
+  s.corrupcao += c;
+  return c;
+}
+
+export function ferir(s: Estado, dano: number): void {
+  s.saude = Math.max(0, s.saude - dano);
+}
+
+/** Teste de atributo: soma dos atributos + sorte (0–4) contra a dificuldade. */
+export function teste(s: Estado, attrs: Atributo[], dificuldade: number): boolean {
+  const total = attrs.reduce((t, a) => t + s.atributos[a], 0) + aleatorio(s.rng) * 4;
+  return total >= dificuldade;
+}
