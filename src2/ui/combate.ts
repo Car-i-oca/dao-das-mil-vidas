@@ -38,7 +38,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
   const intencao = tecnicaPorId(c.intencao)!;
   const cor = TRILHAS[trilhaDe(s)].cor;
   const minhas = j.tecnicas.map((id) => tecnicaPorId(id)!).filter(Boolean);
-  const estado = (l: typeof j) => [l.atordoado ? 'atordoado' : '', l.aberto > 0 ? 'aberto' : '', l.veneno > 0 ? `veneno ${l.veneno}` : '', l.foco ? 'focado' : ''].filter(Boolean).join(' · ');
+  const estado = (l: typeof j) => [l.atordoado ? 'atordoado' : '', l.aberto > 0 ? 'aberto' : '', l.veneno > 0 ? `veneno ${l.veneno}` : '', l.foco && !l.carga ? 'focado' : '', l.carga ? 'juntando força' : ''].filter(Boolean).join(' · ');
   const fim = c.fim;
   som.musica(fim ? 'silencio' : 'combate');
   // Dica tática: destaca a técnica que faz sentido agora (sem jogar pelo jogador).
@@ -47,7 +47,9 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
   const expostoI = e.aberto > 0 || e.atordoado;
   const dica = fim
     ? null
-    : expostoI
+    : e.carga
+      ? { id: melhor(['quebra']) ?? melhor(['esquiva', 'guarda']), texto: `${e.nome} junta força para um golpe pesado: uma quebra desfaz o preparo; a guarda reduz o golpe e a esquiva o evita.` }
+      : expostoI
       ? { id: melhor(['finalizador', 'golpe']), texto: `${e.nome} está ${e.atordoado ? (e.feminino ? 'atordoada' : 'atordoado') : e.feminino ? 'aberta' : 'aberto'}: golpes e finalizadores causam o dobro.` }
       : c.intencaoVista && ['golpe', 'finalizador'].includes(intencao.tipo)
         ? { id: melhor(['esquiva', 'guarda']), texto: `${e.nome} vai atacar: uma guarda segura, uma esquiva evita.` }

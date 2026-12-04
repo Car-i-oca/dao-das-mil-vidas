@@ -21,6 +21,10 @@ const r = novoRng(77);
 const idadeReino: number[][] = [[], [], [], [], [], []];
 const lutasPorDif = new Map<number, { v: number; n: number }>();
 const finais = new Map<string, number>();
+const porModelo = new Map<string, { v: number; n: number }>();
+const idadesMorte: number[] = [];
+let saudeFimLuta = 0;
+let vitoriasLuta = 0;
 const causas = new Map<string, number>();
 let prataFinal = 0;
 
@@ -61,7 +65,9 @@ function lutar(s: Estado): void {
       continue;
     }
     const exposto = c.inimigo.aberto > 0 || c.inimigo.atordoado;
-    let t = exposto ? pick('finalizador', 'golpe') : undefined;
+    // Inimigo juntando força: uma quebra desfaz o preparo; sem ela, guarda ou esquiva.
+    let t = c.inimigo.carga ? pick('quebra') ?? pick('esquiva', 'guarda') : undefined;
+    if (!t && exposto) t = pick('finalizador', 'golpe');
     if (!t && c.intencaoVista && ['golpe', 'finalizador'].includes(it.tipo)) t = pick('esquiva', 'guarda');
     if (!t && c.intencaoVista && it.tipo === 'guarda') t = pick('quebra', 'foco');
     if (!t && j.qi < 8) t = pick('foco');
@@ -73,6 +79,11 @@ function lutar(s: Estado): void {
   if (fim && fim !== 'fuga') {
     e.n++;
     if (fim === 'vitoria') e.v++;
+    const chave = c0.modelo.startsWith('rival:') ? 'rival' : c0.modelo;
+    const m = porModelo.get(chave) ?? { v: 0, n: 0 };
+    m.n++;
+    if (fim === 'vitoria') { m.v++; vitoriasLuta++; saudeFimLuta += c0.jogador.vida / c0.jogador.vidaMax; }
+    porModelo.set(chave, m);
   }
   lutasPorDif.set(dif, e);
   concluirCombate(s);
@@ -157,6 +168,7 @@ for (let i = 0; i < vidas; i++) {
   viver(s);
   const f = s.final ?? (s.reino < 2 ? 'anônimo' : 'morte comum');
   finais.set(f, (finais.get(f) ?? 0) + 1);
+  idadesMorte.push(idade(s));
   causas.set(s.causa ?? 'viva', (causas.get(s.causa ?? 'viva') ?? 0) + 1);
   prataFinal += s.prata;
 }
@@ -167,4 +179,7 @@ console.log('Vitórias por diferença de reino (inimigo − jogador):');
 for (const [d, e] of [...lutasPorDif].sort((a, b) => a[0] - b[0])) if (e.n) console.log(`  ${d >= 0 ? '+' : ''}${d}: ${((e.v / e.n) * 100).toFixed(0)}% de ${e.n} lutas`);
 console.log(`Finais: ${[...finais].map(([k, v]) => `${k} ${v}`).join(', ')}`);
 console.log(`Causas: ${[...causas].map(([k, v]) => `${k} ${v}`).join(', ')}`);
+console.log('Vitórias por inimigo (mesmo reino e acima, por modelo):');
+for (const [k, e] of [...porModelo].sort((a, b) => b[1].n - a[1].n)) console.log(`  ${k}: ${((e.v / e.n) * 100).toFixed(0)}% de ${e.n}`);
+console.log(`Idade média na morte: ${med(idadesMorte)} anos · saúde média ao vencer uma luta: ${vitoriasLuta ? ((saudeFimLuta / vitoriasLuta) * 100).toFixed(0) : '-'}%`);
 console.log(`Prata média no fim: ${(prataFinal / vidas).toFixed(0)}`);

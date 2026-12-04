@@ -4,7 +4,7 @@ import { novoRng, type Rng } from './rng';
 import type { Combate } from './combate';
 import { mundoInicial, type Mundo } from './mundo';
 
-export const VERSAO_SAVE = 3;
+export const VERSAO_SAVE = 4;
 export const IDADE_INICIAL = 15;
 
 export interface Estado {

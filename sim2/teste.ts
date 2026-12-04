@@ -489,4 +489,44 @@ teste('explorar não abre luta com o personagem já morto', () => {
   }
 });
 
+teste('combate: a besta junta força, o golpe pesado vem no turno seguinte e uma quebra o desfaz', () => {
+  const s = criarPersonagem(base);
+  s.tecnicas.push('palma-que-detem');
+  const c = iniciarCombate(s, 'besta-fenda');
+  c.jogador.qi = 50;
+  c.inimigo.vida = c.inimigo.vidaMax = 9999;
+  c.jogador.vida = c.jogador.vidaMax = 9999;
+  c.inimigo.carga = true;
+  c.inimigo.foco = true;
+  c.intencao = 'investida-brutal';
+  turno(s, 'palma-que-detem');
+  assert.equal(c.inimigo.carga, false, 'a quebra desfaz o preparo');
+  assert.ok(c.log.some((l) => l.includes('perde o preparo')));
+  // sem interrupção, o golpe pesado sai e o preparo acaba
+  const c2 = iniciarCombate(s, 'besta-fenda');
+  c2.inimigo.vida = c2.inimigo.vidaMax = 9999;
+  c2.jogador.vida = c2.jogador.vidaMax = 9999;
+  c2.inimigo.carga = true;
+  c2.inimigo.foco = true;
+  c2.intencao = 'investida-brutal';
+  turno(s, 'respirar');
+  assert.ok(c2.golpes.some((g) => g.lado === 'inimigo' && g.tecnica === 'investida-brutal' && g.dano > 0));
+  assert.equal(c2.inimigo.carga, false);
+});
+
+teste('combate: save antigo (versão 3) com luta em andamento carrega com os campos novos', () => {
+  const s = criarPersonagem(base);
+  iniciarCombate(s, 'lobo-nevoa');
+  const velho = JSON.parse(serializar(s));
+  velho.versao = 3;
+  for (const k of ['perfil', 'ultimaTipo', 'repete', 'semPesado', 'furia']) delete velho.combate[k];
+  delete velho.combate.jogador.carga;
+  delete velho.combate.inimigo.carga;
+  const r = desserializar(JSON.stringify(velho))!;
+  assert.equal(r.versao, VERSAO_SAVE);
+  assert.equal(r.combate!.perfil, 'fera');
+  assert.equal(r.combate!.inimigo.carga, false);
+  assert.equal(turno(r, 'guarda'), null);
+});
+
 console.log(`\n${n} testes passaram.`);

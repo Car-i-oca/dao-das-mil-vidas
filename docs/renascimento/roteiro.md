@@ -89,5 +89,6 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Revisão de código independente: 10 bugs corrigidos (travamento com Qi negativo, botão de concluir durante animação, vida morta fora do legado, luta aberta com personagem morto, seita caída aceitando discípulos, guerra com seita destruída, causa de morte trocada, turno não salvo, toque duplo, saúde máxima defasada)
 - [x] Celular: qualidade 3D adaptativa (baixa resolução e partículas abaixo de ~38 fps) e vibração nos golpes recebidos
 - [ ] Testar num celular de verdade e jogar partidas humanas (críticas do Andre)
+- [x] Combate mais difícil (Tarefa 2, 2026-12-04): perfis de IA, golpe pesado com preparo, 5 técnicas novas, mesmo reino ~70% / um reino acima ~21%
 - [x] **A 2.0 está pronta para o Andre avaliar e aprovar a troca pela 1.x.** Nada foi trocado.
 - [x] Troca pela 1.x feita em 2026-12-04 (Tarefa 1): a 2.0 é o `main`; a 1.x está em `arquivo/v1` e na tag `v1-final`
