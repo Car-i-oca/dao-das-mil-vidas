@@ -1,5 +1,5 @@
-// Uso: npm run build2 && npx tsx sim2/saves-e2e.ts dist2/e2e-saves.json && (cd dist2 && python3 -m http.server 8765) &
-//      node tools/e2e2/telas.cjs <pasta-dos-prints> http://localhost:8765 dist2/e2e-saves.json
+// Uso: npm run build2 && npx tsx sim2/saves-e2e.ts dist/e2e-saves.json && (cd dist && python3 -m http.server 8765) &
+//      node tools/e2e2/telas.cjs <pasta-dos-prints> http://localhost:8765 dist/e2e-saves.json
 // Prints e checagem de layout das telas do Murim Quest 2.0 nos 4 tamanhos de celular.
 const { chromium } = require('playwright');
 const fs = require('fs');

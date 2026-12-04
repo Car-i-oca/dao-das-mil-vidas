@@ -51,3 +51,8 @@
 - **Build:** `build2` OK · `test2` OK · `build` da 1.x OK (conferido antes do commit).
 - **Consumo:** ~45 chamadas · ~1.900 linhas novas (docs + código + testes).
 - **Próximo:** terminar a F1 (eventos do Baixio e da Cidade Murada, seitas, NPCs com afeição) e começar a F2 (meridianos e reinos).
+
+## 2026-12-04 — Tarefa 1: a 2.0 vira o jogo principal
+- **Feito:** criadas `arquivo/v1` (main anterior), `arquivo/v1-dois-modos` (feat/dois-modos) e a tag `v1-final`, todas enviadas ao GitHub. Na branch `feat/troca-2-0`: removidos `src/`, `sim/`, `tools/e2e`, `tools/registro.mjs`, arte e áudio da 1.x e docs soltos; `index.html`, `vite.config.ts` e `tsconfig.json` da raiz agora são os da 2.0 (saída em `dist/`); `capacitor.config.json` mantém appId `app.cultivo.jogo` e nome "Murim Quest" (cor de fundo da 2.0), para o APK instalar por cima; `android.yml` roda `test2` + `build` e mantém assinatura, release `android-latest` e metadados de autoria (versionName 2.0.N); `pages.yml` também; `android-renascimento.yml` removido; `public/sw.js` virou um service worker de limpeza para quem tinha a 1.x instalada na web. `CLAUDE.md` (novo), `README.md`, `licencas.md` e `arquitetura.md` reescritos. `playwright-core` voltou às dependências (usado nos prints).
+- **Base para a Tarefa 2 (bot estratégico, 200 vidas):** mesmo reino 92%, um reino acima 27%, dois acima 0%; reino 4 aos 37,8 anos (45% das vidas); prata média 179.
+- **Build:** `test2` 45 OK · `build` OK · bot estratégico rodou.

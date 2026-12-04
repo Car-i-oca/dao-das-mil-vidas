@@ -62,5 +62,5 @@ morto.tecnicas.push('corte-reto');
 morto.vivo = false;
 registrarVida(l, morto);
 saves.legado = JSON.stringify(l);
-writeFileSync(process.argv[2] ?? 'dist2/e2e-saves.json', JSON.stringify(saves));
+writeFileSync(process.argv[2] ?? 'dist/e2e-saves.json', JSON.stringify(saves));
 console.log(Object.keys(saves).join(', '));

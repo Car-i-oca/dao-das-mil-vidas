@@ -1,7 +1,0 @@
-{
-  "appId": "app.cultivo.jogo.renascimento",
-  "appName": "Murim Quest 2.0 (teste)",
-  "webDir": "dist2",
-  "server": { "androidScheme": "https" },
-  "android": { "backgroundColor": "#15121a" }
-}

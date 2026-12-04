@@ -3,5 +3,5 @@
   "appName": "Murim Quest",
   "webDir": "dist",
   "server": { "androidScheme": "https" },
-  "android": { "backgroundColor": "#0a0a0a" }
+  "android": { "backgroundColor": "#15121a" }
 }

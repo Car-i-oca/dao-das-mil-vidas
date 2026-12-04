@@ -1,4 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "include": ["src2", "sim2", "vite.config.2.ts"]
-}

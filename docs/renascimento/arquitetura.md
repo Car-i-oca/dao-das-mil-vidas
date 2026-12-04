@@ -1,13 +1,13 @@
 # Arquitetura do Murim Quest 2.0
 
 ## Princípio
-A 2.0 vive **separada** da 1.x no mesmo repositório. A 1.x (`src/`, `index.html`, `vite.config.ts`, `capacitor.config.json`) não é tocada. A 2.0 tem raiz, build, save, appId e APK próprios.
+Desde a troca, a 2.0 é o jogo principal do `main`. A 1.x ficou preservada em `arquivo/v1` e na tag `v1-final`. Raiz: `index.html`, `vite.config.ts`, `tsconfig.json`, saída em `dist/`.
 
 ## Stack
 - **TypeScript + Vite 6** (o mesmo do projeto).
 - **Three.js 0.170** (MIT) para cenas 3D, carregado sob demanda (`import('three')`) para a primeira tela aparecer rápido.
 - **DOM + CSS** para toda a interface (HUD, painéis, diálogos): texto em DOM quebra linha certo e é fácil testar contra vazamento.
-- **Capacitor 8** para o APK de teste (appId `app.cultivo.jogo.renascimento`, nome "Murim Quest 2.0 (teste)").
+- **Capacitor 8** para o APK de teste (appId `app.cultivo.jogo`, nome "Murim Quest").
 
 ## Pastas
 ```
@@ -30,17 +30,17 @@ src2/
   audio/              som.ts: trilha generativa e efeitos com Web Audio (sem arquivos)
   three/              palco 3D: terreno, cenários por região, personagens animados, arena, partículas
 sim2/                 testes e bot do 2.0 (rodam com tsx)
-vite.config.2.ts      build da 2.0 → dist2/
+vite.config.2.ts      build da 2.0 → dist/
 capacitor.2.json      config do APK de teste (copiada por cima no CI)
 ```
 
 ## Comandos
 ```
 npm run dev2      # servidor local da 2.0
-npm run build2    # tsc + vite build da 2.0 (dist2/)
+npm run build2    # tsc + vite build da 2.0 (dist/)
 npm run test2     # testes do núcleo da 2.0
 npm run bot2 -- 300                       # bot que joga vidas inteiras
-node tools/e2e2/telas.cjs <pasta> <url> dist2/e2e-saves.json   # prints nos 4 tamanhos de celular
+node tools/e2e2/telas.cjs <pasta> <url> dist/e2e-saves.json   # prints nos 4 tamanhos de celular
 ```
 
 ## Save
@@ -56,4 +56,4 @@ node tools/e2e2/telas.cjs <pasta> <url> dist2/e2e-saves.json   # prints nos 4 ta
 - Meta: 60 fps num celular intermediário; mínimo aceitável 30 fps.
 
 ## CI
-`.github/workflows/android-renascimento.yml`: em push na branch `renascimento`, roda `test2`, `build2`, troca o `capacitor.config.json` pelo `capacitor.2.json`, aponta `webDir` para `dist2` e publica o APK de teste numa release `renascimento-latest` (pré-lançamento). O workflow da 1.x continua igual.
+`.github/workflows/android.yml`: em push no `main` roda `test2` e `build`, gera o APK assinado e publica na release `android-latest`. `pages.yml` publica a web no GitHub Pages.

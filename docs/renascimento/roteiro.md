@@ -90,3 +90,4 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Celular: qualidade 3D adaptativa (baixa resolução e partículas abaixo de ~38 fps) e vibração nos golpes recebidos
 - [ ] Testar num celular de verdade e jogar partidas humanas (críticas do Andre)
 - [x] **A 2.0 está pronta para o Andre avaliar e aprovar a troca pela 1.x.** Nada foi trocado.
+- [x] Troca pela 1.x feita em 2026-12-04 (Tarefa 1): a 2.0 é o `main`; a 1.x está em `arquivo/v1` e na tag `v1-final`
