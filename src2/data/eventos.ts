@@ -1,6 +1,7 @@
 import type { Estado } from '../core/estado';
 import { afeicao, atributo, corromper, ferir, marcar, reputacao, tem, teste } from '../core/efeitos';
 import { passar } from '../core/tempo';
+import { iniciarCombate } from '../core/combate';
 import type { RegiaoId } from './regioes';
 
 export interface Opcao {
@@ -350,6 +351,275 @@ export const EVENTOS: Evento[] = [
           atributo(s, 'fluxo', 1);
           const c = corromper(s, 5);
           return `O Qi que sobe da Fenda passa pela pedra e por você. Por um segundo, vê dois vultos lutando no fundo do abismo. (Fluxo +1, corrupção +${c}.)`;
+        },
+      },
+    ],
+  },
+  {
+    id: 'febril-no-portao',
+    regiao: 'lamparina',
+    titulo: 'O febril no portão',
+    texto: () =>
+      'No portão do mosteiro, um caçador das Margens treme deitado na neve. As veias dele brilham roxas debaixo da pele: febre de Qi. Os monges estão em meditação e não abrem antes do amanhecer.',
+    opcoes: [
+      {
+        texto: 'Carregar o caçador para dentro do pátio',
+        efeito(s) {
+          afeicao(s, 'abade', 5);
+          reputacao(s, 'lamparina', 6);
+          marcar(s, 'salvou-febril');
+          return 'Você arromba o portão lateral e deita o caçador perto do braseiro. De manhã, o Abade Sem Sombra olha a fechadura quebrada, olha você e diz só: "Entre também."';
+        },
+      },
+      {
+        texto: 'Ficar ao lado dele e respirar junto',
+        efeito(s) {
+          atributo(s, 'fluxo', 1);
+          s.corrupcao = Math.max(0, s.corrupcao - 4);
+          return 'A noite inteira, você respira no ritmo dele, devagar, até a febre baixar. No fim, o seu próprio Qi está mais calmo do que nunca. (Fluxo +1, corrupção −4.)';
+        },
+      },
+      {
+        texto: 'Revirar a bolsa do caçador',
+        efeito(s) {
+          s.prata += 12;
+          reputacao(s, 'lamparina', -5);
+          marcar(s, 'roubou-febril');
+          return 'Doze de prata e um mapa rasgado das Margens. Um monge viu tudo da janela e não disse nada. Os monges nunca dizem nada; eles lembram.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'segredo-do-abade',
+    regiao: 'lamparina',
+    titulo: 'O Abade Sem Sombra',
+    condicao: (s) => s.reino >= 2 && (s.npcs['abade'] ?? 0) >= 0,
+    texto: () =>
+      'O Abade chama você para o terraço mais alto. Ao sol, você percebe: ele não faz sombra. "Você chegou longe o bastante para perguntar. Pergunte uma coisa só."',
+    opcoes: [
+      {
+        texto: 'Perguntar por que ele não faz sombra',
+        efeito(s) {
+          marcar(s, 'segredo-abade');
+          atributo(s, 'mente', 1);
+          return '"Porque bebi da Fenda há duzentos anos, quando era discípulo da Rainha das Sete Agulhas. Desde então, a luz passa por mim." Ele sorri. "Não conte isso a Yeom Sa-hyeon." (Mente +1.)';
+        },
+      },
+      {
+        texto: 'Perguntar o que existe no fundo da Fenda',
+        efeito(s) {
+          marcar(s, 'sabe-do-leito');
+          atributo(s, 'fluxo', 1);
+          return '"Um rio que ainda corre e dois velhos que ainda lutam. O duelo nunca acabou: só ficou parado no tempo." Ele toca seu peito, e o Qi responde. (Fluxo +1.)';
+        },
+      },
+      {
+        texto: 'Pedir que ele purifique seus meridianos',
+        efeito(s) {
+          s.corrupcao = Math.max(0, s.corrupcao - 15);
+          const podre = s.meridianos.indexOf(2);
+          if (podre >= 0) s.meridianos[podre] = 1;
+          passar(s, 4);
+          return `O Abade não cobra nada e diz menos ainda. Um mês de silêncio depois, a corrupção baixa${podre >= 0 ? ' e um meridiano podre volta a ficar limpo' : ''}.`;
+        },
+      },
+    ],
+  },
+  {
+    id: 'duelo-eun-ho',
+    regiao: 'yeonseong',
+    titulo: 'Cha Eun-ho volta',
+    condicao: (s) => idade(s) >= 18 && !tem(s, 'duelou-eun-ho'),
+    texto: (s) =>
+      tem(s, 'venceu-eun-ho')
+        ? 'Eun-ho está mais alto, mais calado e com uma espada de verdade na cintura. "Você ganhou uma corrida. Eu ganhei três anos de treino. Vamos ver o que vale mais."'
+        : tem(s, 'fugiu-da-cheia')
+          ? 'Eun-ho barra a rua. "Na noite da Cheia, você subiu no dique. Eu voltei para a água. Hoje você não tem para onde subir."'
+          : 'Eun-ho aparece na praça do mercado, com a túnica de uma seita e o olhar de sempre. "Precisava saber se você ainda presta. Saca."',
+    opcoes: [
+      {
+        texto: 'Lutar com ele',
+        efeito(s) {
+          marcar(s, 'duelou-eun-ho');
+          const reinoRival = Math.max(1, Math.min(4, Math.floor((idade(s) - 15) / 5)));
+          iniciarCombate(s, 'eun-ho', reinoRival);
+          return 'Vocês se afastam três passos. A praça inteira fica em silêncio.';
+        },
+      },
+      {
+        texto: 'Dizer que não vai lutar',
+        efeito(s) {
+          marcar(s, 'duelou-eun-ho');
+          afeicao(s, 'eun-ho', -5);
+          return 'Eun-ho cospe aos seus pés e vai embora. Pelo resto da vida, ele vai contar que você recusou.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'vigilia-da-muralha',
+    regiao: 'ohak',
+    titulo: 'A vigília da muralha',
+    condicao: (s) => s.seita === 'lamina-serena',
+    texto: () =>
+      'O mestre-chefe Yeom Sa-hyeon escolhe dez discípulos para vigiar a borda da Fenda por uma noite. Seu nome está na lista. Na última vigília, dois não voltaram.',
+    opcoes: [
+      {
+        texto: 'Cumprir a vigília',
+        efeito(s) {
+          marcar(s, 'cumpriu-vigilia');
+          reputacao(s, 'ohak', 6);
+          iniciarCombate(s, 'besta-fenda', Math.max(1, s.reino));
+          return 'Na terceira hora da noite, algo sobe pelas pedras.';
+        },
+      },
+      {
+        texto: 'Pedir para treinar com os anciãos em vez disso',
+        efeito(s) {
+          atributo(s, 'corpo', 1);
+          reputacao(s, 'ohak', -3);
+          return 'Os anciãos aceitam e fazem você segurar a postura do cavalo até desmaiar. Yeom Sa-hyeon risca seu nome da lista sem levantar os olhos. (Corpo +1.)';
+        },
+      },
+    ],
+  },
+  {
+    id: 'febris-do-planalto',
+    regiao: 'lamparina',
+    titulo: 'A ala dos febris',
+    condicao: (s) => s.seita === 'lamparina-fria',
+    texto: () => 'Como monge novo, você passa um inverno cuidando da ala dos febris. Gente de todas as seitas, até da Lua Afogada, deitada lado a lado.',
+    opcoes: [
+      {
+        texto: 'Cuidar de todos sem perguntar de onde vieram',
+        efeito(s) {
+          atributo(s, 'fluxo', 1.5);
+          for (const r of ['lamparina', 'bambuzal', 'ohak'] as const) reputacao(s, r, 3);
+          passar(s, 8);
+          return 'No fim do inverno, gente de três seitas sabe que você trocou os panos deles sem perguntar o nome. (Fluxo +1,5; reputação no mosteiro, no Bambuzal e em Ohak.)';
+        },
+      },
+      {
+        texto: 'Estudar como a febre avança',
+        efeito(s) {
+          atributo(s, 'mente', 1.5);
+          const c = corromper(s, 3);
+          passar(s, 8);
+          return `Você anota cada sintoma e descobre que a febre segue os meridianos em ordem, como um rio enchendo canais. Ficar tão perto custa um pouco. (Mente +1,5, corrupção +${c}.)`;
+        },
+      },
+    ],
+  },
+  {
+    id: 'oferenda-da-lua',
+    regiao: 'bambuzal',
+    titulo: 'A oferenda',
+    condicao: (s) => s.seita === 'lua-afogada',
+    texto: () =>
+      'Dok Gu-ryong pede uma oferenda para a lua cheia: o sangue de um discípulo da Lâmina Serena. "Não precisa matar. Só precisa sangrar."',
+    opcoes: [
+      {
+        texto: 'Ir caçar um discípulo da Lâmina',
+        efeito(s) {
+          marcar(s, 'inimigo-da-lamina');
+          afeicao(s, 'dok', 5);
+          reputacao(s, 'ohak', -8);
+          iniciarCombate(s, 'discipulo-arrogante', Math.max(1, s.reino));
+          return 'Você espera na estrada de Ohak até passar uma túnica cinza sozinha.';
+        },
+      },
+      {
+        texto: 'Oferecer o próprio sangue',
+        efeito(s) {
+          ferir(s, Math.ceil(s.saudeMax * 0.25));
+          afeicao(s, 'dok', 2);
+          atributo(s, 'fluxo', 1);
+          return 'Você corta a palma sobre a tigela de prata. Dok ri alto: "Esperto. O rio aceita." O Qi selvagem da tigela responde ao seu sangue. (Fluxo +1.)';
+        },
+      },
+    ],
+  },
+  {
+    id: 'saque-da-fronteira',
+    regiao: 'estepe',
+    titulo: 'O saque',
+    condicao: (s) => s.seita === 'setimo-vento',
+    texto: () => 'O khan Tae Ma-seok manda cinquenta cavaleiros saquearem uma vila de fronteira de Yeonseong antes do inverno. Você está entre eles.',
+    opcoes: [
+      {
+        texto: 'Cavalgar com eles',
+        efeito(s) {
+          s.prata += 30;
+          reputacao(s, 'estepe', 6);
+          reputacao(s, 'yeonseong', -10);
+          marcar(s, 'saqueou-fronteira');
+          return 'A vila queima. Você volta com 30 de prata e o respeito dos cavaleiros. Em Yeonseong, seu rosto vai para um cartaz.';
+        },
+      },
+      {
+        texto: 'Avisar a vila na noite anterior',
+        efeito(s) {
+          reputacao(s, 'yeonseong', 8);
+          reputacao(s, 'estepe', -12);
+          marcar(s, 'traiu-o-vento');
+          s.seita = null;
+          return 'Os cavaleiros encontram a vila vazia. Ninguém prova nada, mas o khan corta a marca do vento do seu braço com uma faca. Você está fora da seita; as técnicas ficam.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'pista-do-tratado',
+    regiao: 'cais',
+    titulo: 'O que o velho Pyo sabe',
+    condicao: (s) => tem(s, 'fragmento-tratado') && (s.npcs['pyo'] ?? 0) >= 3,
+    texto: () =>
+      'Pyo vê a placa de pedra na sua bolsa e fecha a porta do armazém. "Isso é do Tratado Partido. A metade de Ryu Cheon-gak afundou com uma barcaça há cem anos. Eu sei onde."',
+    opcoes: [
+      {
+        texto: 'Pedir que ele mostre o lugar',
+        efeito(s) {
+          marcar(s, 'pista-tratado');
+          atributo(s, 'mente', 1);
+          passar(s, 2);
+          return 'Duas noites de barco até uma curva do rio desviado. Pyo aponta a água escura: "Ali. Quem descer precisa de pulmão de peixe e Qi de mestre." (Mente +1; nova pista do Tratado.)';
+        },
+      },
+      {
+        texto: 'Vender a placa para ele',
+        efeito(s) {
+          s.prata += 60;
+          s.marcas = s.marcas.filter((m) => m !== 'fragmento-tratado');
+          afeicao(s, 'pyo', 4);
+          return 'Pyo paga 60 de prata sem pechinchar, o que diz tudo sobre quanto ela vale.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'ponte-de-corda',
+    regiao: 'margens',
+    titulo: 'A ponte de corda',
+    texto: () => 'No meio da ponte sobre o abismo, uma das cordas estala. Do outro lado, um caçador escorrega e fica pendurado pela mão.',
+    opcoes: [
+      {
+        texto: 'Correr pela ponte e puxar o caçador',
+        efeito(s) {
+          if (teste(s, ['corpo', 'fluxo'], 13)) {
+            reputacao(s, 'margens', 6);
+            marcar(s, 'salvou-cacador');
+            return 'Você chega a tempo e puxa o caçador pelo pulso. Ele se chama Do Seok e jura que você nunca mais vai pagar bebida nas Margens.';
+          }
+          ferir(s, 12);
+          return 'A corda arrebenta sob seus pés. Você se agarra às tábuas, e o caçador cai sem um grito. Fica só o eco.';
+        },
+      },
+      {
+        texto: 'Voltar devagar para a borda',
+        efeito(s) {
+          atributo(s, 'mente', 0.5);
+          return 'Você volta tábua por tábua. Quando chega à pedra firme, o caçador já não está mais lá.';
         },
       },
     ],

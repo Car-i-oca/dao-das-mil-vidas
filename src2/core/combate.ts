@@ -1,0 +1,344 @@
+import { INIMIGOS, RIVAL, type ModeloInimigo } from '../data/inimigos';
+import { tecnicaPorId, type Tecnica, type TrilhaId } from '../data/tecnicas';
+import type { Estado } from './estado';
+import { qiMax, trilhaDe } from './cultivo';
+import { aleatorio, chance, escolher, inteiro } from './rng';
+
+export interface Lutador {
+  nome: string;
+  reino: number;
+  vida: number;
+  vidaMax: number;
+  qi: number;
+  qiMax: number;
+  postura: number;
+  posturaMax: number;
+  ataque: number;
+  defesa: number;
+  tecnicas: string[];
+  trilha: TrilhaId | 'besta';
+  veneno: number;
+  atordoado: boolean;
+  /** Turnos que ainda fica aberto (golpes e finalizadores causam o dobro). */
+  aberto: number;
+  foco: boolean;
+  cor: number;
+}
+
+export type Lado = 'jogador' | 'inimigo';
+
+export interface Golpe {
+  lado: Lado;
+  tecnica: string;
+  tipo: Tecnica['tipo'];
+  dano: number;
+  acerto: boolean;
+}
+
+export interface Combate {
+  modelo: string;
+  jogador: Lutador;
+  inimigo: Lutador;
+  turno: number;
+  intencao: string;
+  intencaoVista: boolean;
+  /** Turnos em que a intenção do inimigo fica sempre visível (Olho da Rua). */
+  revela: number;
+  log: string[];
+  golpes: Golpe[];
+  fim: null | 'vitoria' | 'derrota' | 'fuga';
+  letal: boolean;
+  besta: boolean;
+}
+
+export function modeloPorId(id: string): ModeloInimigo | undefined {
+  return id === RIVAL.id ? RIVAL : INIMIGOS.find((m) => m.id === id);
+}
+
+export function lutadorDoJogador(s: Estado): Lutador {
+  const a = s.atributos;
+  return {
+    nome: s.nome,
+    reino: s.reino,
+    vida: s.saude,
+    vidaMax: s.saudeMax,
+    qi: s.qi,
+    qiMax: qiMax(s),
+    postura: 0,
+    posturaMax: Math.round(18 + a.corpo * 1.5 + s.reino * 10),
+    ataque: 4 + a.corpo + a.fluxo * 0.4 + s.reino * 8,
+    defesa: a.corpo * 0.4 + a.fluxo * 0.4 + s.reino * 4,
+    tecnicas: [...s.tecnicas],
+    trilha: trilhaDe(s),
+    veneno: 0,
+    atordoado: false,
+    aberto: 0,
+    foco: false,
+    cor: 0x1f2a44,
+  };
+}
+
+function lutadorDoModelo(m: ModeloInimigo, reino: number): Lutador {
+  const vidaMax = Math.round((30 + reino * 40) * m.forca);
+  return {
+    nome: m.nome,
+    reino,
+    vida: vidaMax,
+    vidaMax,
+    qi: 10 + reino * 10,
+    qiMax: 20 + reino * 25,
+    postura: 0,
+    posturaMax: 20 + reino * 10,
+    ataque: (6 + reino * 8) * m.forca,
+    defesa: 2 + reino * 4,
+    tecnicas: m.tecnicas,
+    trilha: m.besta ? 'besta' : 'andarilho',
+    veneno: 0,
+    atordoado: false,
+    aberto: 0,
+    foco: false,
+    cor: m.cor,
+  };
+}
+
+export function leitura(s: Estado): number {
+  return Math.min(0.95, 0.25 + s.atributos.mente * 0.035 + (trilhaDe(s) === 'andarilho' ? 0.25 : 0));
+}
+
+export function custoQi(l: Lutador, t: Tecnica): number {
+  return Math.max(0, t.qi - (l.trilha === 'andarilho' && t.qi > 0 ? 1 : 0));
+}
+
+/** Escolhe a técnica do inimigo para o turno (a "intenção"). */
+function decidirInimigo(c: Combate, s: Estado): void {
+  const e = c.inimigo;
+  const opcoes = e.tecnicas.map((id) => tecnicaPorId(id)!).filter((t) => custoQi(e, t) <= e.qi);
+  let t = escolher(s.rng, opcoes);
+  if (e.vida < e.vidaMax * 0.3) {
+    const guarda = opcoes.find((x) => x.tipo === 'guarda' || x.tipo === 'esquiva');
+    if (guarda && chance(s.rng, 0.35)) t = guarda;
+  }
+  if (c.jogador.aberto > 0 || c.jogador.atordoado) {
+    const forte = opcoes.find((x) => x.tipo === 'finalizador' || x.tipo === 'golpe');
+    if (forte) t = forte;
+  }
+  c.intencao = t.id;
+  c.intencaoVista = c.revela > 0 || chance(s.rng, leitura(s));
+}
+
+export function iniciarCombate(s: Estado, modeloId: string, reinoInimigo?: number): Combate {
+  const m = modeloPorId(modeloId)!;
+  const reino = reinoInimigo ?? m.reino;
+  const c: Combate = {
+    modelo: m.id,
+    jogador: lutadorDoJogador(s),
+    inimigo: lutadorDoModelo(m, reino),
+    turno: 1,
+    intencao: '',
+    intencaoVista: false,
+    revela: 0,
+    log: [m.abertura],
+    golpes: [],
+    fim: null,
+    letal: m.letal,
+    besta: m.besta,
+  };
+  c.jogador.postura = c.jogador.posturaMax;
+  c.inimigo.postura = c.inimigo.posturaMax;
+  decidirInimigo(c, s);
+  s.combate = c;
+  return c;
+}
+
+/** Sorteia um inimigo da região perto do reino do jogador. */
+export function sortearInimigo(s: Estado): { modelo: ModeloInimigo; reino: number } | null {
+  const daqui = INIMIGOS.filter((m) => m.regioes.includes(s.regiao));
+  if (!daqui.length) return null;
+  const m = escolher(s.rng, daqui);
+  // Bestas da Fenda ficam mais fortes conforme o reino do jogador sobe, mas nunca abaixo do próprio nível.
+  const reino = m.regioes.includes('margens') ? Math.max(m.reino, s.reino + inteiro(s.rng, -1, 0)) : m.reino;
+  return { modelo: m, reino };
+}
+
+const FRASES_ACERTO = ['acerta em cheio', 'entra pela guarda', 'encontra a carne', 'estala nas costelas'];
+
+function aplicarAtaque(c: Combate, s: Estado, lado: Lado, t: Tecnica, defesaAtiva: Tecnica | null): void {
+  const a = lado === 'jogador' ? c.jogador : c.inimigo;
+  const d = lado === 'jogador' ? c.inimigo : c.jogador;
+  const quem = lado === 'jogador' ? 'Você' : a.nome;
+  // Esquiva vence tudo menos quebra.
+  if (defesaAtiva?.tipo === 'esquiva' && t.tipo !== 'quebra') {
+    a.aberto = 2;
+    c.log.push(`${quem} usa ${t.nome}, mas só acerta o ar. ${lado === 'jogador' ? 'Você fica' : `${a.nome} fica`} exposto.`);
+    c.golpes.push({ lado, tecnica: t.id, tipo: t.tipo, dano: 0, acerto: false });
+    return;
+  }
+  let dano = a.ataque * t.dano * (0.85 + aleatorio(s.rng) * 0.3);
+  dano *= Math.max(0.25, Math.min(4, 1.4 ** (a.reino - d.reino)));
+  if (a.foco) dano *= 1.5;
+  if (a.trilha === 'lamina' && t.tipo === 'golpe') dano *= 1.15;
+  if (a.trilha === 'vento' && c.turno === 1 && lado === 'jogador') dano *= 1.5;
+  const exposto = d.aberto > 0 || d.atordoado;
+  if ((t.tipo === 'golpe' || t.tipo === 'finalizador') && exposto) dano *= a.trilha === 'lamina' && t.tipo === 'finalizador' ? 2.5 : 2;
+  if (t.tipo === 'finalizador' && !exposto) dano *= 0.5;
+  if (t.id === 'lua-que-afoga' && d.veneno > 0) dano *= 2;
+  if (d.atordoado) dano *= 1.25;
+  let posturaDano = (3 + dano * 0.4) * t.postura;
+  if (a.trilha === 'punho') posturaDano *= 1.3;
+  if (a.trilha === 'vento' && t.tipo === 'quebra') posturaDano *= 1.3;
+  let texto = '';
+  if (defesaAtiva?.tipo === 'guarda') {
+    if (t.tipo === 'quebra') {
+      dano *= 1.2;
+      posturaDano *= 1.5;
+      texto = ' A guarda quebra!';
+    } else {
+      dano *= 0.35;
+      const contra = 6 * Math.max(1, defesaAtiva.postura);
+      a.postura -= contra;
+      if (defesaAtiva.dano > 0) a.vida -= Math.round(d.ataque * defesaAtiva.dano * 0.5);
+      texto = ' A guarda segura e devolve o impacto.';
+    }
+  }
+  dano = Math.max(1, Math.round(dano - d.defesa * 0.5));
+  d.vida -= dano;
+  d.postura -= posturaDano;
+  if (t.tipo === 'golpe' || t.tipo === 'finalizador') d.aberto = 0;
+  if (t.tipo === 'abertura') d.aberto = 2;
+  if (t.veneno) d.veneno += t.veneno * (a.trilha === 'lua' ? 2 : 1);
+  if (t.atordoa) d.atordoado = true;
+  if (t.custoVida) a.vida -= t.custoVida;
+  if (t.id === 'apagar-chama') d.qi = 0;
+  a.foco = false;
+  if (d.postura <= 0) {
+    d.atordoado = true;
+    d.postura = d.posturaMax;
+    texto += ` ${lado === 'jogador' ? `${d.nome} perde` : 'Você perde'} a postura e fica atordoado.`;
+  }
+  c.log.push(`${quem} usa ${t.nome} e ${escolher(s.rng, FRASES_ACERTO)}: ${dano} de dano.${texto}`);
+  c.golpes.push({ lado, tecnica: t.id, tipo: t.tipo, dano, acerto: true });
+}
+
+function aplicarApoio(c: Combate, s: Estado, lado: Lado, t: Tecnica): void {
+  const a = lado === 'jogador' ? c.jogador : c.inimigo;
+  const quem = lado === 'jogador' ? 'Você' : a.nome;
+  if (t.qiGanho) a.qi = Math.min(a.qiMax, a.qi + t.qiGanho);
+  if (t.cura) a.vida = Math.min(a.vidaMax, a.vida + Math.round(a.vidaMax * t.cura));
+  if (t.tipo === 'foco') a.foco = true;
+  if (t.tipo === 'guarda' && a.trilha === 'punho') a.qi = Math.min(a.qiMax, a.qi + 6);
+  if (t.corrupcao && lado === 'jogador') s.corrupcao += t.corrupcao;
+  if (t.id === 'lamparina-eterna' && lado === 'jogador') s.corrupcao = Math.max(0, s.corrupcao - 5);
+  if (t.id === 'olho-da-rua' && lado === 'jogador') c.revela = 3;
+  const verbo = t.tipo === 'guarda' ? 'fecha a guarda' : t.tipo === 'esquiva' ? 'fica leve e escorregadio' : 'respira fundo';
+  c.log.push(`${quem} usa ${t.nome} e ${verbo}.`);
+  c.golpes.push({ lado, tecnica: t.id, tipo: t.tipo, dano: 0, acerto: true });
+}
+
+function agir(c: Combate, s: Estado, lado: Lado, t: Tecnica, defesaOutro: Tecnica | null): void {
+  const a = lado === 'jogador' ? c.jogador : c.inimigo;
+  if (a.vida <= 0) return;
+  if (a.atordoado) {
+    a.atordoado = false;
+    c.log.push(lado === 'jogador' ? 'Você está atordoado e perde o turno.' : `${a.nome} está atordoado e não reage.`);
+    return;
+  }
+  a.qi -= custoQi(a, t);
+  if (t.tipo === 'guarda' || t.tipo === 'esquiva' || (t.tipo === 'foco' && t.dano === 0)) aplicarApoio(c, s, lado, t);
+  else aplicarAtaque(c, s, lado, t, defesaOutro);
+}
+
+/** Um turno: o jogador escolhe a técnica; o inimigo faz o que tinha decidido. */
+export function turno(s: Estado, tecnicaId: string): string | null {
+  const c = s.combate;
+  if (!c || c.fim) return null;
+  const t = tecnicaPorId(tecnicaId);
+  if (!t || !c.jogador.tecnicas.includes(t.id)) return 'Técnica desconhecida.';
+  if (custoQi(c.jogador, t) > c.jogador.qi) return 'Qi insuficiente.';
+  const ti = tecnicaPorId(c.intencao)!;
+  c.golpes = [];
+  const defJ = c.jogador.atordoado ? null : t.tipo === 'guarda' || t.tipo === 'esquiva' ? t : null;
+  const defI = c.inimigo.atordoado ? null : ti.tipo === 'guarda' || ti.tipo === 'esquiva' ? ti : null;
+  // Posturas defensivas valem para o turno inteiro; quem defende "age" primeiro.
+  const ordem: Lado[] = defI && !defJ ? ['inimigo', 'jogador'] : ['jogador', 'inimigo'];
+  for (const lado of ordem) {
+    if (lado === 'jogador') agir(c, s, 'jogador', t, defI);
+    else agir(c, s, 'inimigo', ti, defJ);
+  }
+  fimDeTurno(c, s);
+  return null;
+}
+
+function fimDeTurno(c: Combate, s: Estado): void {
+  for (const l of [c.jogador, c.inimigo]) {
+    if (l.veneno > 0 && l.vida > 0) {
+      l.vida -= l.veneno;
+      c.log.push(`O veneno arde em ${l === c.jogador ? 'você' : l.nome}: ${l.veneno} de dano.`);
+      l.veneno = Math.floor(l.veneno * 0.7);
+    }
+    l.qi = Math.min(l.qiMax, l.qi + 3 + (l.trilha === 'lua' ? 2 : 0));
+    if (l.aberto > 0) l.aberto -= 1;
+  }
+  if (c.revela > 0) c.revela -= 1;
+  if (c.log.length > 30) c.log.splice(0, c.log.length - 30);
+  if (c.inimigo.vida <= 0) return encerrar(c, s, 'vitoria');
+  if (c.jogador.vida <= 0) return encerrar(c, s, 'derrota');
+  c.turno += 1;
+  decidirInimigo(c, s);
+}
+
+export function fugir(s: Estado): string | null {
+  const c = s.combate;
+  if (!c || c.fim) return null;
+  const p = 0.4 + (c.jogador.reino - c.inimigo.reino) * 0.15 + (s.talentos.includes('passo-leve') ? 0.2 : 0);
+  if (chance(s.rng, Math.max(0.1, Math.min(0.9, p)))) {
+    c.log.push('Você recua, finge um golpe e corre. Não olha para trás.');
+    encerrar(c, s, 'fuga');
+    return null;
+  }
+  c.golpes = [];
+  c.log.push('Você tenta fugir, mas o inimigo corta o caminho.');
+  agir(c, s, 'inimigo', tecnicaPorId(c.intencao)!, null);
+  fimDeTurno(c, s);
+  return null;
+}
+
+function encerrar(c: Combate, s: Estado, fim: NonNullable<Combate['fim']>): void {
+  c.fim = fim;
+  const m = modeloPorId(c.modelo)!;
+  s.qi = Math.max(0, Math.min(c.jogador.qiMax, c.jogador.qi));
+  s.saude = Math.max(0, Math.min(s.saudeMax, c.jogador.vida));
+  if (fim === 'vitoria') {
+    const prata = inteiro(s.rng, m.prata[0], m.prata[1]);
+    s.prata += prata;
+    s.vitorias += 1;
+    s.atributos.corpo = Math.round((s.atributos.corpo + 0.25) * 100) / 100;
+    if (c.besta) s.qi = Math.min(c.jogador.qiMax, s.qi + 6 + c.inimigo.reino * 6);
+    if (s.saude <= 0) s.saude = 1;
+    c.log.push(`${m.vitoria}${prata ? ` (+${prata} de prata)` : ''}`);
+  } else if (fim === 'derrota') {
+    if (c.letal && !chance(s.rng, 0.25)) {
+      s.saude = 0;
+      s.vivo = false;
+      s.causa = 'combate';
+      c.log.push(`${m.nome} não deixa ninguém para contar a história.`);
+    } else if (c.letal) {
+      s.saude = 1;
+      s.corrupcao += 10;
+      s.prata = 0;
+      c.log.push('Caçadores das Margens arrastam você da borda, mais morto do que vivo. Levam sua prata como pagamento, e o Qi selvagem entrou fundo nas feridas.');
+    } else {
+      s.saude = 1;
+      const perdida = Math.floor(s.prata / 2);
+      s.prata -= perdida;
+      c.log.push(`Você acorda horas depois, dolorido${perdida ? `, com ${perdida} de prata a menos` : ''}.`);
+    }
+  }
+}
+
+/** Fecha a tela de combate e devolve o resumo. */
+export function concluirCombate(s: Estado): string | null {
+  const c = s.combate;
+  if (!c || !c.fim) return null;
+  s.combate = null;
+  return c.log[c.log.length - 1];
+}

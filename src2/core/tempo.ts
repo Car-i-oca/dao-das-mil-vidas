@@ -3,6 +3,8 @@ import type { Atributo } from '../data/personagem';
 import { calcularSaudeMax, modsDe, IDADE_INICIAL, type Estado } from './estado';
 import { aleatorio, chance, inteiro } from './rng';
 import { seitaDe, SEITAS } from '../data/seitas';
+import { abrirMeridiano, atualizarTecnicas, idadeVelhice, purificar, qiMax, romper } from './cultivo';
+import { iniciarCombate, sortearInimigo } from './combate';
 
 export const SEMANAS_ANO = 48;
 const ESTACOES = ['Primavera', 'Verão', 'Outono', 'Inverno'] as const;
@@ -39,13 +41,13 @@ export function passar(s: Estado, semanas: number): void {
   const antes = idade(s);
   s.semana += semanas;
   for (let a = antes + 1; a <= idade(s); a++) {
-    if (a > 50) {
-      s.desgaste += Math.ceil((a - 50) / 2);
+    if (a > idadeVelhice(s) - 5) {
+      s.desgaste += Math.ceil((a - idadeVelhice(s) + 5) / 2);
       s.saudeMax = calcularSaudeMax(s);
       s.saude = Math.min(s.saude, s.saudeMax);
     }
     // Sem cultivo, o corpo mortal tem prazo: a chance de a velhice levar cresce todo ano depois dos 55.
-    if (a > 55 && s.vivo && chance(s.rng, Math.min(0.6, ((a - 55) / 30) ** 2))) {
+    if (a > idadeVelhice(s) && s.vivo && chance(s.rng, Math.min(0.6, ((a - idadeVelhice(s)) / 30) ** 2))) {
       s.saude = 0;
       s.causa = 'velhice';
     }
@@ -59,6 +61,8 @@ export function passar(s: Estado, semanas: number): void {
 
 export const CAUSA: Record<NonNullable<Estado['causa']>, string> = {
   velhice: 'de velhice',
+  combate: 'em combate',
+  rompimento: 'tentando romper para um reino que não aguentou',
   febre: 'consumido pela febre de Qi',
   ferimentos: 'de ferimentos',
 };
@@ -97,6 +101,7 @@ export function treinar(s: Estado, alvo: Exclude<Atributo, 'presenca'>): Resulta
     s.saudeMax = calcularSaudeMax(s);
   }
   s.saude = Math.max(1, s.saude - 1);
+  if (alvo === 'fluxo') s.qi = Math.min(qiMax(s), s.qi + (4 + s.atributos.fluxo * 0.6) * m.treinoFluxo * bonusSeita);
   passar(s, 4);
   const subiu = Math.floor(s.atributos[alvo]) > antes;
   const texto = t.frase + (subiu ? ` Sente a diferença: ${alvo === 'corpo' ? 'Corpo' : alvo === 'fluxo' ? 'Fluxo' : 'Mente'} sobe.` : '');
@@ -150,10 +155,22 @@ export function explorar(s: Estado): Resultado {
     s.prata += prata;
     partes.push(`Achou ${prata} de prata escondida.`);
   }
-  if (r.perigo > 0 && chance(s.rng, Math.min(0.85, 0.2 * r.perigo))) {
-    const dano = Math.max(1, Math.round((r.perigo * 6 - preparo * 0.5) * m.perigo));
-    s.saude -= dano;
-    partes.push(`${PERIGO[s.regiao]} (−${dano} de saúde)`);
+  let luta = false;
+  if (chance(s.rng, Math.min(0.75, (0.15 + 0.18 * r.perigo) * m.perigo))) {
+    const sorteio = sortearInimigo(s);
+    if (sorteio && sorteio.reino <= s.reino - 2) {
+      const prata = inteiro(s.rng, sorteio.modelo.prata[0], sorteio.modelo.prata[1]);
+      s.prata += prata;
+      partes.push(`${sorteio.modelo.nome} cruza seu caminho e cai com um golpe só. Ameaças desse nível não são mais ameaças.${prata ? ` (+${prata} de prata)` : ''}`);
+    } else if (sorteio) {
+      iniciarCombate(s, sorteio.modelo.id, sorteio.reino);
+      luta = true;
+      partes.push(sorteio.modelo.abertura);
+    } else {
+      const dano = Math.max(1, Math.round((r.perigo * 6 - preparo * 0.5) * m.perigo));
+      s.saude -= dano;
+      partes.push(`${PERIGO[s.regiao]} (−${dano} de saúde)`);
+    }
   }
   if (s.regiao === 'margens' && chance(s.rng, 0.3)) {
     const c = Math.round(6 * m.corrupcao);
@@ -161,6 +178,7 @@ export function explorar(s: Estado): Resultado {
     partes.push(`Respirou o Qi selvagem que sobe da Fenda (+${c} de corrupção).`);
   }
   if (partes.length === 0) partes.push('Andou o mês inteiro e voltou só com os pés doendo.');
+  if (luta) partes.push('Prepare-se para lutar.');
   passar(s, 4);
   const texto = partes.join(' ');
   anotar(s, texto);
@@ -228,7 +246,37 @@ export function pedirEntrada(s: Estado): Resultado {
   }
   s.seita = seita.id;
   s.marcas.push(`membro-${seita.id}`);
+  atualizarTecnicas(s);
   const texto = `Aceito na ${seita.nome}. ${seita.boasVindas}`;
   anotar(s, texto);
   return { ok: true, texto };
+}
+
+/** Abrir um meridiano: duas semanas de meditação forçada. */
+export function acaoAbrirMeridiano(s: Estado, indice: number): Resultado {
+  if (!s.vivo) return { ok: false, texto: 'Sem vida, sem meridianos.' };
+  const r = abrirMeridiano(s, indice);
+  if (!r.ok) return r;
+  passar(s, 2);
+  anotar(s, r.texto);
+  return r;
+}
+
+/** Tentar o rompimento: duas semanas de reclusão. */
+export function acaoRomper(s: Estado): Resultado {
+  if (!s.vivo) return { ok: false, texto: 'Não há mais o que romper.' };
+  const r = romper(s);
+  if (!r.ok) return r;
+  passar(s, 2);
+  anotar(s, r.texto);
+  return r;
+}
+
+export function acaoPurificar(s: Estado): Resultado {
+  if (!s.vivo) return { ok: false, texto: 'Tarde demais para purificar.' };
+  const r = purificar(s);
+  if (!r.ok) return r;
+  passar(s, 4);
+  anotar(s, r.texto);
+  return r;
 }

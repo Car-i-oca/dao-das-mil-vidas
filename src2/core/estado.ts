@@ -1,8 +1,9 @@
 import { DEFEITOS, MODS_NEUTROS, ORIGENS, TALENTOS, type Atributo, type Mods, type Traco } from '../data/personagem';
 import type { RegiaoId } from '../data/regioes';
 import { novoRng, type Rng } from './rng';
+import type { Combate } from './combate';
 
-export const VERSAO_SAVE = 1;
+export const VERSAO_SAVE = 2;
 export const IDADE_INICIAL = 15;
 
 export interface Estado {
@@ -34,8 +35,20 @@ export interface Estado {
   eventosVistos: string[];
   /** Evento aberto esperando a escolha do jogador. */
   eventoPendente: string | null;
+  /** Reino de cultivo (0 = Corpo Mortal … 5 = Retorno ao Vazio). */
+  reino: number;
+  qi: number;
+  /** 12 meridianos: 0 fechado, 1 aberto, 2 corrompido. */
+  meridianos: number[];
+  tecnicas: string[];
+  /** Escolha de técnica esperando o jogador (bifurcação da árvore). */
+  escolhaTecnica: string[] | null;
+  combate: Combate | null;
+  /** Cena para a interface mostrar uma vez (rompimento, vitória...). */
+  cena: { tipo: 'rompimento'; reino: number; sucesso: boolean } | null;
+  vitorias: number;
   vivo: boolean;
-  causa?: 'velhice' | 'febre' | 'ferimentos';
+  causa?: 'velhice' | 'febre' | 'ferimentos' | 'combate' | 'rompimento';
   rng: Rng;
 }
 
@@ -98,6 +111,14 @@ export function criarPersonagem(e: Escolhas): Estado {
     seita: null,
     eventosVistos: [],
     eventoPendente: null,
+    reino: 0,
+    qi: 0,
+    meridianos: Array(12).fill(0),
+    tecnicas: ['golpe-direto', 'guarda', 'respirar'],
+    escolhaTecnica: null,
+    combate: null,
+    cena: null,
+    vitorias: 0,
     vivo: true,
     rng: novoRng(e.semente),
   };
@@ -118,5 +139,5 @@ export function modsDe(s: Estado): Mods {
 }
 
 export function calcularSaudeMax(s: Estado): number {
-  return Math.max(0, 20 + Math.floor(s.atributos.corpo) * 4 - s.desgaste);
+  return Math.max(0, 20 + Math.floor(s.atributos.corpo) * 4 + (s.reino ?? 0) * 15 - s.desgaste);
 }

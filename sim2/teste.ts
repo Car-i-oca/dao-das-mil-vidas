@@ -5,6 +5,9 @@ import { aleatorio, novoRng } from '../src2/core/rng';
 import { CHAVE_SAVE, carregar, desserializar, salvar, serializar, type Armazem } from '../src2/core/save';
 import { eventoAberto, eventosPossiveis, resolverEvento, sortearEvento } from '../src2/core/eventos';
 import { EVENTOS } from '../src2/data/eventos';
+import { abrirMeridiano, atualizarTecnicas, escolherTecnica, idadeVelhice, podeRomper, qiMax, romper, REINOS } from '../src2/core/cultivo';
+import { concluirCombate, iniciarCombate, turno } from '../src2/core/combate';
+import { TECNICAS } from '../src2/data/tecnicas';
 import { SEITAS } from '../src2/data/seitas';
 import { criarLacos, pedirEntrada, explorar, idade, semanasViagem, trabalhar, treinar, viajar, SEMANAS_ANO } from '../src2/core/tempo';
 import { DEFEITOS, ORIGENS, TALENTOS } from '../src2/data/personagem';
@@ -91,7 +94,7 @@ teste('save: dado corrompido ou de outro jogo vira null', () => {
 teste('save: versão antiga sem campos novos é migrada', () => {
   const antigo = { nome: 'Velho', origem: 'canais', regiao: 'cais', atributos: { corpo: 5 }, prata: 3, saude: 999 };
   const s = desserializar(JSON.stringify(antigo))!;
-  assert.equal(s.versao, 1);
+  assert.equal(s.versao, 2);
   assert.equal(s.desgaste, 0);
   assert.equal(s.atributos.fluxo, 3);
   assert.equal(s.saude, s.saudeMax);
@@ -139,13 +142,19 @@ teste('corrupção 100 mata pela febre de Qi', () => {
   assert.equal(s.causa, 'febre');
 });
 
-teste('explorar nas Margens fere quem não treinou', () => {
+teste('explorar nas Margens leva a lutas contra bestas da Fenda', () => {
   const s = criarPersonagem({ ...base, talentos: ['olhos-garca', 'lingua-seda'], defeito: 'azarado' });
   s.regiao = 'margens';
-  const antes = s.saude;
-  for (let i = 0; i < 6 && s.vivo; i++) explorar(s);
-  assert.ok(s.saude < antes);
-  assert.ok(s.semana <= 6 * 4 && s.semana < SEMANAS_ANO);
+  let lutas = 0;
+  for (let i = 0; i < 10 && s.vivo; i++) {
+    explorar(s);
+    if (s.combate) {
+      lutas++;
+      assert.ok(['besta-fenda', 'guardiao-abismo'].includes(s.combate.modelo));
+      s.combate = null;
+    }
+  }
+  assert.ok(lutas >= 3, String(lutas));
 });
 
 teste('a Cheia do Baixio abre na primeira ação no Baixio e cada opção leva a um lugar diferente', () => {
@@ -205,6 +214,120 @@ teste('cavalo encurta viagens por terra', () => {
   const sem = semanasViagem(s, 'estepe')!;
   s.marcas.push('cavalo');
   assert.ok(semanasViagem(s, 'estepe')! < sem);
+});
+
+teste('cultivo: abrir meridiano gasta Qi e só abre com Qi suficiente', () => {
+  const s = criarPersonagem(base);
+  assert.equal(abrirMeridiano(s, 0).ok, false);
+  s.qi = 100;
+  abrirMeridiano(s, 0);
+  assert.equal(s.qi, 90);
+});
+
+teste('cultivo: rompimento exige meridianos e Qi; ao romper, o reino muda o jogo', () => {
+  const s = criarPersonagem({ ...base, semente: 7 });
+  assert.ok(podeRomper(s));
+  s.meridianos = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  s.qi = qiMax(s);
+  let tentativas = 0;
+  while (s.reino === 0 && tentativas++ < 20) {
+    s.qi = qiMax(s);
+    s.saude = s.saudeMax;
+    romper(s);
+  }
+  assert.equal(s.reino, 1);
+  assert.equal(s.cena?.tipo, 'rompimento');
+  assert.ok(s.saudeMax >= 20 + Math.floor(s.atributos.corpo) * 4 + 15);
+  assert.equal(idadeVelhice(s), 67);
+  assert.ok(s.tecnicas.length >= 3);
+  assert.equal(REINOS.length, 6);
+});
+
+teste('árvore: a bifurcação do reino 2 pede escolha e grava só uma', () => {
+  const s = criarPersonagem(base);
+  s.seita = 'lamina-serena';
+  s.reino = 2;
+  s.escolhaTecnica = null;
+  atualizarTecnicas(s);
+  assert.deepEqual(s.escolhaTecnica, ['muralha-espadas', 'mil-degraus']);
+  assert.ok(escolherTecnica(s, 'mil-degraus'));
+  assert.ok(s.tecnicas.includes('mil-degraus') && !s.tecnicas.includes('muralha-espadas'));
+  assert.ok(s.tecnicas.includes('corte-reto') && s.tecnicas.includes('lamina-abre'));
+});
+
+teste('toda trilha tem técnicas do reino 0 ao 4 e bifurcações em pares', () => {
+  for (const tr of ['lamina', 'punho', 'lua', 'vento', 'andarilho']) {
+    for (let r = 0; r <= 4; r++) assert.ok(TECNICAS.some((t) => t.trilha === tr && t.reino === r), `${tr} ${r}`);
+    for (const g of new Set(TECNICAS.filter((t) => t.trilha === tr && t.grupo).map((t) => t.grupo))) assert.equal(TECNICAS.filter((t) => t.grupo === g).length, 2);
+  }
+});
+
+teste('combate: abertura seguida de finalizador causa muito mais que o finalizador sozinho', () => {
+  const dano = (abrir: boolean) => {
+    const s = criarPersonagem({ ...base, semente: 3 });
+    s.reino = 4; s.qi = 200; s.seita = 'lamina-serena';
+    s.tecnicas.push('lamina-abre', 'golpe-sem-retorno');
+    const c = iniciarCombate(s, 'guardiao-abismo', 4);
+    c.inimigo.tecnicas = ['respirar']; c.intencao = 'respirar';
+    c.jogador.qi = 200;
+    if (abrir) { turno(s, 'lamina-abre'); c.intencao = 'respirar'; }
+    const antes = c.inimigo.vida;
+    turno(s, 'golpe-sem-retorno');
+    return antes - c.inimigo.vida;
+  };
+  assert.ok(dano(true) > dano(false) * 3, `${dano(true)} vs ${dano(false)}`);
+});
+
+teste('combate: guarda reduz o dano e esquiva evita o golpe', () => {
+  const recebido = (defesa: string) => {
+    const s = criarPersonagem({ ...base, semente: 5 });
+    s.tecnicas.push('passo-de-garca'); s.qi = 50;
+    const c = iniciarCombate(s, 'ladrao-dique');
+    c.intencao = 'golpe-direto';
+    c.jogador.qi = 50;
+    const antes = c.jogador.vida;
+    turno(s, defesa);
+    return antes - c.jogador.vida;
+  };
+  assert.ok(recebido('guarda') < recebido('respirar'));
+  assert.equal(recebido('passo-de-garca'), 0);
+});
+
+teste('combate: derrota para besta da Fenda mata; para ladrão só fere e rouba', () => {
+  const s = criarPersonagem(base);
+  s.prata = 20;
+  const c = iniciarCombate(s, 'ladrao-dique');
+  c.jogador.vida = 1; c.inimigo.ataque = 999; c.intencao = 'golpe-direto';
+  turno(s, 'respirar');
+  assert.equal(c.fim, 'derrota');
+  assert.ok(s.vivo && s.saude === 1 && s.prata === 10);
+  concluirCombate(s);
+  const c2 = iniciarCombate(s, 'besta-fenda');
+  c2.jogador.vida = 1; c2.inimigo.ataque = 999; c2.intencao = 'golpe-direto';
+  turno(s, 'respirar');
+  assert.equal(s.vivo, false);
+  assert.equal(s.causa, 'combate');
+});
+
+teste('reino alto: inimigos dois reinos abaixo caem sem luta ao explorar', () => {
+  const s = criarPersonagem({ ...base, talentos: ['ossos-ferro', 'olhos-garca'], defeito: 'azarado' });
+  s.reino = 3;
+  let lutas = 0;
+  for (let i = 0; i < 40 && s.vivo; i++) {
+    explorar(s);
+    if (s.combate) { lutas++; s.combate = null; }
+  }
+  assert.equal(lutas, 0);
+});
+
+teste('save: um save da versão 1 ganha cultivo vazio ao carregar', () => {
+  const v1 = { versao: 1, nome: 'Antigo', origem: 'canais', regiao: 'baixio', atributos: { corpo: 4 }, saude: 30 };
+  const s = desserializar(JSON.stringify(v1))!;
+  assert.equal(s.versao, 2);
+  assert.equal(s.reino, 0);
+  assert.equal(s.meridianos.length, 12);
+  assert.ok(s.tecnicas.includes('guarda'));
+  assert.equal(s.combate, null);
 });
 
 console.log(`\n${n} testes passaram.`);
