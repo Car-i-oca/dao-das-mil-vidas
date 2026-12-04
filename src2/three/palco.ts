@@ -128,6 +128,14 @@ export function criarPalco(alvo: HTMLElement): Palco {
   let reinoJogador = 0;
   let corJogador = 0x9fe6a0;
   let inimigo: Personagem | null = null;
+  // enquadramento da luta: feras grandes ficam mais longe e a câmera recua para caberem na tela
+  let arenaX = 8.1;
+  let arenaMeia = 2.1; // meia-largura que precisa caber na tela
+  let arenaAlta = 2.6; // altura que precisa caber na tela
+  // faixa visível da luta (entre o painel de cima e o de baixo), em fração da altura do canvas
+  let banda = { centro: 0.5, alto: 1 };
+  let leituraBanda = 0;
+  let arenaExtra = 0;
   const colocarMeditando = () => {
     jogador.grupo.position.set(LUGAR_MEDITA.x, alturaTerreno(LUGAR_MEDITA.x, LUGAR_MEDITA.z), LUGAR_MEDITA.z);
     jogador.grupo.rotation.y = -Math.PI / 2;
@@ -229,6 +237,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
     fx.atualizar(dt);
 
     // Câmera por modo
+    if (modo !== 'arena' && camera.view?.enabled) camera.clearViewOffset();
     if (modo === 'titulo' || modo === 'jogo') {
       const raio = modo === 'titulo' ? 15 : 19;
       const alt = modo === 'titulo' ? 6 : 9;
@@ -242,9 +251,28 @@ export function criarPalco(alvo: HTMLElement): Palco {
       camAlvo.set(g.x, g.y + 1 + (rompendo > 0 ? 1 : 0), g.z);
     } else {
       const y = alturaTerreno(8, 5);
-      const longe = camera.aspect < 0.7 ? 8.2 : 6;
-      camPos.set(8.1, y + 2.1, 5 + longe);
-      camAlvo.set(8.1, y + 1.1, 5);
+      leituraBanda -= dt;
+      if (leituraBanda <= 0) {
+        leituraBanda = 0.3;
+        const topo = document.querySelector('.luta-topo')?.getBoundingClientRect();
+        const baseL = document.querySelector('.luta-base')?.getBoundingClientRect();
+        const c = alvo.getBoundingClientRect();
+        if (topo && baseL && c.height > 0) {
+          const t0 = Math.max(0, topo.bottom - c.top);
+          const b0 = Math.min(c.height, baseL.top - c.top);
+          banda = { centro: (t0 + b0) / 2 / c.height, alto: Math.max(0.15, (b0 - t0) / c.height) };
+        }
+      }
+      const tg = Math.tan((camera.fov * Math.PI) / 360);
+      const minimo = camera.aspect < 0.7 ? 8.2 : 6;
+      const cabe = Math.max(arenaMeia / (tg * camera.aspect), arenaAlta / 2 / (tg * banda.alto));
+      const longe = Math.max(minimo, cabe);
+      // desloca a projeção para o centro da faixa visível (os painéis cobrem o resto do canvas)
+      const hh = alvo.clientHeight || window.innerHeight;
+      const ww = alvo.clientWidth || window.innerWidth;
+      camera.setViewOffset(ww, hh, 0, (0.5 - banda.centro) * hh, ww, hh);
+      camPos.set(arenaX, y + 2.1 + (longe - minimo) * 0.22, 5 + longe);
+      camAlvo.set(arenaX, y + 1.1 + arenaExtra * 0.35, 5);
     }
     camera.position.lerp(camPos, Math.min(1, dt * 2.5));
     olhar.lerp(camAlvo, Math.min(1, dt * 3));
@@ -326,7 +354,13 @@ export function criarPalco(alvo: HTMLElement): Palco {
       modo = 'arena';
       if (inimigo) cena.remove(inimigo.grupo);
       inimigo = criarPersonagem(ap);
-      inimigo.grupo.position.set(LUGAR_I.x, alturaTerreno(LUGAR_I.x, LUGAR_I.z), LUGAR_I.z);
+      arenaExtra = Math.max(0, inimigo.raio - 1);
+      const xI = LUGAR_I.x + arenaExtra * 1.1;
+      arenaX = (LUGAR_J.x + xI) / 2;
+      arenaMeia = (xI - LUGAR_J.x) / 2 + 1 + arenaExtra;
+      arenaAlta = Math.max(2.6, inimigo.raio * 1.5 + 0.8);
+      leituraBanda = 0;
+      inimigo.grupo.position.set(xI, alturaTerreno(xI, LUGAR_I.z), LUGAR_I.z);
       inimigo.grupo.rotation.y = -Math.PI / 2;
       cena.add(inimigo.grupo);
       jogador.grupo.position.set(LUGAR_J.x, alturaTerreno(LUGAR_J.x, LUGAR_J.z), LUGAR_J.z);

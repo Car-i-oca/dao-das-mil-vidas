@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { comTinta, toon } from './materiais';
+import { criarPersonagemGlb } from './personagem-glb';
 
 import type { Aparencia } from '../data/aparencia';
 export type { Aparencia, Arma } from '../data/aparencia';
@@ -12,6 +13,8 @@ export interface Personagem {
   fazer(acao: Acao, duracao?: number): void;
   atualizar(dt: number): void;
   readonly acao: Acao;
+  /** Meia-largura aproximada (para a câmera da luta enquadrar feras grandes). */
+  readonly raio: number;
 }
 
 const DURACAO: Partial<Record<Acao, number>> = { golpe: 0.5, pesado: 0.8, defesa: 0.6, esquiva: 0.5, foco: 0.9, dano: 0.45, rompimento: 3.2, queda: 1, vitoria: 1.2 };
@@ -138,7 +141,14 @@ function besta(a: Aparencia) {
   return { raiz, quadril, tronco, cabeca, pE, pD, tE, tD, cauda };
 }
 
+/** Visual novo (KayKit) por padrão; o parâmetro visual=proc na URL volta aos personagens procedurais. */
+const VISUAL_PROC = typeof location !== 'undefined' && /[?&]visual=proc/.test(location.search);
 export function criarPersonagem(a: Aparencia): Personagem {
+  if (a.modelo && !VISUAL_PROC) return criarPersonagemGlb(a.modelo, a);
+  return criarPersonagemProcedural(a);
+}
+
+function criarPersonagemProcedural(a: Aparencia): Personagem {
   const grupo = new THREE.Group();
   const peito = new THREE.Object3D();
   let acao: Acao = 'parado';
@@ -315,6 +325,7 @@ export function criarPersonagem(a: Aparencia): Personagem {
     get acao() {
       return acao;
     },
+    raio: a.besta ? 1.4 * a.escala : 0.9,
     fazer(nova, duracao) {
       acao = nova;
       t = 0;

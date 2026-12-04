@@ -104,6 +104,7 @@ function telaTitulo(): void {
           <button class="botao" data-acao="efeitos">Efeitos: ${l.efeitos ? 'ligados' : 'desligados'}</button>
         </div>
         <p class="rodape">Versão de teste do Renascimento · © 2026 Andre Barbosa Vieira</p>
+        <p class="rodape">Modelos 3D: Kay Lousberg (KayKit) e Quaternius, licença CC0</p>
       </div>
     </section></div>`;
   app.querySelector('[data-acao="nova"]')!.addEventListener('click', () => {

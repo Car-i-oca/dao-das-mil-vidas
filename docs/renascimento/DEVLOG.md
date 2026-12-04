@@ -78,3 +78,15 @@
 - **Medido (bot estratégico, 200 vidas):** ritmo dos reinos e vitórias iguais ao da Tarefa 2 (os eventos novos não mexem no combate).
 - **Faltou:** várias marcas (`favor-de-harin`, `contratou-o-rapaz`, `agulha-da-peregrina`...) são só memória do personagem por enquanto, sem evento que as leia; retornos extras de Yeonseong e da Estepe; tela dedicada para ver o que o personagem já viveu.
 - **Build:** `test2` 48 OK · `build` OK.
+
+## 2026-12-04 — Tarefa 4: visual 3D de pacotes CC0 em todo o jogo
+- **Pacotes:** KayKit Adventurers (Kay Lousberg, CC0) para os humanos e Quaternius (CC0, via Poly Pizza) para as feras. Fontes e links da licença em `docs/licencas.md`; crédito na tela de título.
+- **Jogador por caminho:** Lâmina = Cavaleiro, Punho = Bárbaro, Lua = Mago, Vento = Ladino encapuzado, Andarilho = Ladino. Cada um com a arma do caminho (armas e escudos extras escondidos) e animações próprias (ataque, bloqueio, esquiva, feitiço, dano, morte, comemorar, sentar para meditar).
+- **Inimigos:** humanos usam o modelo pelo id (ladrão = ladino, capanga/batedor/mestre das agulhas = encapuzado, discípulo/cavaleiro/ancião = cavaleiro, monge/general = bárbaro, rezador/sacerdotisa = mago); feras: lobo, cobra, dragão. Tudo com material toon e contorno de tinta (nas feras o contorno usa normais suavizadas e espessura por uniform).
+- **Câmera de luta:** enquadra o inimigo na faixa visível entre os painéis de cima e de baixo (`setViewOffset`), então feras grandes não saem da tela.
+- **Peso:** `tools/otimizar-modelos.mjs` (devDependency `@gltf-transform`) tira as animações que o jogo não usa: cada humano caiu de ~3,6 para ~2,5 MB.
+- **Correção real achada nos prints:** ao retomar o jogo no meio de uma luta, o modelo do jogador não era trocado para o do caminho (ficava o ladino); agora `telaCombate` chama `definirJogador` antes de abrir a arena. Também silenciado o 404 do favicon.
+- **Fallback:** o visual procedural continua no código (`?visual=proc`).
+- **Prints:** `docs/renascimento/visual/` (antes/depois) e `visual/classes/` (as cinco classes).
+- **Limites:** o cavaleiro inimigo e o jogador da Lâmina usam o mesmo modelo (espelho); o jogo ficou maior (~7 MB de modelos no APK); o crédito é só uma linha no rodapé da tela de título.
+- **Build:** `test2` 48 OK · `build` OK · telas nos 4 tamanhos sem problema de layout · estratégico 200 vidas OK.
