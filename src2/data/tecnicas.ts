@@ -36,6 +36,12 @@ export interface Tecnica {
   corrupcao?: number;
   custoVida?: number;
   atordoa?: boolean;
+  /** Golpe pesado: só sai depois de um turno de preparo; uma quebra no meio do preparo o desfaz. */
+  pesado?: boolean;
+  /** Por quantos turnos a intenção do inimigo fica visível depois de usar esta técnica. */
+  revela?: number;
+  /** Frase do registro de combate para técnicas de apoio. */
+  verbo?: string;
   /** Bifurcação: ao chegar ao reino, escolhe-se uma das duas técnicas do mesmo grupo. */
   grupo?: string;
 }
@@ -86,6 +92,22 @@ export const TECNICAS: Tecnica[] = [
   T({ id: 'rasteira', nome: 'Rasteira do Cais', trilha: 'andarilho', reino: 3, qi: 6, tipo: 'quebra', dano: 1.3, postura: 2.2, texto: 'O truque dos remadores: o chão some debaixo do inimigo.' }),
   T({ id: 'ultimo-recurso', nome: 'Último Recurso', trilha: 'andarilho', reino: 4, qi: 16, tipo: 'finalizador', dano: 3.5, postura: 2, grupo: 'andarilho-4', texto: 'Tudo o que sobrou num golpe só.' }),
   T({ id: 'ninguem-pega-vento', nome: 'Ninguém Pega o Vento', trilha: 'andarilho', reino: 4, qi: 10, tipo: 'esquiva', dano: 0, postura: 0, cura: 0.25, grupo: 'andarilho-4', texto: 'Desaparece, respira, volta inteiro.' }),
+
+  // Revisão do combate: uma técnica nova por caminho, sem bifurcação.
+  T({ id: 'palma-que-detem', nome: 'Palma que Detém', trilha: 'punho', reino: 1, qi: 4, tipo: 'quebra', dano: 0.9, postura: 2.4, texto: 'Uma palma seca no peito: atravessa a guarda e corta o preparo de um golpe pesado.' }),
+  T({ id: 'parede-de-vento', nome: 'Parede de Vento', trilha: 'vento', reino: 1, qi: 3, tipo: 'guarda', dano: 0.4, postura: 1.2, texto: 'A lança gira na frente do corpo e devolve parte do impacto.' }),
+  T({ id: 'corte-cruzado', nome: 'Corte Cruzado', trilha: 'lamina', reino: 3, qi: 7, tipo: 'quebra', dano: 1.4, postura: 2.2, texto: 'Dois cortes em X: rompem a guarda e interrompem quem junta força.' }),
+  T({ id: 'veu-da-mare', nome: 'Véu da Maré', trilha: 'lua', reino: 3, qi: 5, tipo: 'esquiva', dano: 0, postura: 0, cura: 0.1, texto: 'A névoa sobe como maré: só uma quebra acerta, e as feridas fecham um pouco.' }),
+  T({ id: 'faro-de-bicho', nome: 'Faro de Bicho', trilha: 'andarilho', reino: 3, qi: 3, tipo: 'foco', dano: 0, postura: 0, qiGanho: 6, revela: 4, texto: 'Fareja o ar e o chão e respira fundo: nos três turnos seguintes você vê o que o inimigo vai fazer.' }),
 ];
 
-export const tecnicaPorId = (id: string) => TECNICAS.find((t) => t.id === id);
+/** Técnicas que só os inimigos usam (não aparecem na árvore do jogador). */
+export const TECNICAS_INIMIGO: Tecnica[] = [
+  T({ id: 'ruptura', nome: 'Golpe de Ruptura', trilha: 'todas', reino: 0, qi: 4, tipo: 'quebra', dano: 1, postura: 2.2, texto: 'Um golpe curto e seco, feito para arrancar a guarda de quem se encolhe.' }),
+  T({ id: 'reunir-furia', nome: 'Reunir Fúria', trilha: 'todas', reino: 0, qi: 0, tipo: 'foco', dano: 0, postura: 0, verbo: 'se encolhe e junta força para um golpe pesado', texto: 'O corpo todo se contrai, de um jeito que um bom lutador reconhece de longe.' }),
+  T({ id: 'investida-brutal', nome: 'Investida Brutal', trilha: 'todas', reino: 0, qi: 0, tipo: 'golpe', dano: 2, postura: 2, pesado: true, texto: 'Todo o peso do corpo num só golpe.' }),
+  T({ id: 'concentrar-golpe', nome: 'Concentrar Golpe', trilha: 'todas', reino: 0, qi: 0, tipo: 'foco', dano: 0, postura: 0, verbo: 'recua um passo e concentra o Qi para um golpe pesado', texto: 'Firma os pés, segura o ar e mira um ponto só.' }),
+  T({ id: 'golpe-devastador', nome: 'Golpe Devastador', trilha: 'todas', reino: 0, qi: 0, tipo: 'golpe', dano: 2, postura: 2, pesado: true, texto: 'Um golpe que despeja de uma vez todo o preparo.' }),
+];
+
+export const tecnicaPorId = (id: string) => TECNICAS.find((t) => t.id === id) ?? TECNICAS_INIMIGO.find((t) => t.id === id);

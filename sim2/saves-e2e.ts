@@ -35,7 +35,12 @@ cult.qi = qiMax(cult);
 saves.cultivo = serializar(cult);
 const luta = avancado();
 luta.regiao = 'margens';
-iniciarCombate(luta, 'guardiao-abismo', 3);
+const cLuta = iniciarCombate(luta, 'guardiao-abismo', 3);
+cLuta.inimigo.carga = true;
+cLuta.inimigo.foco = true;
+cLuta.intencao = 'investida-brutal';
+cLuta.intencaoVista = true;
+cLuta.jogador.vida = cLuta.jogador.vidaMax = 900; // a luta do print não pode matar o personagem
 saves.luta = serializar(luta);
 const besta = criarPersonagem(base);
 iniciarCombate(besta, 'ladrao-dique');

@@ -1,5 +1,7 @@
 import { calcularSaudeMax, VERSAO_SAVE, type Estado } from './estado';
 import { mundoInicial } from './mundo';
+import { normalizarCombate } from './combate';
+import { atualizarTecnicas } from './cultivo';
 import { ORIGENS } from '../data/personagem';
 import { REGIOES } from '../data/regioes';
 
@@ -64,7 +66,7 @@ export function desserializar(texto: string | null): Estado | null {
     meridianos: Array.isArray(o.meridianos) && o.meridianos.length === 12 ? o.meridianos.map((m) => (m === 1 || m === 2 ? m : 0)) : Array(12).fill(0),
     tecnicas: Array.isArray(o.tecnicas) ? (o.tecnicas.filter((x) => typeof x === 'string') as string[]) : ['golpe-direto', 'guarda', 'respirar'],
     escolhaTecnica: Array.isArray(o.escolhaTecnica) ? (o.escolhaTecnica.filter((x) => typeof x === 'string') as string[]) : null,
-    combate: o.combate && typeof o.combate === 'object' && 'jogador' in o.combate && 'inimigo' in o.combate ? (o.combate as Estado['combate']) : null,
+    combate: o.combate && typeof o.combate === 'object' && 'jogador' in o.combate && 'inimigo' in o.combate ? normalizarCombate(o.combate as NonNullable<Estado['combate']>) : null,
     cena: null,
     vitorias: Math.max(0, Math.floor(num(o.vitorias, 0))),
     mundo: o.mundo && typeof o.mundo === 'object' && 'seitas' in o.mundo && 'rivais' in o.mundo ? (o.mundo as Estado['mundo']) : mundoInicial(312 + Math.floor(num(o.semana, 0) / 48)),

@@ -1,7 +1,7 @@
 // Uso: npm run build2 && npx tsx sim2/saves-e2e.ts dist/e2e-saves.json && (cd dist && python3 -m http.server 8765) &
 //      node tools/e2e2/telas.cjs <pasta-dos-prints> http://localhost:8765 dist/e2e-saves.json
 // Prints e checagem de layout das telas do Murim Quest 2.0 nos 4 tamanhos de celular.
-const { chromium } = require('playwright');
+const { chromium } = require('playwright-core');
 const fs = require('fs');
 const out = process.argv[2];
 const base = process.argv[3] || 'http://localhost:8765';
@@ -28,7 +28,7 @@ const verificar = () => {
 };
 (async () => {
   const saves = JSON.parse(fs.readFileSync(process.argv[4], 'utf8'));
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = await chromium.launch({ channel: process.env.NAVEGADOR || 'msedge', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   let problemas = 0;
   for (const [w, h] of tamanhos) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
@@ -48,6 +48,7 @@ const verificar = () => {
       await p.evaluate((s) => localStorage.setItem('murim-quest-2-save', s), save);
       await p.goto(`${base}/index.html`);
       await p.waitForTimeout(1500);
+      await p.waitForSelector('[data-acao="continuar"]', { timeout: 8000 }).catch(async () => { await p.screenshot({ path: `${out}/falha-carregar.png` }); console.log(await p.evaluate(() => document.body.innerText.slice(0, 200))); });
       await p.click('[data-acao="continuar"]');
       await p.waitForTimeout(600);
     };
@@ -89,6 +90,8 @@ const verificar = () => {
     await shot('12-rompimento-letreiro');
     await carregar(saves.arvore);
     await shot('13-arvore');
+    await carregar(saves.lutaInicio);
+    await shot('16-luta-inicio');
     await carregar(saves.luta);
     await shot('14-luta');
     await p.click('[data-tec="lamina-abre"]');
@@ -96,8 +99,6 @@ const verificar = () => {
     await shot('15-luta-golpe');
     await p.waitForTimeout(2200);
     await shot('15b-luta-depois');
-    await carregar(saves.lutaInicio);
-    await shot('16-luta-inicio');
     await carregar(saves.mundo);
     await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 700);
     await shot('16b-jornada-mercado');
