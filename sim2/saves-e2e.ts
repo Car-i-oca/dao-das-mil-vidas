@@ -6,6 +6,7 @@ import { calcularSaudeMax } from '../src2/core/estado';
 import { iniciarCombate } from '../src2/core/combate';
 import { serializar } from '../src2/core/save';
 import { simularAno } from '../src2/core/mundo';
+import { EVENTOS } from '../src2/data/eventos';
 import { legadoVazio, registrarVida } from '../src2/core/legado';
 
 const base = { nome: 'Wol-ha Bae-seong', origem: 'canais', talentos: ['meridianos-largos', 'lingua-seda'], defeito: 'febre-herdada', semente: 9 };
@@ -56,6 +57,20 @@ leito.marcas.push('tratado-completo');
 leito.regiao = 'margens';
 leito.eventoPendente = 'chamado-do-leito';
 saves.leito = serializar(leito);
+// os 8 eventos de texto mais longo (enunciado + opções): conferem se nada vaza da tela
+const longos = [...EVENTOS].map((e) => {
+  const s0 = avancado();
+  if (e.regiao !== 'qualquer') s0.regiao = e.regiao;
+  s0.marcas.push('salvou-yoo-seul', 'soltou-o-cativo', 'trabalha-para-harin');
+  return { e, tam: e.texto(s0).length + Math.max(...e.opcoes.map((o) => o.texto.length)) * 3 };
+}).sort((a, b) => b.tam - a.tam).slice(0, 8);
+longos.forEach(({ e }, i) => {
+  const s1 = avancado();
+  if (e.regiao !== 'qualquer') s1.regiao = e.regiao;
+  s1.marcas.push('salvou-yoo-seul', 'soltou-o-cativo', 'trabalha-para-harin');
+  s1.eventoPendente = e.id;
+  saves['evento' + i] = serializar(s1);
+});
 const mundoVivo = avancado();
 for (let a = 1; a <= 12; a++) simularAno(mundoVivo, 312 + a);
 mundoVivo.npcs['ji-hu'] = -5;

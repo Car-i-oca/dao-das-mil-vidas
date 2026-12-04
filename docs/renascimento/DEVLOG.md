@@ -68,3 +68,13 @@
 - **Ferramentas:** `tools/e2e2/telas.cjs` agora usa `playwright-core` com o Edge; o save de luta dos prints mostra o Guardião juntando força.
 - **Faltou:** o bot foge de lutas letais abaixo de 25% de vida, então a taxa dos chefes ignora as fugas; testar a dificuldade numa partida humana.
 - **Build:** `test2` 47 OK · `build` OK.
+
+## 2026-12-04 — Tarefa 3: mais conteúdo (80 eventos)
+- **Feito:** a lista de eventos fixos passou de 30 para 80, escrita em 5 lotes de ~10 e separada por arquivo (`eventos-lamparina.ts`, `eventos-margens.ts`, `eventos-lamina-lua.ts`, `eventos-vento-cidade.ts`, `eventos-voltas.ts`). Prioridade cumprida: Mosteiro da Lamparina Fria (arco "A Lamparina que Não Apaga" + 6 eventos soltos) e Margens da Fenda (10 eventos). Um arco curto de 3–4 eventos por seita: Lâmina Serena (a Muralha de Espadas), Bambuzal da Lua (a noite da tigela) e Cavaleiros do Sétimo Vento (a última vitória do khan). Mais Cais dos Remadores e Yeonseong.
+- **Consequências que voltam:** 20 eventos só acontecem por agenda, anos depois de uma escolha (a ninhada da cobra, o menino do cais já rapaz, o guarda que virou capitão, a carta de Yoo-seul, Mok Ha-rin cobrando, o escriturário solto, etc.). Cada um respeita as marcas da escolha que o agendou.
+- **Cada opção tem consequência própria:** novo teste percorre todas as opções de todos os eventos e exige que cada uma mude o estado (atributo, prata, saúde, marca, agenda, relação...) e devolva um texto de resultado. Opções com custo usam `disponivel`/`exige`.
+- **Revisão independente (subagente, 5 lotes):** apontou e foi corrigido: tempo no texto que não batia com `passar` (semanas), textos que prometiam efeito que o código não dava (favor em aberto, salvo-conduto "por um ano", Muralha que "diminuía a vida" sem alterar nada, prata que não saía), arcos que assumiam uma escolha que só existia em uma das rotas (agora ramificados por marcas), a traição ao khan sem custo (agora perde a seita, ganha 50 de prata e -20 de afeição do khan), estação errada nas descidas do khan, fechos morais e frases de efeito repetidas, ids e termos do mundo antigo (nenhum encontrado).
+- **Telas:** `sim2/saves-e2e.ts` gera saves com os 8 eventos de texto mais longo, e `tools/e2e2/telas.cjs` os confere nos 4 tamanhos.
+- **Medido (bot estratégico, 200 vidas):** ritmo dos reinos e vitórias iguais ao da Tarefa 2 (os eventos novos não mexem no combate).
+- **Faltou:** várias marcas (`favor-de-harin`, `contratou-o-rapaz`, `agulha-da-peregrina`...) são só memória do personagem por enquanto, sem evento que as leia; retornos extras de Yeonseong e da Estepe; tela dedicada para ver o que o personagem já viveu.
+- **Build:** `test2` 48 OK · `build` OK.

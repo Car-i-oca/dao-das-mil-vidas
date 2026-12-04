@@ -17,6 +17,7 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] 4 seitas com exigências próprias e bônus de treino na sede; reputação por região
 - [x] NPCs nomeados com afeição (aba Laços)
 - [x] 19 eventos escritos à mão, incluindo eventos ligados à seita do jogador, ao rival e ao Tratado Partido
+- [x] Tarefa 3: 80 eventos fixos (Lamparina Fria e Margens priorizadas, um arco por seita, 20 consequências que voltam anos depois)
 - [x] Bot que joga vidas inteiras e mede o efeito de cada origem, talento, defeito e trilha
 
 ## F2 — Cultivo (feito)

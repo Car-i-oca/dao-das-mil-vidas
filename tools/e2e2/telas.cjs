@@ -106,6 +106,10 @@ const verificar = () => {
     await shot('17-mundo');
     await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
     await shot('18-mundo-fim');
+    for (let i = 0; i < 8; i++) {
+      await carregar(saves['evento' + i]);
+      await shot('30-evento-longo-' + i);
+    }
     await carregar(saves.leito);
     await shot('19-leito');
     await p.click('[data-opcao="2"]');

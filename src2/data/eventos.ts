@@ -3,6 +3,11 @@ import { afeicao, atributo, corromper, ferir, lembrar, marcar, reputacao, tem, t
 import { ano, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
 import type { RegiaoId } from './regioes';
+import { EVENTOS_LAMPARINA } from './eventos-lamparina';
+import { EVENTOS_MARGENS } from './eventos-margens';
+import { EVENTOS_LAMINA_LUA } from './eventos-lamina-lua';
+import { EVENTOS_VENTO_CIDADE } from './eventos-vento-cidade';
+import { EVENTOS_VOLTAS } from './eventos-voltas';
 
 export interface Opcao {
   texto: string;
@@ -25,7 +30,7 @@ export interface Evento {
 
 const idade = (s: Estado) => 15 + Math.floor(s.semana / 48);
 
-export const EVENTOS: Evento[] = [
+const EVENTOS_BASE: Evento[] = [
   {
     id: 'cheia-do-baixio',
     regiao: 'baixio',
@@ -936,5 +941,8 @@ export const EVENTOS: Evento[] = [
     ],
   },
 ];
+
+/** Todos os eventos fixos: o núcleo (este arquivo) e os lotes por região e arco. */
+export const EVENTOS: Evento[] = [...EVENTOS_BASE, ...EVENTOS_LAMPARINA, ...EVENTOS_MARGENS, ...EVENTOS_LAMINA_LUA, ...EVENTOS_VENTO_CIDADE, ...EVENTOS_VOLTAS];
 
 export const eventoPorId = (id: string) => EVENTOS.find((e) => e.id === id);
