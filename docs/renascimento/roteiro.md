@@ -18,6 +18,7 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] NPCs nomeados com afeição (aba Laços)
 - [x] 19 eventos escritos à mão, incluindo eventos ligados à seita do jogador, ao rival e ao Tratado Partido
 - [x] Tarefa 3: 80 eventos fixos (Lamparina Fria e Margens priorizadas, um arco por seita, 20 consequências que voltam anos depois)
+- [x] Tarefa 4: visual 3D de pacotes CC0 (KayKit e Quaternius): um personagem por caminho, modelos por inimigo, feras com contorno de tinta, câmera de luta enquadrada, crédito na tela de título
 - [x] Bot que joga vidas inteiras e mede o efeito de cada origem, talento, defeito e trilha
 
 ## F2 — Cultivo (feito)

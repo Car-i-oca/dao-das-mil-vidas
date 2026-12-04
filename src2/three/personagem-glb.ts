@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Acao, Aparencia, Personagem } from './personagem';
 import { rampaToon } from './materiais';
@@ -26,8 +25,8 @@ interface Receita {
   /** Dimensão normalizada: altura para humanos, maior lado para feras. */
   medida: 'altura' | 'maior';
   alvo: number;
-  /** Nós de arma/acessório a manter visíveis (os outros são escondidos). */
-  manter: string[];
+  /** Armas e acessórios do arquivo que não devem aparecer (o GLB traz todas as variantes). */
+  esconder: string[];
   clipes: Record<Acao, { nome: string; laco: boolean }>;
 }
 const CLIPES_BASE: Record<Acao, { nome: string; laco: boolean }> = {
@@ -60,21 +59,32 @@ const CLIPES_DRAGAO: Record<Acao, { nome: string; laco: boolean }> = {
   defesa: c('Dragon_Flying', true), esquiva: c('Dragon_Hit'), foco: c('Dragon_Flying', true), dano: c('Dragon_Hit'),
   rompimento: c('Dragon_Flying', true), queda: c('Dragon_Death'), vitoria: c('Dragon_Flying', true),
 };
+const humano = (arquivo: string, esconder: string[], clipes: Record<Acao, { nome: string; laco: boolean }> = CLIPES_BASE): Receita => ({ arquivo, medida: 'altura', alvo: 2.15, esconder, clipes });
+const CLIPES_LADINO = { ...CLIPES_BASE, golpe: c('1H_Melee_Attack_Stab'), pesado: c('1H_Melee_Attack_Slice_Horizontal') };
+const CLIPES_CAVALEIRO = { ...CLIPES_BASE, pesado: c('1H_Melee_Attack_Chop') };
+const CLIPES_BARBARO = { ...CLIPES_BASE, golpe: c('1H_Melee_Attack_Chop'), pesado: c('1H_Melee_Attack_Slice_Horizontal') };
+const CLIPES_MAGO = { ...CLIPES_BASE, golpe: c('Spellcast_Shoot'), pesado: c('Spellcast_Long'), foco: c('Spellcast_Raise') };
+const ESC_LADINO = ['Knife_Offhand', '1H_Crossbow', '2H_Crossbow', 'Throwable'];
 export const RECEITAS: Record<string, Receita> = {
-  ladino: { arquivo: 'Rogue.glb', medida: 'altura', alvo: 2.15, manter: ['Knife', 'Rogue_Cape'], clipes: CLIPES_BASE },
-  esqueleto: { arquivo: 'Skeleton_Warrior.glb', medida: 'altura', alvo: 2.15, manter: [], clipes: CLIPES_BASE },
-  lobo: { arquivo: 'Lobo.glb', medida: 'maior', alvo: 2.3, manter: [], clipes: CLIPES_LOBO },
-  cobra: { arquivo: 'Cobra.glb', medida: 'maior', alvo: 2.6, manter: [], clipes: CLIPES_COBRA },
-  dragao: { arquivo: 'Dragao.glb', medida: 'maior', alvo: 3.4, manter: [], clipes: CLIPES_DRAGAO },
+  ladino: humano('Rogue.glb', ESC_LADINO, CLIPES_LADINO),
+  encapuzado: humano('Rogue_Hooded.glb', ESC_LADINO, CLIPES_LADINO),
+  cavaleiro: humano('Knight.glb', ['1H_Sword_Offhand', 'Badge_Shield', 'Rectangle_Shield', 'Spike_Shield', '2H_Sword'], CLIPES_CAVALEIRO),
+  barbaro: humano('Barbarian.glb', ['1H_Axe_Offhand', '2H_Axe', 'Mug'], CLIPES_BARBARO),
+  mago: humano('Mage.glb', ['Spellbook', 'Spellbook_open', '1H_Wand'], CLIPES_MAGO),
+  lobo: { arquivo: 'Lobo.glb', medida: 'maior', alvo: 2.3, esconder: [], clipes: CLIPES_LOBO },
+  cobra: { arquivo: 'Cobra.glb', medida: 'maior', alvo: 2.6, esconder: [], clipes: CLIPES_COBRA },
+  dragao: { arquivo: 'Dragao.glb', medida: 'maior', alvo: 3.4, esconder: [], clipes: CLIPES_DRAGAO },
 };
 
 const DURACAO_PADRAO = 0.6;
 
 /** Contorno de tinta para malhas com esqueleto: infla o casco ao longo da normal. */
-function tintaPele(esp: { v: number }): THREE.MeshBasicMaterial {
+function tintaPele(esp: { value: number }): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ color: 0x15121a, side: THREE.BackSide });
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(objectNormal) * ' + esp.v.toFixed(6) + ';');
+    // uniforme (e não um número escrito no código): o three reaproveita o mesmo programa para todos os contornos
+    sh.uniforms.espTinta = esp;
+    sh.vertexShader = 'uniform float espTinta;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(objectNormal) * espTinta;');
   };
   return m;
 }
@@ -82,10 +92,26 @@ function tintaPele(esp: { v: number }): THREE.MeshBasicMaterial {
 /** Casco do contorno com normais suaves: em malhas de faces chapadas a normal por face abriria buracos. */
 function geometriaSuave(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const c = g.clone();
-  for (const nome of ['normal', 'uv', 'uv1', 'color']) c.deleteAttribute(nome);
-  const m = mergeVertices(c, 1e-4);
-  m.computeVertexNormals();
-  return m;
+  c.deleteAttribute('normal');
+  c.computeVertexNormals();
+  const pos = c.getAttribute('position');
+  const nor = c.getAttribute('normal');
+  g.computeBoundingBox();
+  const tam = Math.max(g.boundingBox!.max.x - g.boundingBox!.min.x, g.boundingBox!.max.y - g.boundingBox!.min.y, g.boundingBox!.max.z - g.boundingBox!.min.z, 1e-9);
+  const passo = tam / 5000;
+  const soma = new Map<string, THREE.Vector3>();
+  const chave = (i: number) => `${Math.round(pos.getX(i) / passo)},${Math.round(pos.getY(i) / passo)},${Math.round(pos.getZ(i) / passo)}`;
+  for (let i = 0; i < pos.count; i++) {
+    const k = chave(i);
+    const v = soma.get(k) ?? new THREE.Vector3();
+    v.add(new THREE.Vector3(nor.getX(i), nor.getY(i), nor.getZ(i)));
+    soma.set(k, v);
+  }
+  for (let i = 0; i < pos.count; i++) {
+    const v = soma.get(chave(i))!.clone().normalize();
+    nor.setXYZ(i, v.x, v.y, v.z);
+  }
+  return c;
 }
 
 export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem {
@@ -128,16 +154,19 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
   carregar(receita.arquivo).then((gltf) => {
     const modelo = SkeletonUtils.clone(gltf.scene) as THREE.Group;
     const rampa = rampaToon();
-    const tintas: { malha: THREE.SkinnedMesh; esp: { v: number } }[] = [];
-    modelo.traverse((o) => {
-      if (receita.manter.length && o.parent && /^(Knife|Knife_Offhand|1H_Crossbow|2H_Crossbow|Throwable)$/.test(o.name) && !receita.manter.includes(o.name)) o.visible = false;
+    const tintas: { malha: THREE.SkinnedMesh; esp: { value: number } }[] = [];
+    const nos: THREE.Object3D[] = [];
+    modelo.traverse((o) => nos.push(o)); // lista fixa: os contornos criados abaixo não entram na varredura
+    nos.forEach((o) => {
+      if (receita.esconder.includes(o.name)) o.visible = false;
       const malha = o as THREE.SkinnedMesh;
       if (!malha.isMesh) return;
       const velho = malha.material as THREE.MeshStandardMaterial;
-      malha.material = new THREE.MeshToonMaterial({ map: velho.map ?? null, color: velho.color, gradientMap: rampa, vertexColors: !!malha.geometry.attributes.color });
-      // TODO(visual): o contorno das feras (esqueleto com escala 100 no osso raiz) ainda não ficou bom; por ora sem contorno.
-      if (malha.isSkinnedMesh && o.visible && receita.medida === 'altura') {
-        const esp = { v: 0.018 };
+      // as feras ganham a cor do modelo do jogo (lobo roxo, cobra do arrozal...) misturada à cor original
+      const cor = receita.medida === 'maior' ? velho.color.clone().lerp(new THREE.Color(a.roupa), 0.6) : velho.color;
+      malha.material = new THREE.MeshToonMaterial({ map: velho.map ?? null, color: cor, gradientMap: rampa, vertexColors: !!malha.geometry.attributes.color });
+      if (malha.isSkinnedMesh && o.visible) {
+        const esp = { value: 0.018 };
         const t = new THREE.SkinnedMesh(geometriaSuave(malha.geometry), tintaPele(esp));
         t.position.copy(malha.position);
         t.quaternion.copy(malha.quaternion);
@@ -159,8 +188,8 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
       malha.geometry.computeBoundingBox();
       const g = malha.geometry.boundingBox!;
       const geo = Math.max(g.max.x - g.min.x, g.max.y - g.min.y, g.max.z - g.min.z, 1e-6);
-      esp.v = (0.02 * geo) / Math.max(1e-6, dimMax * k);
-    }
+      esp.value = (0.02 * geo) / Math.max(1e-6, dimMax * k);
+          }
     modelo.position.y -= caixa.min.y * k;
     modelo.position.x -= ((caixa.min.x + caixa.max.x) / 2) * k;
     modelo.position.z -= ((caixa.min.z + caixa.max.z) / 2) * k;
@@ -181,6 +210,7 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
     get acao() {
       return acao;
     },
+    raio: receita.medida === 'altura' ? 0.9 : (receita.alvo * Math.min(1.2, a.escala)) / 2,
     fazer(nova, duracao) {
       tocar(nova, duracao);
     },

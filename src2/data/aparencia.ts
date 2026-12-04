@@ -12,9 +12,12 @@ export interface Aparencia {
   modelo?: string;
 }
 
+/** Modelo 3D (pacote KayKit) de cada caminho. */
+const MODELO_DA_TRILHA: Record<string, string> = { lamina: 'cavaleiro', punho: 'barbaro', lua: 'mago', vento: 'encapuzado', andarilho: 'ladino' };
+
 /** Aparência a partir da trilha (cores e arma de cada caminho). */
 export function aparenciaDaTrilha(trilha: string, cabelo = 0x15121a): Aparencia {
-  const base = { cabelo, pele: 0xf1c9a5, besta: false, escala: 1 };
+  const base = { cabelo, pele: 0xf1c9a5, besta: false, escala: 1, modelo: MODELO_DA_TRILHA[trilha] ?? 'ladino' };
   switch (trilha) {
     case 'lamina':
       return { ...base, roupa: 0x9aa0ab, faixa: 0x3a5f8f, arma: 'espada' };

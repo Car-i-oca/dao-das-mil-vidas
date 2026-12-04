@@ -79,10 +79,14 @@
 - **Faltou:** várias marcas (`favor-de-harin`, `contratou-o-rapaz`, `agulha-da-peregrina`...) são só memória do personagem por enquanto, sem evento que as leia; retornos extras de Yeonseong e da Estepe; tela dedicada para ver o que o personagem já viveu.
 - **Build:** `test2` 48 OK · `build` OK.
 
-## 2026-12-04 — Tarefa 4: protótipo do visual 3D (branch `feat/visual-3d`, NÃO está na main)
-- **Pacote escolhido:** KayKit (Kay Lousberg, CC0), baixado do repositório oficial no GitHub. Motivo: licença CC0 confirmada no `LICENSE.txt`, arquivos `.glb` prontos, esqueleto único com ~76 animações (ataque, bloqueio, esquiva, dano, morte, comemorar, sentar) que cobrem todas as ações do jogo. Quaternius foi descartado por ora porque os downloads dele são por pastas do Google Drive, sem link direto.
-- **Feito:** `src2/three/personagem-glb.ts` carrega o modelo, aplica material toon e contorno de tinta (o mesmo estilo do cenário) e mapeia as 12 ações (`parado`, `golpe`, `pesado`, `defesa`, `esquiva`, `foco`, `dano`, `queda`, `vitoria`, `meditar`, `andar`, `rompimento`) para as animações do pacote. Mesma interface do personagem procedural: o resto do jogo não mudou. `?visual=proc` na URL volta ao visual antigo.
-- **Prints:** `docs/renascimento/visual/antes-luta.png` e `depois-luta.png` (390×844, mesma luta). Script: `tools/e2e2/antes-depois.cjs`.
-- **Feras (segunda rodada):** busca no Poly Pizza (que lista a licença de cada modelo) por animais CC0 animados em glTF; os três do Quaternius (autor do estilo de baixo polígono mais próximo do KayKit) entraram: Lobo (lobo da névoa e besta da Fenda), Cobra (cobra dos canais e Serpente do Leito) e Dragão (Guardião do abismo). São leves (0,2 a 1 MB cada) e têm ataque, dano, morte e parado. Prints em `docs/renascimento/visual/` (`antes-*`/`depois-*`: humano, lobo, cobra, guardião).
-- **Limites do protótipo:** as feras ainda não têm o contorno de tinta (o osso raiz delas tem escala 100 e o casco do contorno sai errado: anotado como TODO); o lobo é cinza em vez de roxo (falta tingir pela cor do modelo); o enquadramento da câmera de luta corta o inimigo grande na direita; todo inimigo humano virou o esqueleto; só uma classe de jogador (ladino); cada `.glb` do KayKit pesa de 3,6 a 4,8 MB (dá para tirar as animações que o jogo não usa).
-- **Build:** `test2` e `build` OK na branch.
+## 2026-12-04 — Tarefa 4: visual 3D de pacotes CC0 em todo o jogo
+- **Pacotes:** KayKit Adventurers (Kay Lousberg, CC0) para os humanos e Quaternius (CC0, via Poly Pizza) para as feras. Fontes e links da licença em `docs/licencas.md`; crédito na tela de título.
+- **Jogador por caminho:** Lâmina = Cavaleiro, Punho = Bárbaro, Lua = Mago, Vento = Ladino encapuzado, Andarilho = Ladino. Cada um com a arma do caminho (armas e escudos extras escondidos) e animações próprias (ataque, bloqueio, esquiva, feitiço, dano, morte, comemorar, sentar para meditar).
+- **Inimigos:** humanos usam o modelo pelo id (ladrão = ladino, capanga/batedor/mestre das agulhas = encapuzado, discípulo/cavaleiro/ancião = cavaleiro, monge/general = bárbaro, rezador/sacerdotisa = mago); feras: lobo, cobra, dragão. Tudo com material toon e contorno de tinta (nas feras o contorno usa normais suavizadas e espessura por uniform).
+- **Câmera de luta:** enquadra o inimigo na faixa visível entre os painéis de cima e de baixo (`setViewOffset`), então feras grandes não saem da tela.
+- **Peso:** `tools/otimizar-modelos.mjs` (devDependency `@gltf-transform`) tira as animações que o jogo não usa: cada humano caiu de ~3,6 para ~2,5 MB.
+- **Correção real achada nos prints:** ao retomar o jogo no meio de uma luta, o modelo do jogador não era trocado para o do caminho (ficava o ladino); agora `telaCombate` chama `definirJogador` antes de abrir a arena. Também silenciado o 404 do favicon.
+- **Fallback:** o visual procedural continua no código (`?visual=proc`).
+- **Prints:** `docs/renascimento/visual/` (antes/depois) e `visual/classes/` (as cinco classes).
+- **Limites:** o cavaleiro inimigo e o jogador da Lâmina usam o mesmo modelo (espelho); o jogo ficou maior (~7 MB de modelos no APK); o crédito é só uma linha no rodapé da tela de título.
+- **Build:** `test2` 48 OK · `build` OK · telas nos 4 tamanhos sem problema de layout · estratégico 200 vidas OK.

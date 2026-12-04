@@ -52,6 +52,12 @@ for (const [chave, id] of [['lutaLobo', 'lobo-nevoa'], ['lutaCobra', 'cobra-cana
   iniciarCombate(sb, id);
   saves[chave] = serializar(sb);
 }
+for (const [chave, seita] of [['trilhaLamina', 'lamina-serena'], ['trilhaPunho', 'lamparina-fria'], ['trilhaLua', 'lua-afogada'], ['trilhaVento', 'setimo-vento'], ['trilhaAndarilho', null]] as const) {
+  const st = avancado();
+  st.seita = seita;
+  iniciarCombate(st, 'cavaleiro-ferro');
+  saves[chave] = serializar(st);
+}
 const arvore = avancado();
 arvore.reino = 4;
 arvore.escolhaTecnica = ['golpe-sem-retorno', 'selo-da-muralha'];

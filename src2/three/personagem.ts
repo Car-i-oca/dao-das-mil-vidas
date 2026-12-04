@@ -13,6 +13,8 @@ export interface Personagem {
   fazer(acao: Acao, duracao?: number): void;
   atualizar(dt: number): void;
   readonly acao: Acao;
+  /** Meia-largura aproximada (para a câmera da luta enquadrar feras grandes). */
+  readonly raio: number;
 }
 
 const DURACAO: Partial<Record<Acao, number>> = { golpe: 0.5, pesado: 0.8, defesa: 0.6, esquiva: 0.5, foco: 0.9, dano: 0.45, rompimento: 3.2, queda: 1, vitoria: 1.2 };
@@ -323,6 +325,7 @@ function criarPersonagemProcedural(a: Aparencia): Personagem {
     get acao() {
       return acao;
     },
+    raio: a.besta ? 1.4 * a.escala : 0.9,
     fazer(nova, duracao) {
       acao = nova;
       t = 0;

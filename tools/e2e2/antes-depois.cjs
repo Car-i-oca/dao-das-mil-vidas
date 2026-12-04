@@ -6,8 +6,8 @@ const [out, base, arq] = [process.argv[2], process.argv[3] || 'http://localhost:
 const saves = JSON.parse(fs.readFileSync(arq, 'utf8'));
 (async () => {
   const b = await chromium.launch({ channel: process.env.NAVEGADOR || 'msedge', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  for (const quadro of ['lutaInicio', 'lutaLobo', 'lutaCobra', 'luta'])
-  for (const [nome, qs] of [['antes', '?visual=proc'], ['depois', '']]) {
+  for (const quadro of (process.env.QUADROS ? process.env.QUADROS.split(',') : ['lutaInicio', 'lutaLobo', 'lutaCobra', 'luta']))
+  for (const [nome, qs] of (process.env.SO_DEPOIS ? [['depois', '']] : [['antes', '?visual=proc'], ['depois', '']])) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage();
     const erros = [];
