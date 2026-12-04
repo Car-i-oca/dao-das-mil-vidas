@@ -1,6 +1,6 @@
 name: APK Android
 
-# Compila o jogo como app Android (Capacitor) e publica o APK na Release "android-latest".
+# Compila o Murim Quest 2.0 como app Android (Capacitor) e publica o APK na Release "android-latest".
 # Assinatura: usa os segredos ANDROID_KEYSTORE_B64 e ANDROID_KEYSTORE_PASSWORD (alias "cultivo").
 # Sem os segredos, gera uma chave temporária (o APK funciona, mas não atualiza por cima de outro).
 on:
@@ -10,7 +10,6 @@ on:
     paths-ignore:
       - 'docs/**'
       - 'README.md'
-      - 'sim/**'
 
 permissions:
   contents: write
@@ -36,7 +35,7 @@ jobs:
           java-version: 21
 
       - run: npm ci
-      - run: npm run validate
+      - run: npm run test2
       - run: npm run build
 
       - name: Criar o projeto Android
@@ -44,7 +43,7 @@ jobs:
           npx cap add android
           npx @capacitor/assets generate --android
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"2.0.${{ github.run_number }}\"/" android/app/build.gradle
           # Metadados de autoria no APK (AndroidManifest)
           sed -z -i 's#\(<application[^>]*>\)#\1\n        <meta-data android:name="copyright" android:value="Murim Quest (c) 2026 Andre Barbosa Vieira." />#' android/app/src/main/AndroidManifest.xml
           grep -c 'name="copyright"' android/app/src/main/AndroidManifest.xml

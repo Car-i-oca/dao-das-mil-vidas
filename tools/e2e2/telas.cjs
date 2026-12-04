@@ -1,0 +1,142 @@
+// Uso: npm run build2 && npx tsx sim2/saves-e2e.ts dist/e2e-saves.json && (cd dist && python3 -m http.server 8765) &
+//      node tools/e2e2/telas.cjs <pasta-dos-prints> http://localhost:8765 dist/e2e-saves.json
+// Prints e checagem de layout das telas do Murim Quest 2.0 nos 4 tamanhos de celular.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const out = process.argv[2];
+const base = process.argv[3] || 'http://localhost:8765';
+const tamanhos = [[320, 568], [360, 640], [390, 844], [430, 932]];
+const verificar = () => {
+  const ruins = [];
+  const W = window.innerWidth, H = window.innerHeight;
+  for (const el of document.querySelectorAll('#app *, .aviso')) {
+    if (el.closest('svg') && el.tagName !== 'svg') continue;
+    if (el.closest('.cinema') && !el.matches('.letreiro b, .letreiro span')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if (r.right > W + 1 || r.left < -1) ruins.push(`fora da tela: ${el.tagName}.${el.className?.baseVal ?? el.className} ${Math.round(r.left)}-${Math.round(r.right)}`);
+    const cs = getComputedStyle(el);
+    if (el.scrollWidth > el.clientWidth + 1 && !['auto', 'scroll', 'hidden'].includes(cs.overflowX) && el.tagName !== 'INPUT') ruins.push(`vaza: ${el.tagName}.${el.className} "${(el.textContent || '').slice(0, 30)}"`);
+  }
+  const topo = document.querySelector('.luta-topo'), baseL = document.querySelector('.luta-base');
+  if (topo && baseL) {
+    const a = topo.getBoundingClientRect(), b = baseL.getBoundingClientRect();
+    if (b.top - a.bottom < 90) ruins.push(`luta: sobra só ${Math.round(b.top - a.bottom)}px para o 3D`);
+    if (b.bottom > H + 1) ruins.push('luta: base sai da tela');
+  }
+  return ruins;
+};
+(async () => {
+  const saves = JSON.parse(fs.readFileSync(process.argv[4], 'utf8'));
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  let problemas = 0;
+  for (const [w, h] of tamanhos) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    const p = await ctx.newPage();
+    const erros = [];
+    p.on('pageerror', (e) => erros.push(e.message));
+    p.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
+    const shot = async (nome) => {
+      await p.waitForTimeout(350);
+      await p.screenshot({ path: `${out}/${w}x${h}-${nome}.png` });
+      if (/^(11|15)-/.test(nome)) return; // meio de animação
+      const r = await p.evaluate(verificar);
+      if (r.length) { problemas += r.length; console.log(w, nome, r.slice(0, 4)); }
+    };
+    const carregar = async (save) => {
+      await p.goto(`${base}/index.html`);
+      await p.evaluate((s) => localStorage.setItem('murim-quest-2-save', s), save);
+      await p.goto(`${base}/index.html`);
+      await p.waitForTimeout(1500);
+      await p.click('[data-acao="continuar"]');
+      await p.waitForTimeout(600);
+    };
+    await p.goto(`${base}/index.html`);
+    await p.waitForTimeout(2000);
+    await shot('01-titulo');
+    await p.click('[data-acao="nova"]');
+    await p.fill('.campo', 'Wol-ha Bae-seong');
+    await p.click('[data-tipo="origem"][data-id="canais"]');
+    await shot('02-criacao-1');
+    await p.click('[data-acao="avancar"]');
+    await p.click('[data-tipo="talento"][data-id="meridianos-largos"]');
+    await p.click('[data-tipo="talento"][data-id="lingua-seda"]');
+    await p.click('[data-acao="avancar"]');
+    await p.click('[data-tipo="defeito"][data-id="febre-herdada"]');
+    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+    await shot('03-criacao-3');
+    await p.click('[data-acao="avancar"]');
+    await shot('04-jornada');
+    await p.click('[data-acao="trabalhar"]');
+    await shot('05-evento');
+    await p.click('[data-opcao="1"]');
+    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+    await shot('06-jornada-mapa');
+    await carregar(saves.cultivo);
+    await p.click('[data-aba="cultivo"]');
+    await shot('07-cultivo');
+    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+    await shot('08-cultivo-tecnicas');
+    await p.click('[data-aba="lacos"]');
+    await shot('09-lacos');
+    await p.click('[data-aba="diario"]');
+    await shot('10-diario');
+    await p.click('[data-aba="cultivo"]');
+    await p.click('[data-acao="romper"]');
+    await p.waitForTimeout(1500);
+    await shot('11-rompimento');
+    await p.waitForTimeout(2600);
+    await shot('12-rompimento-letreiro');
+    await carregar(saves.arvore);
+    await shot('13-arvore');
+    await carregar(saves.luta);
+    await shot('14-luta');
+    await p.click('[data-tec="lamina-abre"]');
+    await p.waitForTimeout(500);
+    await shot('15-luta-golpe');
+    await p.waitForTimeout(2200);
+    await shot('15b-luta-depois');
+    await carregar(saves.lutaInicio);
+    await shot('16-luta-inicio');
+    await carregar(saves.mundo);
+    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 700);
+    await shot('16b-jornada-mercado');
+    await p.click('[data-aba="lacos"]');
+    await shot('17-mundo');
+    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+    await shot('18-mundo-fim');
+    await carregar(saves.leito);
+    await shot('19-leito');
+    await p.click('[data-opcao="2"]');
+    await p.waitForTimeout(500);
+    await shot('20-final');
+    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+    await shot('21-final-fim');
+    await p.evaluate((l) => { localStorage.clear(); localStorage.setItem('murim-quest-2-legado', l); }, saves.legado);
+    await p.goto(`${base}/index.html`);
+    await p.waitForTimeout(1200);
+    await shot('22-titulo-legado');
+    await p.click('[data-acao="legado"]');
+    await shot('23-linhagem');
+    await p.click('[data-aba-l="codex"]');
+    await shot('24-codex');
+    await p.click('[data-aba-l="conquistas"]');
+    await shot('25-conquistas');
+    await p.click('[data-acao="voltar"]');
+    await p.click('[data-acao="nova"]');
+    await p.fill('.campo', 'Herdeiro');
+    await p.click('[data-tipo="origem"][data-id="arrozeiro"]');
+    await p.click('[data-acao="avancar"]');
+    await p.click('[data-tipo="talento"][data-id="ossos-ferro"]');
+    await p.click('[data-tipo="talento"][data-id="passo-leve"]');
+    await p.click('[data-acao="avancar"]');
+    await p.click('[data-tipo="defeito"][data-id="azarado"]');
+    await p.click('[data-acao="avancar"]');
+    await p.click('[data-tipo="heranca"][data-id="0"]');
+    await shot('26-heranca');
+    console.log(w, h, 'erros JS:', erros.length ? erros.slice(0, 3) : 'nenhum');
+    await ctx.close();
+  }
+  console.log('problemas de layout:', problemas);
+  await b.close();
+})();

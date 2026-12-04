@@ -24,9 +24,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run validate
-      - run: npm run endings
-      - run: npm run fuzz -- 600
+      - run: npm run test2
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

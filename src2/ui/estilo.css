@@ -1,0 +1,196 @@
+/* Murim Quest 2.0 — interface com cara de manhwa: tinta preta, papel, cortes diagonais, linhas de velocidade. */
+:root {
+  --tinta: #15121a;
+  --tinta-2: #2a2430;
+  --papel: #f4ecdc;
+  --papel-2: #e7dcc6;
+  --sangue: #b3262e;
+  --qi: #3fb7d9;
+  --ouro: #d9a441;
+  --roxo: #7b3fa0;
+  --texto: #221d25;
+  --sombra: 4px 4px 0 var(--tinta);
+  --barra-abas: 64px;
+  --fonte-titulo: 'Georgia', 'Times New Roman', serif;
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--tinta); color: var(--texto); font-family: var(--fonte); overflow: hidden; }
+#palco { position: fixed; inset: 0; }
+#palco canvas { width: 100%; height: 100%; display: block; }
+#app { position: fixed; inset: 0; overflow: hidden; }
+button { font: inherit; cursor: pointer; color: inherit; }
+button:disabled { cursor: default; }
+
+/* Rolagem de cada tela */
+.rolavel { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: max(12px, env(safe-area-inset-top)) 16px 24px; -webkit-overflow-scrolling: touch; }
+.com-abas .rolavel { top: var(--hud-h, 118px); bottom: calc(var(--barra-abas) + env(safe-area-inset-bottom)); padding-top: 12px; }
+.tela { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.entra { animation: entrar .32s cubic-bezier(.2,.8,.3,1); }
+@keyframes entrar { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+.desliza { animation: deslizar .28s ease-out; }
+@keyframes deslizar { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+/* Título */
+.titulo { min-height: 100%; justify-content: space-between; padding: 4vh 0 6vh; }
+.titulo .acoes { display: flex; flex-direction: column; gap: 12px; }
+.logo { text-align: center; color: #fff; text-shadow: 3px 3px 0 var(--tinta), -1px -1px 0 var(--tinta); }
+.logo h1 { font-family: var(--fonte-titulo); font-size: clamp(38px, 13vw, 60px); letter-spacing: 2px; margin: 0; line-height: 1; }
+.logo .selo { display: inline-block; background: var(--sangue); color: #fff; padding: 2px 10px; font-weight: 700; border: 3px solid var(--tinta); transform: rotate(-4deg); margin-top: 8px; text-shadow: none; }
+.logo p { margin: 10px 0 0; font-size: 16px; font-style: italic; }
+.rodape { text-align: center; color: #fff; font-size: 12px; opacity: .85; text-shadow: 1px 1px 0 var(--tinta); }
+
+/* Botões e quadros */
+.botao { display: block; width: 100%; min-height: 48px; padding: 10px 12px; border: 3px solid var(--tinta); background: var(--papel); color: var(--texto); font-weight: 700; font-size: 16px; box-shadow: var(--sombra); transition: transform .08s, box-shadow .08s; overflow-wrap: anywhere; text-align: center; }
+.botao:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--tinta); }
+.botao.primario { background: var(--sangue); color: #fff; }
+.botao.qi { background: var(--tinta); color: var(--papel); border-color: var(--qi); box-shadow: 4px 4px 0 var(--qi); }
+.botao:disabled { opacity: .45; }
+.botao small { display: block; font-weight: 400; font-size: 12px; opacity: .85; margin-top: 2px; }
+.quadro { position: relative; background: var(--papel); border: 3px solid var(--tinta); box-shadow: var(--sombra); padding: 12px 14px; overflow-wrap: anywhere; }
+.quadro h2 { font-family: var(--fonte-titulo); margin: 0 0 6px; font-size: 20px; line-height: 1.15; }
+.quadro h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--sangue); }
+.quadro p { margin: 4px 0; line-height: 1.45; }
+.quadro.corte { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+.dica { font-size: 13px; opacity: .8; }
+.erro { color: var(--sangue); font-weight: 700; min-height: 1.2em; margin: 0; }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grade .botao { font-size: 15px; }
+.grade .botao:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.opcoes { display: grid; gap: 8px; }
+.aviso-perigo { color: var(--sangue); font-weight: 700; }
+
+/* Barras */
+.barra { position: relative; height: 20px; border: 2px solid var(--papel); background: #2b2530; overflow: hidden; }
+.barra i { position: absolute; inset: 0 auto 0 0; background: var(--sangue); transition: width .45s cubic-bezier(.2,.8,.3,1); }
+.barra.qi i { background: var(--qi); }
+.barra.corr i { background: var(--roxo); }
+.barra.postura i { background: var(--ouro); }
+.barra span { position: relative; display: block; font-size: 11px; line-height: 16px; padding: 0 5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* HUD do jogo */
+.hud { position: absolute; top: 0; left: 0; right: 0; z-index: 5; padding: max(8px, env(safe-area-inset-top)) 12px 8px; background: var(--tinta); color: var(--papel); border-bottom: 3px solid var(--papel); }
+.hud .linha { display: flex; align-items: center; gap: 8px; max-width: 480px; margin: 0 auto; }
+.hud .nome { font-family: var(--fonte-titulo); font-size: 18px; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud .reino { font-size: 11px; font-weight: 700; padding: 2px 6px; border: 2px solid var(--qi); color: var(--qi); white-space: nowrap; }
+.hud .sub { font-size: 12px; opacity: .85; max-width: 480px; margin: 2px auto 6px; display: flex; justify-content: space-between; gap: 8px; }
+.hud .sub span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud .barras { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; max-width: 480px; margin: 0 auto; }
+.menu { background: none; border: 2px solid var(--papel); color: var(--papel); padding: 2px 8px; font-size: 12px; min-height: 30px; }
+
+/* Abas */
+.abas { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--tinta); border-top: 3px solid var(--papel); padding-bottom: env(safe-area-inset-bottom); height: calc(var(--barra-abas) + env(safe-area-inset-bottom)); }
+.aba { background: none; border: 0; color: var(--papel); opacity: .6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; letter-spacing: .5px; position: relative; }
+.aba svg { width: 22px; height: 22px; }
+.aba.ativa { opacity: 1; color: #fff; }
+.aba.ativa::after { content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 4px; background: var(--sangue); }
+.aba .ponto { position: absolute; top: 8px; right: calc(50% - 18px); width: 9px; height: 9px; background: var(--sangue); border: 2px solid var(--tinta); border-radius: 50%; }
+
+/* Atributos */
+.atributos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.atributos div { background: var(--papel-2); border: 2px solid var(--tinta); padding: 4px 2px; }
+.atributos b { display: block; font-size: 18px; }
+.atributos span { font-size: 11px; }
+
+/* Mapa */
+.mapa svg { width: 100%; height: auto; display: block; }
+.mapa .no { cursor: pointer; }
+.mapa text { font-size: 11px; font-weight: 700; fill: var(--texto); paint-order: stroke; stroke: var(--papel); stroke-width: 3px; }
+
+/* Acontecimento e evento */
+.acontecimento { border-left: 6px solid var(--sangue); }
+.evento { border-left: 6px solid var(--qi); }
+.balao { position: relative; background: #fff; border: 3px solid var(--tinta); border-radius: 18px; padding: 12px 14px; margin-top: 4px; }
+
+/* Criação */
+.passos { display: flex; justify-content: center; gap: 8px; }
+.passos i { width: 28px; height: 6px; background: var(--papel-2); border: 2px solid var(--tinta); }
+.passos i.feito { background: var(--sangue); }
+.campo { width: 100%; min-height: 46px; font-size: 18px; padding: 8px 10px; border: 3px solid var(--tinta); background: #fff; }
+.opcao { text-align: left; border: 3px solid var(--tinta); background: #fff; padding: 9px 11px; min-height: 48px; overflow-wrap: anywhere; color: var(--texto); }
+.opcao b { display: block; font-size: 16px; }
+.opcao span { display: block; font-size: 13px; line-height: 1.35; margin-top: 2px; }
+.opcao.marcada { background: var(--tinta); color: var(--papel); }
+.opcao.marcada.defeito { background: var(--sangue); color: #fff; }
+
+/* Cultivo */
+.corpo-svg { width: 100%; max-width: 260px; margin: 0 auto; display: block; }
+.corpo-svg .canal { cursor: pointer; }
+.legenda { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; justify-content: center; }
+.legenda i { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--tinta); vertical-align: -2px; margin-right: 3px; }
+.tecnica { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 8px 0; border-bottom: 2px dashed var(--papel-2); }
+.tecnica:last-child { border-bottom: 0; }
+.tecnica b { font-size: 15px; }
+.tecnica .tipo { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--sangue); align-self: center; }
+.tecnica p { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+.tecnica.travada { opacity: .5; }
+.botao.qi .etiqueta { color: var(--texto); }
+.etiqueta { display: inline-block; font-size: 11px; padding: 1px 6px; border: 2px solid var(--tinta); background: var(--papel-2); margin-right: 4px; }
+
+/* Laços */
+.npc { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 8px 0; border-bottom: 2px dashed var(--papel-2); }
+.npc:last-child { border-bottom: 0; }
+.npc .humor { font-size: 12px; font-weight: 700; align-self: center; }
+.npc .medidor { grid-column: 1 / -1; height: 8px; background: var(--papel-2); border: 2px solid var(--tinta); position: relative; }
+.npc .medidor i { position: absolute; top: 0; bottom: 0; left: 50%; background: var(--qi); }
+.npc .medidor i.neg { background: var(--sangue); }
+.diario { font-size: 13px; padding-left: 18px; margin: 0; }
+.diario li { margin-bottom: 6px; line-height: 1.4; }
+
+/* Sobreposições */
+.sobre { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; }
+.sobre.escuro { background: rgba(21, 18, 26, .72); }
+.sobre .rolavel { padding-top: max(16px, env(safe-area-inset-top)); }
+
+/* Combate */
+.luta-topo, .luta-base { position: relative; z-index: 2; padding: 10px 12px; background: linear-gradient(var(--tinta), rgba(21,18,26,.85)); color: var(--papel); }
+.luta-topo { padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 3px solid var(--papel); }
+.luta-base { margin-top: auto; background: linear-gradient(rgba(21,18,26,.85), var(--tinta)); border-top: 3px solid var(--papel); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.luta-topo .nome, .luta-base .nome { font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.luta-topo .nome span:first-child, .luta-base .nome span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.luta-barras { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 5px; }
+.intencao { margin-top: 6px; font-size: 13px; background: var(--papel); color: var(--texto); border: 2px solid var(--tinta); padding: 4px 8px; }
+.intencao.oculta { opacity: .8; font-style: italic; }
+.registro { font-size: 12px; line-height: 1.35; max-height: 54px; overflow: hidden; margin: 6px 0; opacity: .9; }
+.golpes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 34vh; overflow-y: auto; }
+.golpes .botao { min-height: 44px; padding: 6px 8px; font-size: 13px; box-shadow: 3px 3px 0 var(--qi); }
+.golpes .botao small { font-size: 11px; }
+.golpes .botao.fugir { background: var(--tinta-2); color: var(--papel); border-color: var(--papel); box-shadow: none; }
+.numero { position: absolute; z-index: 30; font-family: var(--fonte-titulo); font-weight: 900; font-size: 34px; color: #fff; text-shadow: 3px 3px 0 var(--tinta), -2px -2px 0 var(--tinta); pointer-events: none; animation: subir 1s ease-out forwards; }
+.numero.inimigo { color: #ffd0d0; }
+.numero.erro { font-size: 22px; color: var(--papel); }
+@keyframes subir { from { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.15); } to { opacity: 0; transform: translateY(-50px) scale(1); } }
+
+/* Rompimento: barras de cinema e linhas de velocidade */
+.cinema { position: absolute; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
+.cinema::before, .cinema::after { content: ''; position: absolute; left: 0; right: 0; height: 13vh; background: #000; animation: barras .5s ease-out both; }
+.cinema::before { top: 0; }
+.cinema::after { bottom: 0; }
+@keyframes barras { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.velocidade { position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.0) 0deg 4deg, rgba(255,255,255,.28) 4deg 5deg); mix-blend-mode: screen; animation: girar 2.6s linear infinite, aparecer .6s ease-out; }
+@keyframes girar { to { transform: rotate(8deg) scale(1.05); } }
+@keyframes aparecer { from { opacity: 0; } }
+.cinema .letreiro { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); text-align: center; color: #fff; text-shadow: 3px 3px 0 var(--tinta), -2px -2px 0 var(--tinta); animation: carimbo .5s 2.6s cubic-bezier(.2,1.6,.4,1) both; }
+.cinema .letreiro b { display: block; font-family: var(--fonte-titulo); font-size: clamp(30px, 10vw, 52px); line-height: 1.05; }
+.cinema .letreiro span { display: block; font-size: 16px; margin-top: 8px; }
+@keyframes carimbo { from { opacity: 0; transform: translateY(-50%) scale(2.2) rotate(-6deg); } to { opacity: 1; transform: translateY(-50%) scale(1); } }
+.cinema.falha .velocidade { filter: hue-rotate(-140deg) saturate(3); }
+
+/* Avisos */
+.aviso { position: fixed; left: 50%; top: calc(var(--hud-h, 120px) + 10px); transform: translateX(-50%); z-index: 40; max-width: min(440px, calc(100vw - 32px)); background: var(--papel); border: 3px solid var(--tinta); box-shadow: var(--sombra); padding: 8px 12px; font-size: 14px; font-weight: 600; animation: entrar .25s ease-out; transition: opacity .4s, transform .4s; overflow-wrap: anywhere; }
+.aviso.bom { border-left: 8px solid var(--qi); }
+.aviso.ruim { border-left: 8px solid var(--sangue); }
+.aviso.sai { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+.tremor { animation: tremer .25s; }
+.tremor-forte { animation: tremer .45s; }
+@keyframes tremer { 25% { transform: translate(-5px, 3px); } 50% { transform: translate(4px, -4px); } 75% { transform: translate(-3px, -2px); } }
+@media (max-height: 700px) {
+  .registro { max-height: 32px; font-size: 11px; margin: 4px 0; }
+  .golpes { max-height: 30vh; }
+  .golpes .botao { min-height: 40px; padding: 4px 6px; }
+  .luta-topo .nome, .luta-base .nome { font-size: 14px; margin-bottom: 2px; }
+  .intencao { margin-top: 4px; padding: 3px 6px; font-size: 12px; }
+}
+.golpes .botao.destaque { background: var(--ouro); box-shadow: 3px 3px 0 var(--sangue); animation: pulsar 1.2s ease-in-out infinite; }
+@keyframes pulsar { 50% { transform: scale(1.03); } }
+.abas3 .botao:last-child:nth-child(odd) { grid-column: auto; }

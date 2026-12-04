@@ -1,37 +1,31 @@
 {
-  "name": "dao-das-mil-vidas",
-  "version": "1.1.0",
+  "name": "murim-quest",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
-    "sim": "tsx sim/todos.ts simulate",
-    "validate": "tsx sim/todos.ts validate",
-    "fuzz": "tsx sim/todos.ts fuzz",
-    "endings": "tsx sim/todos.ts endings",
-    "variedade": "tsx sim/todos.ts variedade",
-    "dourado": "tsx sim/dourado.ts",
-    "alcance": "tsx sim/todos.ts alcance",
-    "icons": "node scripts/gen-icons.mjs",
-    "poder": "tsx sim/todos.ts poder",
-    "galeria": "tsx sim/galeria.ts",
-    "impacto": "tsx sim/todos.ts impacto",
-    "registro": "node tools/registro.mjs",
-    "e2e:arte": "node tools/e2e/arte.mjs",
-    "e2e:estilo": "node tools/e2e/estilo.mjs",
-    "e2e:audio-start": "node tools/e2e/audio-start.mjs",
-    "e2e:layout": "node tools/e2e/layout-boundaries.mjs"
+    "test2": "tsx sim2/teste.ts",
+    "bot2": "tsx sim2/bot.ts",
+    "estrategico": "tsx sim2/estrategico.ts",
+    "build2": "npm run build",
+    "dev2": "npm run dev",
+    "icons": "node scripts/gen-icons.mjs"
   },
   "devDependencies": {
     "@capacitor/android": "^8.5.2",
     "@capacitor/cli": "^8.5.2",
     "@capacitor/core": "^8.5.2",
     "@types/node": "^26.6.4",
-    "playwright-core": "^1.63.0",
+    "playwright-core": "^1.65.2",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "@types/three": "0.170.0",
+    "three": "0.170.0"
   }
 }

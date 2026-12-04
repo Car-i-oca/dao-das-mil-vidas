@@ -1,0 +1,492 @@
+/** Testes do núcleo do Murim Quest 2.0. Rodar: npm run test2 */
+import assert from 'node:assert/strict';
+import { criarPersonagem, modsDe, validarEscolhas, VERSAO_SAVE, type Escolhas } from '../src2/core/estado';
+import { aleatorio, novoRng } from '../src2/core/rng';
+import { CHAVE_SAVE, carregar, desserializar, salvar, serializar, type Armazem } from '../src2/core/save';
+import { eventoAberto, eventosPossiveis, resolverEvento, sortearEvento } from '../src2/core/eventos';
+import { EVENTOS } from '../src2/data/eventos';
+import { abrirMeridiano, custoMeridiano, atualizarTecnicas, escolherTecnica, idadeVelhice, podeRomper, qiMax, romper, REINOS } from '../src2/core/cultivo';
+import { concluirCombate, iniciarCombate, turno } from '../src2/core/combate';
+import { TECNICAS } from '../src2/data/tecnicas';
+import { simularAno } from '../src2/core/mundo';
+import { comprar, fundarSeita, podeFundar, passar } from '../src2/core/tempo';
+import { legadoVazio, opcoesHeranca, registrarVida } from '../src2/core/legado';
+import { FINAIS } from '../src2/data/finais';
+import { SEITAS } from '../src2/data/seitas';
+import { criarLacos, pedirEntrada, explorar, idade, semanasViagem, trabalhar, treinar, viajar, SEMANAS_ANO } from '../src2/core/tempo';
+import { DEFEITOS, ORIGENS, TALENTOS } from '../src2/data/personagem';
+import { REGIOES, type RegiaoId } from '../src2/data/regioes';
+
+let n = 0;
+function teste(nome: string, f: () => void): void {
+  f();
+  n++;
+  console.log(`ok - ${nome}`);
+}
+
+const base: Escolhas = { nome: 'Ga-ram', origem: 'arrozeiro', talentos: ['ossos-ferro', 'passo-leve'], defeito: 'medo-agua', semente: 42 };
+
+teste('RNG é determinístico pela semente', () => {
+  const a = novoRng(7), b = novoRng(7);
+  for (let i = 0; i < 50; i++) assert.equal(aleatorio(a), aleatorio(b));
+});
+
+teste('validação recusa escolhas incompletas', () => {
+  assert.ok(validarEscolhas({ ...base, nome: ' ' }));
+  assert.ok(validarEscolhas({ ...base, talentos: ['ossos-ferro'] }));
+  assert.ok(validarEscolhas({ ...base, talentos: ['ossos-ferro', 'ossos-ferro'] }));
+  assert.ok(validarEscolhas({ ...base, defeito: '' }));
+  assert.equal(validarEscolhas(base), null);
+});
+
+teste('origem define região, prata e atributos', () => {
+  const s = criarPersonagem({ ...base, origem: 'mercador' });
+  assert.equal(s.regiao, 'yeonseong');
+  assert.equal(s.prata, 40);
+  assert.equal(s.atributos.presenca, 5);
+  assert.equal(s.atributos.corpo, 2);
+  assert.equal(criarPersonagem({ ...base, origem: 'estepe' }).regiao, 'estepe');
+});
+
+teste('defeito Febre Herdada começa com corrupção', () => {
+  assert.equal(criarPersonagem({ ...base, defeito: 'febre-herdada' }).corrupcao, 20);
+});
+
+teste('talento e defeito mudam o tempo de viagem de barco', () => {
+  const comMedo = criarPersonagem({ ...base, talentos: ['ossos-ferro', 'olhos-garca'] });
+  const semMedo = criarPersonagem({ ...base, talentos: ['ossos-ferro', 'olhos-garca'], defeito: 'azarado' });
+  assert.equal(semanasViagem(comMedo, 'cais'), 2);
+  assert.equal(semanasViagem(semMedo, 'cais'), 1);
+  assert.equal(semanasViagem(semMedo, 'ohak'), null);
+});
+
+teste('treino com Ossos de Ferro rende mais que com Pulmão Fraco', () => {
+  const forte = criarPersonagem({ ...base, talentos: ['ossos-ferro', 'olhos-garca'], defeito: 'azarado' });
+  const fraco = criarPersonagem({ ...base, talentos: ['olhos-garca', 'passo-leve'], defeito: 'pulmao-fraco' });
+  for (let i = 0; i < 24; i++) {
+    treinar(forte, 'corpo');
+    treinar(fraco, 'corpo');
+  }
+  assert.ok(forte.atributos.corpo - fraco.atributos.corpo > 6, `${forte.atributos.corpo} vs ${fraco.atributos.corpo}`);
+  assert.equal(forte.saudeMax, 20 + Math.floor(forte.atributos.corpo) * 4);
+});
+
+teste('o tempo anda com as ações', () => {
+  const s = criarPersonagem(base);
+  trabalhar(s);
+  assert.equal(s.semana, 4);
+  viajar(s, 'yeonseong');
+  assert.equal(s.regiao, 'yeonseong');
+  assert.ok(s.prata > 5);
+  assert.equal(idade(s), 15);
+});
+
+teste('save: ida e volta preserva o estado', () => {
+  const s = criarPersonagem(base);
+  treinar(s, 'fluxo');
+  const volta = desserializar(serializar(s));
+  assert.deepEqual(volta, s);
+});
+
+teste('save: dado corrompido ou de outro jogo vira null', () => {
+  assert.equal(desserializar('{quebrado'), null);
+  assert.equal(desserializar('null'), null);
+  assert.equal(desserializar(JSON.stringify({ versao: 1, nome: 'x', origem: 'inexistente', regiao: 'baixio' })), null);
+  assert.equal(desserializar(JSON.stringify({ ...criarPersonagem(base), versao: 99 })), null);
+});
+
+teste('save: versão antiga sem campos novos é migrada', () => {
+  const antigo = { nome: 'Velho', origem: 'canais', regiao: 'cais', atributos: { corpo: 5 }, prata: 3, saude: 999 };
+  const s = desserializar(JSON.stringify(antigo))!;
+  assert.equal(s.versao, VERSAO_SAVE);
+  assert.equal(s.desgaste, 0);
+  assert.equal(s.atributos.fluxo, 3);
+  assert.equal(s.saude, s.saudeMax);
+});
+
+teste('save: armazém que recusa gravar não derruba o jogo', () => {
+  const quebrado: Armazem = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('cheio'); }, removeItem: () => {} };
+  assert.equal(salvar(quebrado, criarPersonagem(base)), false);
+  assert.equal(carregar(quebrado), null);
+  const mem = new Map<string, string>();
+  const ok: Armazem = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v), removeItem: (k) => void mem.delete(k) };
+  assert.equal(salvar(ok, criarPersonagem(base)), true);
+  assert.ok(mem.has(CHAVE_SAVE));
+});
+
+teste('rotas são de mão dupla e todas as regiões se alcançam a partir do Baixio', () => {
+  for (const r of Object.values(REGIOES)) for (const d of Object.keys(r.rotas) as RegiaoId[]) assert.ok(REGIOES[d].rotas[r.id] !== undefined, `${r.id}->${d}`);
+  const vistos = new Set<RegiaoId>(['baixio']);
+  const fila: RegiaoId[] = ['baixio'];
+  while (fila.length) for (const d of Object.keys(REGIOES[fila.shift()!].rotas) as RegiaoId[]) if (!vistos.has(d)) (vistos.add(d), fila.push(d));
+  assert.equal(vistos.size, Object.keys(REGIOES).length);
+});
+
+teste('todo talento e defeito muda algo mecânico', () => {
+  for (const t of [...TALENTOS, ...DEFEITOS]) assert.ok(t.mods || t.atributos || t.corrupcao, t.id);
+  assert.ok(ORIGENS.length >= 5);
+  assert.notDeepEqual(modsDe(criarPersonagem(base)), modsDe(criarPersonagem({ ...base, talentos: ['olhos-garca', 'sangue-frio'], defeito: 'azarado' })));
+});
+
+teste('Língua de Seda cria laços muito mais rápido que Fama de Ladrão', () => {
+  const seda = criarPersonagem({ ...base, talentos: ['lingua-seda', 'passo-leve'], defeito: 'azarado' });
+  const ladrao = criarPersonagem({ ...base, talentos: ['ossos-ferro', 'passo-leve'], defeito: 'fama-ladrao' });
+  for (let i = 0; i < 10; i++) (criarLacos(seda), criarLacos(ladrao));
+  assert.ok(seda.reputacao.baixio! > ladrao.reputacao.baixio! * 2, `${seda.reputacao.baixio} vs ${ladrao.reputacao.baixio}`);
+  const p0 = ladrao.prata, p1 = seda.prata;
+  for (let i = 0; i < 12; i++) (trabalhar(seda), trabalhar(ladrao));
+  assert.ok(seda.prata - p1 > ladrao.prata - p0);
+});
+
+teste('corrupção 100 mata pela febre de Qi', () => {
+  const s = criarPersonagem(base);
+  s.corrupcao = 100;
+  trabalhar(s);
+  assert.equal(s.vivo, false);
+  assert.equal(s.causa, 'febre');
+});
+
+teste('explorar nas Margens leva a lutas contra bestas da Fenda', () => {
+  const s = criarPersonagem({ ...base, talentos: ['olhos-garca', 'lingua-seda'], defeito: 'azarado' });
+  s.regiao = 'margens';
+  let lutas = 0;
+  for (let i = 0; i < 10 && s.vivo; i++) {
+    explorar(s);
+    if (s.combate) {
+      lutas++;
+      assert.ok(['besta-fenda', 'guardiao-abismo'].includes(s.combate.modelo));
+      s.combate = null;
+    }
+  }
+  assert.ok(lutas >= 3, String(lutas));
+});
+
+teste('a Cheia do Baixio abre na primeira ação no Baixio e cada opção leva a um lugar diferente', () => {
+  const marcas = new Set<string>();
+  for (let i = 0; i < 3; i++) {
+    const s = criarPersonagem({ ...base, semente: 100 + i });
+    trabalhar(s);
+    assert.equal(sortearEvento(s)?.id, 'cheia-do-baixio');
+    assert.ok(resolverEvento(s, i));
+    assert.equal(s.eventoPendente, null);
+    marcas.add(s.marcas.filter((m) => m !== 'origem-arrozeiro').join(','));
+  }
+  assert.equal(marcas.size, 3);
+});
+
+teste('eventos não repetem e opção travada não resolve', () => {
+  const s = criarPersonagem({ ...base, origem: 'mercador' });
+  s.semana = 48 * 3;
+  s.prata = 0;
+  s.eventoPendente = 'torneio-cem-laminas';
+  assert.equal(resolverEvento(s, 0), null);
+  assert.ok(resolverEvento(s, 1));
+  assert.ok(!eventosPossiveis(s).some((e) => e.id === 'torneio-cem-laminas'));
+  assert.equal(eventoAberto(s), null);
+});
+
+teste('todo evento tem textos de opção únicos e todas as regiões com seita têm eventos', () => {
+  const textos = new Set<string>();
+  for (const e of EVENTOS) for (const o of e.opcoes) {
+    assert.ok(!textos.has(o.texto), o.texto);
+    textos.add(o.texto);
+  }
+  for (const seita of SEITAS) assert.ok(EVENTOS.some((e) => e.regiao === seita.regiao) || seita.regiao === 'lamparina', seita.id);
+});
+
+teste('seitas: a carta da velha Gong abre a Lâmina Serena até para quem tem fama de ladrão', () => {
+  const s = criarPersonagem({ ...base, defeito: 'fama-ladrao' });
+  s.atributos.corpo = 9;
+  s.regiao = 'ohak';
+  pedirEntrada(s);
+  assert.equal(s.seita, null);
+  s.marcas.push('carta-gong');
+  pedirEntrada(s);
+  assert.equal(s.seita, 'lamina-serena');
+});
+
+teste('seita: membro treina o atributo da seita mais rápido na sede', () => {
+  const a = criarPersonagem(base), b = criarPersonagem(base);
+  a.regiao = b.regiao = 'ohak';
+  a.seita = 'lamina-serena';
+  for (let i = 0; i < 12; i++) (treinar(a, 'corpo'), treinar(b, 'corpo'));
+  assert.ok(a.atributos.corpo > b.atributos.corpo + 1.5, `${a.atributos.corpo} vs ${b.atributos.corpo}`);
+});
+
+teste('cavalo encurta viagens por terra', () => {
+  const s = criarPersonagem({ ...base, origem: 'mercador', talentos: ['ossos-ferro', 'olhos-garca'] });
+  const sem = semanasViagem(s, 'estepe')!;
+  s.marcas.push('cavalo');
+  assert.ok(semanasViagem(s, 'estepe')! < sem);
+});
+
+teste('cultivo: abrir meridiano gasta Qi e só abre com Qi suficiente', () => {
+  const s = criarPersonagem(base);
+  assert.equal(abrirMeridiano(s, 0).ok, false);
+  s.qi = 100;
+  const custo = custoMeridiano(s);
+  abrirMeridiano(s, 0);
+  assert.equal(s.qi, 100 - custo);
+});
+
+teste('cultivo: rompimento exige meridianos e Qi; ao romper, o reino muda o jogo', () => {
+  const s = criarPersonagem({ ...base, semente: 7 });
+  assert.ok(podeRomper(s));
+  s.meridianos = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  s.qi = qiMax(s);
+  let tentativas = 0;
+  while (s.reino === 0 && tentativas++ < 20) {
+    s.qi = qiMax(s);
+    s.saude = s.saudeMax;
+    romper(s);
+  }
+  assert.equal(s.reino, 1);
+  assert.equal(s.cena?.tipo, 'rompimento');
+  assert.ok(s.saudeMax >= 20 + Math.floor(s.atributos.corpo) * 4 + 15);
+  assert.equal(idadeVelhice(s), 67);
+  assert.ok(s.tecnicas.length >= 3);
+  assert.equal(REINOS.length, 6);
+});
+
+teste('árvore: a bifurcação do reino 2 pede escolha e grava só uma', () => {
+  const s = criarPersonagem(base);
+  s.seita = 'lamina-serena';
+  s.reino = 2;
+  s.escolhaTecnica = null;
+  atualizarTecnicas(s);
+  assert.deepEqual(s.escolhaTecnica, ['muralha-espadas', 'mil-degraus']);
+  assert.ok(escolherTecnica(s, 'mil-degraus'));
+  assert.ok(s.tecnicas.includes('mil-degraus') && !s.tecnicas.includes('muralha-espadas'));
+  assert.ok(s.tecnicas.includes('corte-reto') && s.tecnicas.includes('lamina-abre'));
+});
+
+teste('toda trilha tem técnicas do reino 0 ao 4 e bifurcações em pares', () => {
+  for (const tr of ['lamina', 'punho', 'lua', 'vento', 'andarilho']) {
+    for (let r = 0; r <= 4; r++) assert.ok(TECNICAS.some((t) => t.trilha === tr && t.reino === r), `${tr} ${r}`);
+    for (const g of new Set(TECNICAS.filter((t) => t.trilha === tr && t.grupo).map((t) => t.grupo))) assert.equal(TECNICAS.filter((t) => t.grupo === g).length, 2);
+  }
+});
+
+teste('combate: abertura seguida de finalizador causa muito mais que o finalizador sozinho', () => {
+  const dano = (abrir: boolean) => {
+    const s = criarPersonagem({ ...base, semente: 3 });
+    s.reino = 4; s.qi = 200; s.seita = 'lamina-serena';
+    s.tecnicas.push('lamina-abre', 'golpe-sem-retorno');
+    const c = iniciarCombate(s, 'guardiao-abismo', 4);
+    c.inimigo.tecnicas = ['respirar']; c.intencao = 'respirar';
+    c.jogador.qi = 200;
+    if (abrir) { turno(s, 'lamina-abre'); c.intencao = 'respirar'; }
+    const antes = c.inimigo.vida;
+    turno(s, 'golpe-sem-retorno');
+    return antes - c.inimigo.vida;
+  };
+  assert.ok(dano(true) > dano(false) * 3, `${dano(true)} vs ${dano(false)}`);
+});
+
+teste('combate: guarda reduz o dano e esquiva evita o golpe', () => {
+  const recebido = (defesa: string) => {
+    const s = criarPersonagem({ ...base, semente: 5 });
+    s.tecnicas.push('passo-de-garca'); s.qi = 50;
+    const c = iniciarCombate(s, 'ladrao-dique');
+    c.intencao = 'golpe-direto';
+    c.jogador.qi = 50;
+    const antes = c.jogador.vida;
+    turno(s, defesa);
+    return antes - c.jogador.vida;
+  };
+  assert.ok(recebido('guarda') < recebido('respirar'));
+  assert.equal(recebido('passo-de-garca'), 0);
+});
+
+teste('combate: derrota para besta da Fenda mata; para ladrão só fere e rouba', () => {
+  const s = criarPersonagem(base);
+  s.prata = 20;
+  const c = iniciarCombate(s, 'ladrao-dique');
+  c.jogador.vida = 1; c.inimigo.ataque = 999; c.intencao = 'golpe-direto';
+  turno(s, 'respirar');
+  assert.equal(c.fim, 'derrota');
+  assert.ok(s.vivo && s.saude === 1 && s.prata === 10);
+  concluirCombate(s);
+  const c2 = iniciarCombate(s, 'besta-fenda');
+  c2.jogador.vida = 1; c2.inimigo.ataque = 999; c2.intencao = 'golpe-direto';
+  turno(s, 'respirar');
+  assert.equal(s.vivo, false);
+  assert.equal(s.causa, 'combate');
+});
+
+teste('reino alto: inimigos dois reinos abaixo caem sem luta ao explorar', () => {
+  const s = criarPersonagem({ ...base, talentos: ['ossos-ferro', 'olhos-garca'], defeito: 'azarado' });
+  s.reino = 3;
+  let lutas = 0;
+  for (let i = 0; i < 40 && s.vivo; i++) {
+    explorar(s);
+    if (s.combate) { lutas++; s.combate = null; }
+  }
+  assert.equal(lutas, 0);
+});
+
+teste('save: um save da versão 1 ganha cultivo vazio ao carregar', () => {
+  const v1 = { versao: 1, nome: 'Antigo', origem: 'canais', regiao: 'baixio', atributos: { corpo: 4 }, saude: 30 };
+  const s = desserializar(JSON.stringify(v1))!;
+  assert.equal(s.versao, VERSAO_SAVE);
+  assert.equal(s.reino, 0);
+  assert.equal(s.meridianos.length, 12);
+  assert.ok(s.tecnicas.includes('guarda'));
+  assert.equal(s.combate, null);
+});
+
+teste('mundo vivo: em 30 anos os rivais cultivam, a Fenda alarga e há notícias', () => {
+  const s = criarPersonagem(base);
+  const fenda = s.mundo.fenda;
+  for (let a = 1; a <= 30; a++) simularAno(s, 312 + a);
+  assert.ok(s.mundo.fenda > fenda + 15);
+  assert.ok(s.mundo.rivais.some((r) => r.reino >= 2));
+  assert.ok(s.mundo.noticias.length > 0);
+});
+
+teste('mundo vivo: o tempo passado pelas ações move o mundo', () => {
+  const s = criarPersonagem(base);
+  passar(s, 48 * 5);
+  assert.equal(s.mundo.anoSimulado, 317);
+});
+
+teste('mundo vivo: se a seita do jogador cai, ele fica sem seita e mantém as técnicas', () => {
+  const s = criarPersonagem(base);
+  s.seita = 'lua-afogada';
+  s.tecnicas.push('mordida-lua');
+  s.mundo.seitas['lua-afogada'].poder = 2;
+  s.mundo.seitas['lamina-serena'].poder = 10;
+  simularAno(s, 313);
+  if (!s.mundo.seitas['lua-afogada'].destruida) { s.mundo.seitas['lua-afogada'].poder = 0; simularAno(s, 314); }
+  assert.ok(s.mundo.seitas['lua-afogada'].destruida);
+  assert.equal(s.seita, null);
+  assert.ok(s.tecnicas.includes('mordida-lua'));
+});
+
+teste('consequência agendada: denunciar a velha Gong traz ela de volta seis anos depois', () => {
+  const s = criarPersonagem({ ...base, origem: 'boticario' });
+  s.eventoPendente = 'assoalho-da-gong';
+  resolverEvento(s, 1);
+  assert.ok(s.agenda.some((a) => a.id === 'gong-volta'));
+  s.semana += 48 * 6;
+  assert.equal(sortearEvento(s)?.id, 'gong-volta');
+});
+
+teste('história: o Tratado reunido leva ao Leito Sem Céu e a um final', () => {
+  const s = criarPersonagem(base);
+  s.marcas.push('metade-ryu', 'metade-bok');
+  assert.ok(eventosPossiveis(s).some((e) => e.id === 'tratado-reunido'));
+  s.eventoPendente = 'tratado-reunido';
+  resolverEvento(s, 0);
+  assert.ok(s.marcas.includes('tratado-completo'));
+  s.reino = 4;
+  s.regiao = 'margens';
+  s.semana += 48 * 2;
+  const ev = sortearEvento(s);
+  assert.equal(ev?.id, 'chamado-do-leito');
+  resolverEvento(s, 2);
+  assert.equal(s.final, 'terceiro-golpe');
+  assert.equal(s.vivo, false);
+  assert.ok(FINAIS.some((f) => f.id === s.final));
+});
+
+teste('história: "subir e pensar mais" no Leito deixa voltar depois', () => {
+  const s = criarPersonagem(base);
+  s.marcas.push('tratado-completo');
+  s.reino = 4;
+  s.regiao = 'margens';
+  s.eventoPendente = 'chamado-do-leito';
+  resolverEvento(s, 3);
+  assert.ok(s.vivo && !s.eventosVistos.includes('chamado-do-leito'));
+  assert.ok(s.agenda.some((a) => a.id === 'chamado-do-leito'));
+});
+
+teste('final do Fundador exige reino, prata e reputação', () => {
+  const s = criarPersonagem(base);
+  assert.ok(podeFundar(s));
+  s.reino = 4; s.prata = 200; s.reputacao.baixio = 30;
+  assert.equal(podeFundar(s), null);
+  fundarSeita(s);
+  assert.equal(s.final, 'fundador');
+});
+
+teste('legado: a vida entra na linhagem, destrava conquistas e deixa herança', () => {
+  const l = legadoVazio();
+  const s = criarPersonagem(base);
+  s.tecnicas.push('corte-reto');
+  s.vivo = false;
+  const novas = registrarVida(l, s);
+  assert.equal(l.vidas.length, 1);
+  assert.ok(novas.includes('anonimo'));
+  assert.deepEqual(registrarVida(l, s), []);
+  const ops = opcoesHeranca(l);
+  const tec = ops.find((o) => o.tipo === 'tecnica')!;
+  assert.equal(tec.tecnica, 'corte-reto');
+  const filho = criarPersonagem({ ...base, heranca: tec });
+  assert.ok(filho.tecnicas.includes('corte-reto'));
+  const manual = criarPersonagem({ ...base, heranca: { tipo: 'manual', ancestral: 'X' } });
+  assert.equal(manual.atributos.fluxo, criarPersonagem(base).atributos.fluxo + 1.5);
+});
+
+teste('rival: o duelo fica registrado e ele lembra', () => {
+  const s = criarPersonagem(base);
+  const c = iniciarCombate(s, 'rival:eun-ho');
+  c.inimigo.vida = 1; c.intencao = 'respirar';
+  turno(s, 'golpe-direto');
+  assert.equal(c.fim, 'vitoria');
+  assert.equal(s.mundo.rivais.find((r) => r.id === 'eun-ho')!.derrotas, 1);
+  assert.ok(s.memorias['eun-ho'][0].includes('duelo'));
+  assert.ok(s.marcas.includes('venceu:rival:eun-ho'));
+});
+
+teste('save: versão 2 ganha um mundo ao carregar', () => {
+  const v2 = { versao: 2, nome: 'Antigo', origem: 'canais', regiao: 'baixio', semana: 96 };
+  const s = desserializar(JSON.stringify(v2))!;
+  assert.equal(s.mundo.anoSimulado, 314);
+  assert.equal(s.mundo.rivais.length, 5);
+  assert.deepEqual(s.agenda, []);
+});
+
+teste('mercado: remédio cura, pílula dá Qi e corrompe, manual só um por ano', () => {
+  const s = criarPersonagem({ ...base, origem: 'mercador' });
+  s.prata = 500;
+  s.saude = 1;
+  assert.ok(comprar(s, 'remedio').ok);
+  assert.ok(s.saude > 1);
+  const c = s.corrupcao;
+  assert.ok(comprar(s, 'pilula').ok);
+  assert.ok(s.qi > 0 && s.corrupcao > c);
+  assert.ok(comprar(s, 'manual').ok);
+  assert.equal(comprar(s, 'manual').ok, false);
+  s.regiao = 'ohak';
+  assert.equal(comprar(s, 'remedio').ok, false);
+});
+
+teste('combate: inimigo sem Qi depois de Apagar a Chama não trava o jogo', () => {
+  const s = criarPersonagem(base);
+  s.reino = 4; s.seita = 'lamparina-fria'; s.tecnicas.push('apagar-chama'); s.qi = 300;
+  const c = iniciarCombate(s, 'gong-bi-ryeo', 3);
+  c.jogador.qi = 300; c.inimigo.aberto = 2; c.intencao = 'mil-degraus'; c.inimigo.qi = 8;
+  turno(s, 'apagar-chama');
+  assert.ok(c.inimigo.qi >= 0);
+  if (!c.fim) assert.equal(turno(s, 'guarda'), null);
+});
+
+teste('seita que caiu não aceita discípulos nem doações', () => {
+  const s = criarPersonagem(base);
+  s.regiao = 'lamparina'; s.atributos.fluxo = 20;
+  s.mundo.seitas['lamparina-fria'].destruida = true;
+  assert.equal(pedirEntrada(s).ok, false);
+  assert.equal(s.seita, null);
+});
+
+teste('explorar não abre luta com o personagem já morto', () => {
+  for (let i = 0; i < 20; i++) {
+    const s = criarPersonagem({ ...base, semente: 300 + i });
+    s.regiao = 'margens'; s.corrupcao = 99;
+    explorar(s);
+    assert.ok(s.vivo || s.combate === null);
+  }
+});
+
+console.log(`\n${n} testes passaram.`);

@@ -16,15 +16,26 @@ A seguir, tudo o que vem de terceiros. Nada de terceiros é copiado para o jogo 
 
 As dependências indiretas (listadas em `package-lock.json`) têm licenças permissivas (MIT, ISC, BSD, Apache-2.0); confira com `npx license-checker` antes de qualquer distribuição comercial.
 
+## Murim Quest 2.0 (jogo principal a partir da troca pela 1.x)
+
+| Pacote / asset | Uso | Licença | Fonte |
+|---|---|---|---|
+| `three` 0.170.0 | motor 3D da 2.0 (vai dentro do jogo) | MIT | https://github.com/mrdoob/three.js |
+| `@types/three` 0.170.0 | tipos para o TypeScript (só desenvolvimento) | MIT | DefinitelyTyped |
+
+Modelos, cenários e partículas da 2.0 são **gerados por código** em `src2/three/` (originais). A música e os efeitos sonoros da 2.0 são **sintetizados em tempo real** por `src2/audio/som.ts` (originais, nenhum arquivo de áudio). Nenhum modelo, animação, textura, som ou fonte de terceiros foi incluído até agora.
+
 ## Android (APK)
 O APK inclui o AndroidX e o Capacitor Android (Apache-2.0 e MIT). Nenhum outro componente de terceiros.
 
-## Fontes e imagens
-- **Fontes:** a interface solicita fontes externas ao Google Fonts e usa fontes de sistema como alternativa.
-- **Arte (ícones, retratos, cenários, lutadores):** gerada por código em `src/ui/art/`; original.
-- **Ícones do app e telas de abertura:** gerados por `scripts/gen-icons.mjs`; originais.
-- **Sons e música:** efeitos sintetizados no app e uma faixa local em `public/audio/murim-wuxia.ogg`.
-- **Pacotes de arte prontos:** nenhum até agora. Se algum for usado (somente CC0 ou licença livre equivalente), será registrado aqui com fonte e licença.
+## Fontes, imagens e som
+- A interface usa fontes de sistema (sem arquivos de fonte de terceiros).
+- Ícones do app e telas de abertura: gerados por `scripts/gen-icons.mjs` (originais).
+- Modelos 3D, cenários e partículas: gerados por código em `src2/three/` (originais). Música e efeitos: sintetizados em `src2/audio/som.ts` (originais).
+- Pacotes de arte prontos: nenhum até agora. Quando entrar algum (somente CC0 ou licença livre para uso comercial), ele entra na tabela da 2.0 acima, com fonte e link da licença.
+
+## Mundo antigo
+A 1.x (Jianghu), com a faixa `murim-wuxia.ogg` e a arte gerada em `src/ui/art/`, ficou fora da árvore principal; está só na branch `arquivo/v1` e na tag `v1-final`.
 
 ## Conteúdo narrativo
-O conteúdo ativo acompanha escolas, famílias e comunidades do Jianghu. Personagens, locais, itens, textos e arte são criados para este projeto; a evolução da campanha está descrita em `docs/autoria.md`.
+Personagens, locais, textos e eventos da 2.0 são originais, escritos para este projeto, e seguem `docs/renascimento/mundo.md`.

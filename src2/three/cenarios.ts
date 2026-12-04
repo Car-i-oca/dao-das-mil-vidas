@@ -1,0 +1,163 @@
+import * as THREE from 'three';
+import type { RegiaoId } from '../data/regioes';
+import { comTinta, toon } from './materiais';
+
+type Altura = (x: number, z: number) => number;
+
+/** Gerador pseudoaleatório fixo para o cenário não mudar a cada visita. */
+function sorte(semente: number) {
+  let s = semente;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+/** Sorteia pontos fora do caminho da câmera, longe da Fenda e do personagem. */
+function lugares(n: number, semente: number, altura: Altura): THREE.Vector3[] {
+  const r = sorte(semente);
+  const out: THREE.Vector3[] = [];
+  let tent = 0;
+  while (out.length < n && tent++ < n * 20) {
+    const x = (r() - 0.5) * 60;
+    const z = -28 + r() * 40;
+    if (Math.abs(x) < 5) continue; // Fenda
+    if (x > 2 && x < 14 && z > -2 && z < 12) continue; // área do personagem e da arena
+    out.push(new THREE.Vector3(x, altura(x, z), z));
+  }
+  return out;
+}
+
+function instanciar(geo: THREE.BufferGeometry, cor: number, pts: THREE.Vector3[], escala: (i: number) => THREE.Vector3): THREE.InstancedMesh {
+  const m = new THREE.InstancedMesh(geo, toon(cor), pts.length);
+  const mat = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  pts.forEach((p, i) => {
+    const s = escala(i);
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), i * 1.7);
+    mat.compose(new THREE.Vector3(p.x, p.y + s.y / 2, p.z), q, s);
+    m.setMatrixAt(i, mat);
+  });
+  return m;
+}
+
+function casa(cor: number, telhado: number, palafita = false): THREE.Group {
+  const g = new THREE.Group();
+  const base = comTinta(new THREE.BoxGeometry(2.2, 1.4, 1.8), toon(cor), 1.04);
+  base.position.y = palafita ? 1.9 : 0.7;
+  const teto = comTinta(new THREE.ConeGeometry(1.9, 1, 4), toon(telhado), 1.05);
+  teto.position.y = (palafita ? 1.9 : 0.7) + 1.15;
+  teto.rotation.y = Math.PI / 4;
+  g.add(base, teto);
+  if (palafita) {
+    for (const [x, z] of [[-0.9, -0.7], [0.9, -0.7], [-0.9, 0.7], [0.9, 0.7]]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.4, 5), toon(0x5a4630));
+      p.position.set(x, 0.6, z);
+      g.add(p);
+    }
+  }
+  return g;
+}
+
+function agua(cor: number): THREE.Mesh {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 80), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.55 }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(0, -0.35, -10);
+  return m;
+}
+
+export function criarCenario(regiao: RegiaoId, altura: Altura): THREE.Group {
+  const g = new THREE.Group();
+  const pts = (n: number, s: number) => lugares(n, s, altura);
+  switch (regiao) {
+    case 'baixio': {
+      g.add(agua(0x7fa8a8));
+      for (const p of pts(7, 11)) {
+        const c = casa(0x8a6a48, 0x4a3a2a, true);
+        c.position.copy(p);
+        c.rotation.y = p.x;
+        g.add(c);
+      }
+      g.add(instanciar(new THREE.ConeGeometry(0.08, 1, 3), 0x7a8f4a, pts(120, 12), () => new THREE.Vector3(1, 0.8 + Math.random() * 0.6, 1)));
+      break;
+    }
+    case 'yeonseong': {
+      for (const lado of [-1, 1]) {
+        const muro = comTinta(new THREE.BoxGeometry(40, 3, 1.2), toon(0x8a7a66), 1.02);
+        muro.position.set(lado * 22, altura(lado * 22, -18) + 1.5, -18);
+        g.add(muro);
+        for (let i = 0; i < 8; i++) {
+          const ameia = new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 1.3), toon(0x8a7a66));
+          ameia.position.set(lado * 22 - 18 + i * 5, muro.position.y + 1.9, -18);
+          g.add(ameia);
+        }
+      }
+      for (const p of pts(9, 21)) {
+        const c = casa(0xd8c8a8, 0xa83a2a);
+        c.position.copy(p);
+        c.rotation.y = p.z;
+        g.add(c);
+      }
+      break;
+    }
+    case 'ohak':
+    case 'lamparina': {
+      const neve = regiao === 'lamparina';
+      const cone = new THREE.ConeGeometry(1, 1, 6);
+      const pinheiros = pts(neve ? 30 : 60, neve ? 31 : 32);
+      g.add(instanciar(cone, neve ? 0x3f5a4a : 0x2f4a36, pinheiros, (i) => new THREE.Vector3(1.2 + (i % 3) * 0.3, 3 + (i % 4), 1.2 + (i % 3) * 0.3)));
+      if (neve) {
+        const templo = casa(0xb84a3a, 0x2a2430);
+        templo.scale.setScalar(2.2);
+        templo.position.set(-14, altura(-14, -14), -14);
+        g.add(templo);
+        for (let i = 0; i < 6; i++) {
+          const lanterna = new THREE.Mesh(new THREE.SphereGeometry(0.25, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
+          lanterna.position.set(-18 + i * 1.6, altura(-18 + i * 1.6, -9) + 1.4, -9);
+          g.add(lanterna);
+        }
+      } else {
+        for (let i = 0; i < 14; i++) {
+          const degrau = new THREE.Mesh(new THREE.BoxGeometry(3, 0.4, 1), toon(0x9a9a9a));
+          degrau.position.set(-16, altura(-16, -6 - i) + i * 0.45, -6 - i);
+          g.add(degrau);
+        }
+      }
+      break;
+    }
+    case 'bambuzal': {
+      const haste = new THREE.CylinderGeometry(0.09, 0.11, 1, 5);
+      g.add(instanciar(haste, 0x1f3a24, pts(180, 41), (i) => new THREE.Vector3(1, 5 + (i % 5), 1)));
+      break;
+    }
+    case 'estepe': {
+      for (const p of pts(8, 51)) {
+        const tenda = comTinta(new THREE.ConeGeometry(1.4, 2.2, 7), toon(0xd8c8a0), 1.04);
+        tenda.position.set(p.x, p.y + 1.1, p.z);
+        g.add(tenda);
+      }
+      g.add(instanciar(new THREE.BoxGeometry(1, 1, 1), 0x5a5550, pts(14, 52), (i) => new THREE.Vector3(0.6, 1.5 + (i % 3), 0.4)));
+      break;
+    }
+    case 'margens': {
+      for (let i = 0; i < 16; i++) {
+        const tabua = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 1.6), toon(0x6b5236));
+        tabua.position.set(-4 + i * 0.55, -0.6 - Math.sin((i / 15) * Math.PI) * 0.8, -6);
+        g.add(tabua);
+      }
+      g.add(instanciar(new THREE.CylinderGeometry(0.1, 0.18, 1, 4), 0x3a3030, pts(25, 61), (i) => new THREE.Vector3(1, 2 + (i % 3), 1)));
+      break;
+    }
+    case 'cais': {
+      g.add(agua(0x5f7f8f));
+      for (const p of pts(5, 71)) {
+        const barco = comTinta(new THREE.BoxGeometry(3, 0.5, 1), toon(0x6b4a2a), 1.05);
+        barco.position.set(p.x, -0.2, p.z);
+        g.add(barco);
+      }
+      g.add(instanciar(new THREE.BoxGeometry(1, 1, 1), 0x8a6a40, pts(20, 72), () => new THREE.Vector3(0.8, 0.8, 0.8)));
+      break;
+    }
+  }
+  return g;
+}

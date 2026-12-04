@@ -1,0 +1,28 @@
+export type Arma = 'espada' | 'lanca' | 'punho' | 'agulhas' | 'nenhuma';
+
+export interface Aparencia {
+  roupa: number;
+  faixa: number;
+  cabelo: number;
+  pele: number;
+  arma: Arma;
+  besta: boolean;
+  escala: number;
+}
+
+/** Aparência a partir da trilha (cores e arma de cada caminho). */
+export function aparenciaDaTrilha(trilha: string, cabelo = 0x15121a): Aparencia {
+  const base = { cabelo, pele: 0xf1c9a5, besta: false, escala: 1 };
+  switch (trilha) {
+    case 'lamina':
+      return { ...base, roupa: 0x9aa0ab, faixa: 0x3a5f8f, arma: 'espada' };
+    case 'punho':
+      return { ...base, roupa: 0xc9a227, faixa: 0x7a3b1e, arma: 'punho' };
+    case 'lua':
+      return { ...base, roupa: 0x3b2a4f, faixa: 0xc77dff, arma: 'agulhas' };
+    case 'vento':
+      return { ...base, roupa: 0x8a5a3a, faixa: 0xd94f2b, arma: 'lanca' };
+    default:
+      return { ...base, roupa: 0x1f2a44, faixa: 0x9fe6a0, arma: 'nenhuma' };
+  }
+}

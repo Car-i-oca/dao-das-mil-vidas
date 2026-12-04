@@ -1,0 +1,93 @@
+# Roteiro do Renascimento (Murim Quest 2.0)
+
+Legenda: [x] feito · [~] em andamento · [ ] a fazer
+
+## F0 — Visão, mundo, arquitetura e esqueleto
+- [x] `visao.md`, `mundo.md`, `arquitetura.md`, `roteiro.md`, `DEVLOG.md`
+- [x] Branch `renascimento`, `src2/` com entrada e build próprios
+- [x] Tela inicial com cena 3D (Three.js): montanhas low-poly, a Fenda brilhando, partículas de Qi
+- [x] Núcleo testável: RNG com semente, estado, save versionado com migração
+- [x] Workflow do APK de teste (appId e nome próprios)
+
+## F1 — Loop novo (feito)
+- [x] Criação de personagem em 3 passos: nome e origem, 2 talentos, 1 defeito (todos com efeito mecânico medido pelo bot)
+- [x] Mapa de Daeryun (SVG tocável) com rotas; viajar gasta tempo; cavalo e barco mudam o tempo
+- [x] Calendário: ações gastam semanas/meses; estações, idade e velhice
+- [x] Ações: treinar corpo, meditar (Fluxo e Qi), estudar, trabalhar, explorar (com lutas), criar laços, descansar
+- [x] 4 seitas com exigências próprias e bônus de treino na sede; reputação por região
+- [x] NPCs nomeados com afeição (aba Laços)
+- [x] 19 eventos escritos à mão, incluindo eventos ligados à seita do jogador, ao rival e ao Tratado Partido
+- [x] Bot que joga vidas inteiras e mede o efeito de cada origem, talento, defeito e trilha
+
+## F2 — Cultivo (feito)
+- [x] 12 meridianos (fechado, aberto, corrompido), abertos com Qi e risco
+- [x] 6 reinos (Corpo Mortal → Retorno ao Vazio); rompimento com chance, falha que fere e corrompe, e risco de morte nos dois últimos
+- [x] Cada reino muda o jogo: +atributos, +saúde, +12 anos de vida, inimigos dois reinos abaixo caem sem luta, dano escala com a diferença de reino
+- [x] Reino 4 exige corrupção baixa; reino 5 exige um segredo do mundo (Abade, Leito ou Tratado)
+- [x] Árvore de técnicas por trilha (5 trilhas × 5 reinos, bifurcações nos reinos 2 e 4)
+- [x] Purificação no Mosteiro da Lamparina Fria
+- [x] Cena de rompimento: barras de cinema, linhas de velocidade, espiral de Qi em 3D, letreiro carimbado
+
+## F3 — Combate tático por turnos (feito)
+- [x] Vida, Qi e postura; quebrar a postura atordoa
+- [x] Tipos que se combinam: abertura → golpe/finalizador em dobro; guarda segura golpes e é quebrada por quebras; esquiva evita tudo menos quebra; foco recupera Qi e fortalece o próximo golpe; veneno
+- [x] Leitura do oponente: chance de ver a intenção do inimigo (Mente; Andarilho lê melhor; Olho da Rua revela)
+- [x] Cada trilha tem passiva própria; diferença de reino multiplica o dano
+- [x] Derrota: bestas da Fenda matam (com chance de resgate); humanos ferem e roubam; fuga possível
+- [x] 11 inimigos por região + o rival Cha Eun-ho, que fica mais forte com os anos
+
+## F4 — Interface nova estilo manhwa (feito)
+- [x] HUD fixo com barras, 4 abas (Jornada, Cultivo, Laços, Diário), corpo com meridianos tocáveis, mapa
+- [x] Eventos em balão, escolha de técnica, tela de luta com números de dano, tremor de tela, avisos que somem
+- [x] Transições de tela e animações de UI
+- [x] Testado em 320×568, 360×640, 390×844 e 430×932 (`tools/e2e2/telas.cjs`): 0 vazamentos, 0 erros de JS
+
+## F5 — 3D e animação (feito, primeira versão)
+- [x] Personagens low-poly com cara de anime gerados por código (cabeça grande, olhos com brilho, mechas, túnica e faixa da trilha, arma por trilha) e bestas quadrúpedes
+- [x] Animações procedurais: parado, andar, meditar, golpe, golpe pesado, defesa, esquiva, foco, dano, queda, vitória, rompimento
+- [x] Cenário 3D por região (palafitas, muralhas, pinheiros, mosteiro com lanternas, bambuzal, tendas, ponte de corda, barcos)
+- [x] Arena de combate com câmera própria, faíscas, aura de Qi, clarão e tremor; partículas num único sistema (700)
+- [ ] Testar fluidez num celular intermediário de verdade (só foi testado no navegador do PC)
+- [ ] Trocar personagens gerados por modelos CC0 com esqueleto, se ficarem melhores
+
+## Polimento de F1–F5 (feito)
+- [x] O personagem 3D encena as ações da Jornada (treino, meditação com aura, caminhada)
+- [x] Dicas táticas no combate (destaca a técnica que faz sentido no turno) e concordância de gênero nas frases
+- [x] Tutorial curto na primeira vida; confirmação antes de abandonar uma vida; tela de fim com epílogo
+
+## F6 — Mundo vivo (feito)
+- [x] O mundo simula um ano a cada ano de jogo (`core/mundo.ts`): a Fenda alarga, seitas ganham e perdem poder, guerra entre a Lâmina e a Lua, invasão do Sétimo Vento, seitas que caem
+- [x] 5 rivais da geração do jogador cultivam em paralelo, mudam de região, morrem em guerras ou de velhice; encontros e duelos com placar
+- [x] NPCs guardam memórias do que o jogador fez e as citam
+- [x] Voltar a uma região mostra o que mudou ("Enquanto você esteve fora") e a descrição muda com o estado do mundo
+- [x] Aba Mundo: Fenda, poder das seitas, guerra, sua geração, notícias
+
+## F7 — História (feito)
+- [x] Consequências que voltam anos depois (família Ok, a volta da velha Gong, cinco invernos depois)
+- [x] Arco do Tratado Partido (fragmento, pista, mergulho, cofre dos Mok, Tratado reunido)
+- [x] Arco do Inverno do Sétimo Vento (defender, saquear, negociar a paz, ficar longe)
+- [x] Arco do Leito Sem Céu com 3 finais (A Muralha, O Rio Devolvido, O Terceiro Golpe) + O Fundador + O Anônimo
+- [x] Epílogo que conta o destino de quem cruzou a vida do jogador
+
+## F8 — Áudio (feito)
+- [x] Trilha generativa por região e para o combate, sintetizada na hora (cítara, flauta, bordão, tambores); sem arquivos de terceiros
+- [x] Efeitos: golpes, defesa, esquiva, foco, evento (gongo), rompimento, falha, vitória, derrota, cliques
+- [x] Música e efeitos liga/desliga na tela inicial (guardado no legado)
+
+## F9 — Legado entre vidas (feito)
+- [x] Linhagem com todas as vidas passadas
+- [x] Herança: a próxima vida escolhe uma técnica, o manual da família, a bolsa ou o nome da família
+- [x] Codex com 23 páginas (regiões, seitas, pessoas, bestas, mistérios)
+- [x] 17 conquistas
+
+## F10 — Polimento e balanceamento (feito)
+- [x] Bot estratégico (`sim2/estrategico.ts`) que joga como gente: mede ritmo dos reinos, lutas por diferença de reino e alcance dos finais
+- [x] Ritmo do cultivo: reino 1 aos ~19 anos, 2 aos ~27, 3 aos ~32, 4 aos ~38 (metade das vidas), 5 em ~5%
+- [x] Lutas: mesmo reino ~93% de vitória para quem joga bem, um reino acima ~24%, dois acima ~0%; inimigos um reino abaixo caem sem luta
+- [x] 5 inimigos de elite (reinos 3 a 5) que só aparecem quando o jogador está perto do nível deles
+- [x] Economia: mercado (remédio, pílula de Qi, manual raro) e doação à seita; a prata média no fim da vida caiu de ~1.300 para ~150
+- [x] Revisão de código independente: 10 bugs corrigidos (travamento com Qi negativo, botão de concluir durante animação, vida morta fora do legado, luta aberta com personagem morto, seita caída aceitando discípulos, guerra com seita destruída, causa de morte trocada, turno não salvo, toque duplo, saúde máxima defasada)
+- [x] Celular: qualidade 3D adaptativa (baixa resolução e partículas abaixo de ~38 fps) e vibração nos golpes recebidos
+- [ ] Testar num celular de verdade e jogar partidas humanas (críticas do Andre)
+- [x] **A 2.0 está pronta para o Andre avaliar e aprovar a troca pela 1.x.** Nada foi trocado.
+- [x] Troca pela 1.x feita em 2026-12-04 (Tarefa 1): a 2.0 é o `main`; a 1.x está em `arquivo/v1` e na tag `v1-final`
