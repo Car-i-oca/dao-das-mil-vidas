@@ -3,6 +3,7 @@ import { tecnicaPorId, type Tecnica, type TrilhaId } from '../data/tecnicas';
 import type { Estado } from './estado';
 import { qiMax, trilhaDe } from './cultivo';
 import { aleatorio, chance, escolher, inteiro } from './rng';
+import { corromper } from './efeitos';
 
 export interface Lutador {
   nome: string;
@@ -23,6 +24,7 @@ export interface Lutador {
   aberto: number;
   foco: boolean;
   cor: number;
+  feminino: boolean;
 }
 
 export type Lado = 'jogador' | 'inimigo';
@@ -75,6 +77,7 @@ export function lutadorDoJogador(s: Estado): Lutador {
     aberto: 0,
     foco: false,
     cor: 0x1f2a44,
+    feminino: false,
   };
 }
 
@@ -98,6 +101,7 @@ function lutadorDoModelo(m: ModeloInimigo, reino: number): Lutador {
     aberto: 0,
     foco: false,
     cor: m.cor,
+    feminino: Boolean(m.feminino),
   };
 }
 
@@ -126,7 +130,7 @@ function decidirInimigo(c: Combate, s: Estado): void {
   c.intencaoVista = c.revela > 0 || chance(s.rng, leitura(s));
 }
 
-export function iniciarCombate(s: Estado, modeloId: string, reinoInimigo?: number): Combate {
+export function iniciarCombate(s: Estado, modeloId: string, reinoInimigo?: number, abertura?: string): Combate {
   const m = modeloPorId(modeloId)!;
   const reino = reinoInimigo ?? m.reino;
   const c: Combate = {
@@ -137,7 +141,7 @@ export function iniciarCombate(s: Estado, modeloId: string, reinoInimigo?: numbe
     intencao: '',
     intencaoVista: false,
     revela: 0,
-    log: [m.abertura],
+    log: [abertura ?? m.abertura],
     golpes: [],
     fim: null,
     letal: m.letal,
@@ -169,7 +173,7 @@ function aplicarAtaque(c: Combate, s: Estado, lado: Lado, t: Tecnica, defesaAtiv
   // Esquiva vence tudo menos quebra.
   if (defesaAtiva?.tipo === 'esquiva' && t.tipo !== 'quebra') {
     a.aberto = 2;
-    c.log.push(`${quem} usa ${t.nome}, mas só acerta o ar. ${lado === 'jogador' ? 'Você fica' : `${a.nome} fica`} exposto.`);
+    c.log.push(`${quem} usa ${t.nome}, mas só acerta o ar. ${lado === 'jogador' ? 'Você fica exposto' : `${a.nome} fica ${a.feminino ? 'exposta' : 'exposto'}`}.`);
     c.golpes.push({ lado, tecnica: t.id, tipo: t.tipo, dano: 0, acerto: false });
     return;
   }
@@ -213,7 +217,7 @@ function aplicarAtaque(c: Combate, s: Estado, lado: Lado, t: Tecnica, defesaAtiv
   if (d.postura <= 0) {
     d.atordoado = true;
     d.postura = d.posturaMax;
-    texto += ` ${lado === 'jogador' ? `${d.nome} perde` : 'Você perde'} a postura e fica atordoado.`;
+    texto += lado === 'jogador' ? ` ${d.nome} perde a postura e fica ${d.feminino ? 'atordoada' : 'atordoado'}.` : ' Você perde a postura e fica atordoado.';
   }
   c.log.push(`${quem} usa ${t.nome} e ${escolher(s.rng, FRASES_ACERTO)}: ${dano} de dano.${texto}`);
   c.golpes.push({ lado, tecnica: t.id, tipo: t.tipo, dano, acerto: true });
@@ -226,7 +230,7 @@ function aplicarApoio(c: Combate, s: Estado, lado: Lado, t: Tecnica): void {
   if (t.cura) a.vida = Math.min(a.vidaMax, a.vida + Math.round(a.vidaMax * t.cura));
   if (t.tipo === 'foco') a.foco = true;
   if (t.tipo === 'guarda' && a.trilha === 'punho') a.qi = Math.min(a.qiMax, a.qi + 6);
-  if (t.corrupcao && lado === 'jogador') s.corrupcao += t.corrupcao;
+  if (t.corrupcao && lado === 'jogador') corromper(s, t.corrupcao);
   if (t.id === 'lamparina-eterna' && lado === 'jogador') s.corrupcao = Math.max(0, s.corrupcao - 5);
   if (t.id === 'olho-da-rua' && lado === 'jogador') c.revela = 3;
   const verbo = t.tipo === 'guarda' ? 'fecha a guarda' : t.tipo === 'esquiva' ? 'fica leve e escorregadio' : 'respira fundo';
@@ -239,7 +243,7 @@ function agir(c: Combate, s: Estado, lado: Lado, t: Tecnica, defesaOutro: Tecnic
   if (a.vida <= 0) return;
   if (a.atordoado) {
     a.atordoado = false;
-    c.log.push(lado === 'jogador' ? 'Você está atordoado e perde o turno.' : `${a.nome} está atordoado e não reage.`);
+    c.log.push(lado === 'jogador' ? 'Você está atordoado e perde o turno.' : `${a.nome} está ${a.feminino ? 'atordoada' : 'atordoado'} e não reage.`);
     return;
   }
   a.qi -= custoQi(a, t);
@@ -323,7 +327,7 @@ function encerrar(c: Combate, s: Estado, fim: NonNullable<Combate['fim']>): void
       c.log.push(`${m.nome} não deixa ninguém para contar a história.`);
     } else if (c.letal) {
       s.saude = 1;
-      s.corrupcao += 10;
+      corromper(s, 10);
       s.prata = 0;
       c.log.push('Caçadores das Margens arrastam você da borda, mais morto do que vivo. Levam sua prata como pagamento, e o Qi selvagem entrou fundo nas feridas.');
     } else {

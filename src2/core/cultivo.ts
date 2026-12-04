@@ -1,6 +1,7 @@
 import { TECNICAS, TRILHAS, type TrilhaId } from '../data/tecnicas';
 import { calcularSaudeMax, type Estado } from './estado';
 import { aleatorio, chance, escolher } from './rng';
+import { corromper } from './efeitos';
 
 export interface Reino {
   nome: string;
@@ -16,9 +17,12 @@ export const REINOS: Reino[] = [
   { nome: 'Meridianos Despertos', meridianos: 3, chance: 0.8, frase: 'O Qi corre por três canais. Bandidos de estrada já não assustam.' },
   { nome: 'Fluxo Contínuo', meridianos: 6, chance: 0.62, frase: 'O Qi circula sem parar. Discípulos comuns parecem lentos.' },
   { nome: 'Núcleo Formado', meridianos: 9, chance: 0.45, frase: 'Um núcleo de Qi abaixo do umbigo, quente como brasa. Anciãos de seita olham você nos olhos.' },
-  { nome: 'Grande Circulação', meridianos: 12, chance: 0.25, frase: 'Os doze canais abertos, o corpo inteiro respira. Poucos no reino chegam aqui.' },
+  { nome: 'Grande Circulação', meridianos: 12, chance: 0.25, frase: 'Os doze canais abertos, o corpo inteiro respira. Poucos em Daeryun chegam aqui.' },
   { nome: 'Retorno ao Vazio', meridianos: 12, chance: 0.1, frase: 'O Qi não está mais dentro de você: você está dentro dele. Só lendas chegam aqui.' },
 ];
+
+/** "do Pulmão", "da Bexiga". */
+export const deMeridiano = (i: number) => `${['Bexiga', 'Vesícula'].includes(MERIDIANOS[i]) ? 'da' : 'do'} ${MERIDIANOS[i]}`;
 
 export const MERIDIANOS = [
   'Pulmão', 'Intestino Grosso', 'Estômago', 'Baço', 'Coração', 'Intestino Delgado',
@@ -54,18 +58,18 @@ export type ResultadoCultivo = { ok: boolean; texto: string };
 export function abrirMeridiano(s: Estado, indice: number): ResultadoCultivo {
   if (s.meridianos[indice] !== 0) return { ok: false, texto: 'Esse meridiano já está aberto.' };
   const custo = custoMeridiano(s);
-  if (s.qi < custo) return { ok: false, texto: `Precisa de ${custo} de Qi para forçar o ${MERIDIANOS[indice]}.` };
+  if (s.qi < custo) return { ok: false, texto: `Precisa de ${custo} de Qi para forçar o meridiano ${deMeridiano(indice)}.` };
   s.qi -= custo;
   if (chance(s.rng, chanceMeridiano(s))) {
     s.meridianos[indice] = 1;
-    return { ok: true, texto: `O meridiano do ${MERIDIANOS[indice]} se abre com um estalo morno. O Qi passa a correr por ele.` };
+    return { ok: true, texto: `O meridiano ${deMeridiano(indice)} se abre com um estalo morno. O Qi passa a correr por ele.` };
   }
   s.saude = Math.max(1, s.saude - Math.ceil(s.saudeMax * 0.12));
   if (s.corrupcao >= 25 && chance(s.rng, 0.5)) {
     s.meridianos[indice] = 2;
-    return { ok: true, texto: `O Qi selvagem nos seus canais invade o ${MERIDIANOS[indice]}: ele abre, mas podre. Conta como aberto e atrapalha os rompimentos.` };
+    return { ok: true, texto: `O Qi selvagem nos seus canais invade o meridiano ${deMeridiano(indice)}: ele abre, mas podre. Conta como aberto e atrapalha os rompimentos.` };
   }
-  return { ok: true, texto: `O ${MERIDIANOS[indice]} resiste. O Qi volta queimando e você cospe sangue.` };
+  return { ok: true, texto: `O meridiano ${deMeridiano(indice)} resiste. O Qi volta queimando e você cospe sangue.` };
 }
 
 export function podeRomper(s: Estado): string | null {
@@ -94,7 +98,7 @@ export function romper(s: Estado): ResultadoCultivo {
   if (motivo) return { ok: false, texto: motivo };
   const sucesso = aleatorio(s.rng) < chanceRompimento(s);
   s.qi = 0;
-  if (s.regiao === 'margens') s.corrupcao += Math.round(10 * (s.talentos.includes('sangue-frio') ? 0.5 : 1));
+  if (s.regiao === 'margens') corromper(s, 10);
   if (sucesso) {
     s.reino += 1;
     for (const k of ['corpo', 'fluxo', 'mente'] as const) s.atributos[k] = Math.round((s.atributos[k] + 2) * 100) / 100;
@@ -105,7 +109,7 @@ export function romper(s: Estado): ResultadoCultivo {
     return { ok: true, texto: `Rompimento! ${REINOS[s.reino].nome}. ${REINOS[s.reino].frase}` };
   }
   s.saude = Math.max(1, s.saude - Math.ceil(s.saudeMax * (0.25 + s.reino * 0.05)));
-  s.corrupcao += 4 + s.reino;
+  corromper(s, 4 + s.reino);
   const fechados = s.meridianos.map((m, i) => (m === 1 ? i : -1)).filter((i) => i >= 0);
   if (fechados.length && chance(s.rng, 0.4)) s.meridianos[escolher(s.rng, fechados)] = 2;
   s.cena = { tipo: 'rompimento', reino: s.reino + 1, sucesso: false };
@@ -150,5 +154,5 @@ export function purificar(s: Estado): ResultadoCultivo {
   s.corrupcao = Math.max(0, s.corrupcao - 15);
   const podre = s.meridianos.indexOf(2);
   if (podre >= 0) s.meridianos[podre] = 1;
-  return { ok: true, texto: `Um mês de jejum e água gelada. A corrupção baixa${podre >= 0 ? ` e o meridiano do ${MERIDIANOS[podre]} volta a ficar limpo` : ''}.` };
+  return { ok: true, texto: `Um mês de jejum e água gelada. A corrupção baixa${podre >= 0 ? ` e o meridiano ${deMeridiano(podre)} volta a ficar limpo` : ''}.` };
 }

@@ -120,7 +120,7 @@ export const TALENTOS: Traco[] = [
   { id: 'olhos-garca', nome: 'Olhos de Garça', texto: 'Explorar acha algo com o dobro de frequência.', mods: { achado: 2 } },
   { id: 'lingua-seda', nome: 'Língua de Seda', texto: 'Presença +1 e laços crescem 60% mais rápido.', atributos: { presenca: 1 }, mods: { lacos: 1.6 } },
   { id: 'sangue-frio', nome: 'Sangue Frio', texto: 'O Qi selvagem deixa metade da corrupção.', mods: { corrupcao: 0.5 } },
-  { id: 'faro-perigo', nome: 'Faro para o Perigo', texto: 'Ferimentos ao explorar caem pela metade.', mods: { perigo: 0.5 } },
+  { id: 'faro-perigo', nome: 'Faro para o Perigo', texto: 'Ao explorar, encontra perigo com metade da frequência.', mods: { perigo: 0.5 } },
 ];
 
 export const DEFEITOS: Traco[] = [
@@ -129,5 +129,5 @@ export const DEFEITOS: Traco[] = [
   { id: 'fama-ladrao', nome: 'Fama de Ladrão', texto: 'Laços crescem pela metade da velocidade.', mods: { lacos: 0.5 } },
   { id: 'febre-herdada', nome: 'Febre Herdada', texto: 'Nasce com 20 de corrupção nos meridianos.', corrupcao: 20 },
   { id: 'medo-agua', nome: 'Medo de Água', texto: 'Viagens de barco, de ou para o Cais, levam o dobro do tempo.', mods: { medoAgua: true } },
-  { id: 'azarado', nome: 'Estrela Torta', texto: 'Explorar acha algo 40% menos vezes e fere 50% mais.', mods: { achado: 0.6, perigo: 1.5 } },
+  { id: 'azarado', nome: 'Estrela Torta', texto: 'Explorar acha algo 40% menos vezes e encontra perigo com 50% mais frequência.', mods: { achado: 0.6, perigo: 1.5 } },
 ];

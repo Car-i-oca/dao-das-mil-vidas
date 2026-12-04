@@ -1,5 +1,17 @@
 # DEVLOG do Renascimento (Murim Quest 2.0)
 
+## 2026-12-04 (noite, a pedido do Andre: "faz até o F5") — F1 a F5
+- **F1:** fechada. Lote 2 de 9 eventos (Lamparina Fria, Cais, Margens, rival, um evento por seita), aba Laços com NPCs, mapa tocável, criação em 3 passos.
+- **F2:** `core/cultivo.ts` — 12 meridianos, 6 reinos, rompimento (chance visível, falha fere e corrompe, risco de morte nos reinos 4 e 5), velhice adiada 12 anos por reino, árvore de técnicas (`data/tecnicas.ts`: 5 trilhas, 38 técnicas, bifurcações nos reinos 2 e 4), purificação.
+- **F3:** `core/combate.ts` — combate por turnos com vida, Qi, postura, aberturas, guardas, quebras, esquivas, foco, veneno, leitura da intenção do inimigo, passivas por trilha e diferença de reino; 11 inimigos + rival (`data/inimigos.ts`). Explorar agora leva a lutas; inimigos dois reinos abaixo caem sem luta.
+- **F4:** interface refeita (`src2/ui/`): HUD, abas, corpo com meridianos, cena de rompimento cinematográfica, tela de luta com números de dano e tremor, avisos. Prints automáticos nos 4 tamanhos (`tools/e2e2/telas.cjs` + `sim2/saves-e2e.ts`): 0 vazamentos, 0 erros.
+- **F5:** `src2/three/` — personagens e bestas low-poly gerados por código com contorno de tinta, 12 animações procedurais, cenário por região, arena com câmera, faíscas, aura e clarão; Three.js carregado à parte (o jogo abre com 90 KB de JS e o 3D chega depois).
+- **Save:** versão 2, com migração da versão 1 (teste).
+- **Testes:** 31 testes; bot (300 vidas): idade média 70, reino médio 3,4, reino 5 em 14% das vidas de um bot que só cultiva; mortes: combate 30%, rompimento 30%, velhice 29%. Sangue Frio corta a corrupção média de 42 para 28; Faro para o Perigo sobe a idade média de 70 para 81.
+- **Revisor separado:** 3 rodadas; corrigidas promessas de texto que o código não cumpria (Faro, Estrela Torta, Selo da Muralha, passiva do Vento, Sangue Frio agora vale para toda corrupção), concordância de seitas, inimigas e meridianos, e incoerências do mundo.
+- **Faltou:** testar a fluidez do 3D num celular real; som (F8).
+- **Build:** `build2` OK · `test2` OK · `build` da 1.x OK.
+
 ## 2026-12-04 (tarde, com o Andre presente) — F1: eventos e seitas
 - **Push:** o commit da F0 (352bb1d) foi enviado pelo Git GUI no PC do Andre (o shell do Cowork não tem permissão de push).
 - **Feito:** motor de eventos (`src2/core/eventos.ts`): depois de cada ação, 35% de chance de abrir um evento da região; a Cheia do Baixio é garantida na primeira ação no Baixio. Primeiro lote de 10 eventos escritos à mão, com consequências que ficam: marcas lidas depois (carta da velha Gong abre a Lâmina Serena; cavalo encurta viagens; quem fugiu da Cheia perde a confiança de Eun-ho), afeição de NPCs, reputação, corrupção. 4 seitas com regras de entrada diferentes (Lâmina Serena: Corpo 8 e reputação em Ohak ou carta; Lamparina Fria: Fluxo 7; Lua Afogada: precisa de Qi selvagem no corpo; Sétimo Vento: cavalo e Corpo 9, ou sangue da estepe) e bônus de 40% no treino do atributo da seita na sede. Save carrega os campos novos (npcs, seita, eventos vistos, evento aberto).

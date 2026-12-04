@@ -1,0 +1,119 @@
+import { concluirCombate, custoQi, fugir, modeloPorId, turno, type Combate } from '../core/combate';
+import { trilhaDe } from '../core/cultivo';
+import { tecnicaPorId, TRILHAS } from '../data/tecnicas';
+import { aparenciaDaTrilha, type Aparencia } from '../data/aparencia';
+import { nomeTipo } from './cenas';
+import { barra, esc, tremer, type Ctx } from './comum';
+
+let arenaDe: Combate | null = null;
+let animando = false;
+
+function aparenciaInimigo(c: Combate): Aparencia {
+  const m = modeloPorId(c.modelo)!;
+  if (m.besta) return { roupa: m.cor, faixa: 0xff5533, cabelo: 0, pele: 0, arma: 'nenhuma', besta: true, escala: Math.min(1.5, 0.8 + m.forca * 0.35) };
+  const trilha = m.id === 'eun-ho' ? 'lamina' : (tecnicaPorId(m.tecnicas.find((t) => tecnicaPorId(t)?.trilha !== 'todas') ?? '')?.trilha ?? 'andarilho');
+  return { ...aparenciaDaTrilha(trilha, 0x2a1a14), roupa: m.cor };
+}
+
+function numero(app: HTMLElement, texto: string, lado: 'jogador' | 'inimigo', classe = ''): void {
+  const el = document.createElement('div');
+  el.className = `numero ${lado === 'inimigo' ? '' : 'inimigo'} ${classe}`;
+  el.textContent = texto;
+  el.style.left = lado === 'jogador' ? '58%' : '18%';
+  el.style.top = '40%';
+  app.appendChild(el);
+  setTimeout(() => el.remove(), 1100);
+}
+
+export function telaCombate(ctx: Ctx, app: HTMLElement): void {
+  const s = ctx.estado!;
+  const c = s.combate!;
+  if (arenaDe !== c) {
+    arenaDe = c;
+    ctx.palco?.arenaIniciar(aparenciaInimigo(c));
+  }
+  const j = c.jogador;
+  const e = c.inimigo;
+  const intencao = tecnicaPorId(c.intencao)!;
+  const cor = TRILHAS[trilhaDe(s)].cor;
+  const minhas = j.tecnicas.map((id) => tecnicaPorId(id)!).filter(Boolean);
+  const estado = (l: typeof j) => [l.atordoado ? 'atordoado' : '', l.aberto > 0 ? 'aberto' : '', l.veneno > 0 ? `veneno ${l.veneno}` : '', l.foco ? 'focado' : ''].filter(Boolean).join(' · ');
+  const fim = c.fim;
+  app.innerHTML = `
+    <div class="sobre">
+      <div class="luta-topo">
+        <div class="nome"><span>${esc(e.nome)}</span><span class="dica">Reino ${e.reino}${estado(e) ? ` · ${estado(e)}` : ''}</span></div>
+        <div class="luta-barras">${barra('Vida', e.vida, e.vidaMax, '')}${barra('Qi', e.qi, e.qiMax, 'qi')}${barra('Postura', e.postura, e.posturaMax, 'postura')}</div>
+        ${
+          fim
+            ? ''
+            : c.intencaoVista
+              ? `<div class="intencao">Você lê o movimento: <b>${esc(intencao.nome)}</b> (${nomeTipo(intencao.tipo)})</div>`
+              : '<div class="intencao oculta">Você não consegue ler o próximo movimento.</div>'
+        }
+      </div>
+      <div class="luta-base">
+        <div class="registro">${c.log.slice(-3).map((l) => `<div>${esc(l)}</div>`).join('')}</div>
+        <div class="nome"><span>${esc(j.nome)}</span><span class="dica">${estado(j) || `Turno ${c.turno}`}</span></div>
+        <div class="luta-barras">${barra('Vida', j.vida, j.vidaMax, '')}${barra('Qi', j.qi, j.qiMax, 'qi')}${barra('Postura', j.postura, j.posturaMax, 'postura')}</div>
+        <div style="height:8px"></div>
+        ${
+          fim
+            ? `<button class="botao primario" data-acao="concluir">${fim === 'vitoria' ? 'Vitória! Continuar' : fim === 'fuga' ? 'Fugiu. Continuar' : s.vivo ? 'Derrotado. Continuar' : 'Continuar'}</button>`
+            : `<div class="golpes">${minhas
+                .map((t) => {
+                  const custo = custoQi(j, t);
+                  return `<button class="botao" data-tec="${t.id}" ${custo > j.qi || animando ? 'disabled' : ''}>${esc(t.nome)}<small>${nomeTipo(t.tipo)} · ${custo} Qi</small></button>`;
+                })
+                .join('')}<button class="botao fugir" data-acao="fugir" ${animando ? 'disabled' : ''}>Fugir<small>${c.letal ? 'besta letal' : 'perde a luta'}</small></button></div>`
+        }
+      </div>
+    </div>`;
+
+  const depois = () => {
+    const golpes = c.golpes.map((g) => ({ lado: g.lado, tipo: g.tipo, acerto: g.acerto, dano: g.dano }));
+    animando = true;
+    telaCombate(ctx, app);
+    const dur = ctx.palco ? ctx.palco.arenaTurno(golpes, cor) : 0;
+    let atraso = 0;
+    for (const g of golpes) {
+      const pesado = g.tipo === 'finalizador' || g.tipo === 'quebra';
+      setTimeout(() => {
+        if (g.tipo === 'guarda' || g.tipo === 'esquiva' || g.tipo === 'foco') return;
+        if (!g.acerto) numero(app, 'Errou!', g.lado === 'jogador' ? 'inimigo' : 'jogador', 'erro');
+        else {
+          numero(app, String(g.dano), g.lado === 'jogador' ? 'jogador' : 'inimigo');
+          tremer(pesado);
+        }
+      }, (atraso + (pesado ? 0.45 : 0.25)) * 1000);
+      atraso += pesado ? 1 : 0.75;
+    }
+    setTimeout(() => {
+      animando = false;
+      if (c.fim) ctx.palco?.arenaFim(c.fim === 'vitoria' ? 'jogador' : c.fim === 'derrota' ? 'inimigo' : 'fuga');
+      ctx.salvar();
+      telaCombate(ctx, app);
+    }, Math.max(dur, atraso) * 1000 + 150);
+  };
+
+  app.querySelectorAll<HTMLButtonElement>('[data-tec]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (animando) return;
+      turno(s, b.dataset.tec!);
+      depois();
+    }),
+  );
+  app.querySelector('[data-acao="fugir"]')?.addEventListener('click', () => {
+    if (animando) return;
+    fugir(s);
+    depois();
+  });
+  app.querySelector('[data-acao="concluir"]')?.addEventListener('click', () => {
+    const texto = concluirCombate(s);
+    arenaDe = null;
+    ctx.palco?.arenaSair();
+    ctx.ultimo = texto;
+    ctx.salvar();
+    ctx.render();
+  });
+}

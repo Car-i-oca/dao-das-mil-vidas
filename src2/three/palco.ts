@@ -1,48 +1,49 @@
 import * as THREE from 'three';
-import type { Regiao } from '../data/regioes';
+import type { Regiao, RegiaoId } from '../data/regioes';
+import type { TipoTecnica } from '../data/tecnicas';
+import { criarCenario } from './cenarios';
+import { comTinta, toon } from './materiais';
+import { Particulas } from './particulas';
+import { criarPersonagem, type Personagem } from './personagem';
+import { aparenciaDaTrilha, type Aparencia } from '../data/aparencia';
 
 /**
- * Palco 3D de fundo: terreno low-poly cortado pela Fenda, montanhas, um cultivador
- * meditando na borda e o Qi selvagem subindo em partículas. Estilo toon com contorno de tinta.
+ * Palco 3D: o mundo (terreno partido pela Fenda, cenário da região, o cultivador)
+ * e a arena de combate, no mesmo renderizador. Estilo toon com contorno de tinta.
  */
+export type Modo = 'titulo' | 'jogo' | 'cultivo' | 'arena';
+export interface GolpeVisual {
+  lado: 'jogador' | 'inimigo';
+  tipo: TipoTecnica;
+  acerto: boolean;
+  dano: number;
+}
+
 export interface Palco {
   definirRegiao(r: Regiao): void;
-  definirFoco(foco: 'titulo' | 'jogo'): void;
+  definirModo(m: Modo): void;
+  definirJogador(trilha: string, reino: number, cor: number): void;
+  romper(sucesso: boolean, cor: number): void;
+  arenaIniciar(inimigo: Aparencia): void;
+  arenaTurno(golpes: GolpeVisual[], cor: number): number;
+  arenaFim(vencedor: 'jogador' | 'inimigo' | 'fuga'): void;
+  arenaSair(): void;
   destruir(): void;
 }
 
-function rampaToon(): THREE.DataTexture {
-  const dados = new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]);
-  const t = new THREE.DataTexture(dados, 3, 1, THREE.RGBAFormat);
-  t.minFilter = THREE.NearestFilter;
-  t.magFilter = THREE.NearestFilter;
-  t.needsUpdate = true;
-  return t;
-}
-
-const TINTA = new THREE.MeshBasicMaterial({ color: 0x15121a, side: THREE.BackSide });
-
-function comContorno(malha: THREE.Mesh, espessura = 1.05): THREE.Group {
-  const g = new THREE.Group();
-  const borda = new THREE.Mesh(malha.geometry, TINTA);
-  borda.scale.setScalar(espessura);
-  borda.position.copy(malha.position);
-  borda.rotation.copy(malha.rotation);
-  g.add(borda, malha);
-  return g;
-}
-
-/** Ruído de valor barato e determinístico para o relevo. */
 function ruido(x: number, z: number): number {
-  const s = Math.sin(x * 0.35) * Math.cos(z * 0.27) + Math.sin(x * 0.11 + z * 0.19) * 1.6;
-  return s + Math.sin(x * 1.3 + z * 0.7) * 0.25;
+  return Math.sin(x * 0.35) * Math.cos(z * 0.27) + Math.sin(x * 0.11 + z * 0.19) * 1.6 + Math.sin(x * 1.3 + z * 0.7) * 0.25;
 }
 
-function alturaTerreno(x: number, z: number): number {
+export function alturaTerreno(x: number, z: number): number {
   const dist = Math.abs(x + Math.sin(z * 0.3) * 1.5);
   let y = ruido(x, z) * 0.8 + Math.max(0, dist - 12) * 0.35;
-  if (dist < 3) y = -8; // o abismo
+  if (dist < 3) y = -8;
   else if (dist < 4.5) y -= 1.5;
+  // Platô plano onde ficam o cultivador e a arena.
+  const dx = x - 8, dz = z - 5;
+  const d = Math.sqrt(dx * dx + dz * dz);
+  if (d < 6) y = y * Math.min(1, Math.max(0, (d - 4) / 2)) + 0.3 * (1 - Math.min(1, Math.max(0, (d - 4) / 2)));
   return y;
 }
 
@@ -55,31 +56,27 @@ export function criarPalco(alvo: HTMLElement): Palco {
   const cena = new THREE.Scene();
   const ceu = new THREE.Color(0xbcd3d6);
   cena.background = ceu;
-  cena.fog = new THREE.Fog(0xa9c4c4, 18, 70);
-
+  cena.fog = new THREE.Fog(0xa9c4c4, 20, 75);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
-  const rampa = rampaToon();
-
   cena.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.4));
   const sol = new THREE.DirectionalLight(0xfff1dd, 2.2);
   sol.position.set(-12, 20, 8);
   cena.add(sol);
+  const flash = new THREE.PointLight(0xffffff, 0, 14);
+  flash.position.set(8, 3, 6);
+  cena.add(flash);
 
-  // Terreno: duas metades separadas pela Fenda (eixo z).
-  const matTerra = new THREE.MeshToonMaterial({ color: 0x5d7a4a, gradientMap: rampa });
-  const geo = new THREE.PlaneGeometry(90, 90, 60, 60);
+  // Terreno
+  const matTerra = toon(0x5d7a4a).clone();
+  const geo = new THREE.PlaneGeometry(90, 90, 64, 64);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const z = pos.getZ(i);
-    pos.setY(i, alturaTerreno(x, z));
-  }
-  const geoPlano = geo.toNonIndexed(); // faces chapadas: visual low-poly
-  geoPlano.computeVertexNormals();
-  cena.add(new THREE.Mesh(geoPlano, matTerra));
+  for (let i = 0; i < pos.count; i++) pos.setY(i, alturaTerreno(pos.getX(i), pos.getZ(i)));
+  const plano = geo.toNonIndexed();
+  plano.computeVertexNormals();
+  cena.add(new THREE.Mesh(plano, matTerra));
 
-  // Brilho da Fenda: faixa emissiva no fundo do abismo.
+  // A Fenda
   const matFenda = new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0.9 });
   const faixa = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 90, 1, 40), matFenda);
   faixa.rotation.x = -Math.PI / 2;
@@ -88,41 +85,21 @@ export function criarPalco(alvo: HTMLElement): Palco {
   for (let i = 0; i < fp.count; i++) fp.setX(i, fp.getX(i) - Math.sin(-fp.getY(i) * 0.3) * 1.5);
   cena.add(faixa);
 
-  // Montanhas ao fundo.
-  const matPedra = new THREE.MeshToonMaterial({ color: 0x6b6f78, gradientMap: rampa });
-  const picos: [number, number, number, number][] = [
-    [-22, -34, 7, 16], [-12, -40, 9, 22], [4, -44, 8, 18], [18, -36, 10, 24], [30, -30, 6, 13], [-32, -26, 6, 12],
-  ];
-  for (const [x, z, r, h] of picos) {
-    const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6, 1), matPedra);
+  // Montanhas
+  const matPedra = toon(0x6b6f78).clone();
+  for (const [x, z, r, h] of [[-22, -34, 7, 16], [-12, -40, 9, 22], [4, -44, 8, 18], [18, -36, 10, 24], [30, -30, 6, 13], [-32, -26, 6, 12]]) {
+    const m = comTinta(new THREE.ConeGeometry(r, h, 6, 1), matPedra, 1.03);
     m.position.set(x, h / 2 - 1, z);
     m.rotation.y = x;
-    cena.add(comContorno(m, 1.03));
+    cena.add(m);
   }
 
-  // O cultivador: figura low-poly sentada na borda, de frente para a Fenda.
-  const figura = new THREE.Group();
-  const matRoupa = new THREE.MeshToonMaterial({ color: 0x1f2a44, gradientMap: rampa });
-  const matPele = new THREE.MeshToonMaterial({ color: 0xf1c9a5, gradientMap: rampa });
-  const matCabelo = new THREE.MeshToonMaterial({ color: 0x141018, gradientMap: rampa });
-  const tronco = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.55, 1.1, 7), matRoupa);
-  tronco.position.y = 0.75;
-  const pernas = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.8, 0.3, 8), matRoupa);
-  pernas.position.y = 0.15;
-  const cabeca = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 1), matPele);
-  cabeca.position.y = 1.55;
-  const coque = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0), matCabelo);
-  coque.position.set(0, 1.85, 0.08);
-  const cabelo = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6, 0, Math.PI * 2, 0, Math.PI / 1.8), matCabelo);
-  cabelo.position.y = 1.6;
-  for (const p of [pernas, tronco, cabeca, coque, cabelo]) figura.add(comContorno(p, 1.08));
-  const chao = alturaTerreno(5.6, 6) + 0.1;
-  figura.position.set(5.6, chao, 6);
-  figura.rotation.y = -Math.PI / 2;
-  cena.add(figura);
+  // Cenário da região
+  let cenario: THREE.Group | null = null;
+  let regiaoAtual: RegiaoId | null = null;
 
-  // Qi selvagem: partículas subindo da Fenda.
-  const N = window.innerWidth < 500 ? 320 : 600;
+  // Qi ambiente subindo da Fenda
+  const N = window.innerWidth < 500 ? 260 : 480;
   const pts = new Float32Array(N * 3);
   const vel = new Float32Array(N);
   const reiniciar = (i: number, y?: number) => {
@@ -135,24 +112,38 @@ export function criarPalco(alvo: HTMLElement): Palco {
   for (let i = 0; i < N; i++) reiniciar(i, -6 + Math.random() * 14);
   const geoQi = new THREE.BufferGeometry();
   geoQi.setAttribute('position', new THREE.BufferAttribute(pts, 3));
-  const matQi = new THREE.PointsMaterial({
-    color: 0x7fe0ff,
-    size: 0.22,
-    transparent: true,
-    opacity: 0.85,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
+  const matQi = new THREE.PointsMaterial({ color: 0x7fe0ff, size: 0.22, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
   cena.add(new THREE.Points(geoQi, matQi));
 
-  // Transição suave de cores entre regiões.
-  const alvoCores = {
-    ceu: new THREE.Color(0xbcd3d6),
-    nevoa: new THREE.Color(0xa9c4c4),
-    terra: new THREE.Color(0x5d7a4a),
-    fenda: new THREE.Color(0x7fe0ff),
+  const fx = new Particulas(700);
+  cena.add(fx.pontos);
+
+  // Personagens
+  const LUGAR_J = new THREE.Vector3(6.6, 0, 5);
+  const LUGAR_I = new THREE.Vector3(9.6, 0, 5);
+  const LUGAR_MEDITA = new THREE.Vector3(5.6, 0, 6);
+  let jogador: Personagem = criarPersonagem(aparenciaDaTrilha('andarilho'));
+  let reinoJogador = 0;
+  let corJogador = 0x9fe6a0;
+  let inimigo: Personagem | null = null;
+  const colocarMeditando = () => {
+    jogador.grupo.position.set(LUGAR_MEDITA.x, alturaTerreno(LUGAR_MEDITA.x, LUGAR_MEDITA.z), LUGAR_MEDITA.z);
+    jogador.grupo.rotation.y = -Math.PI / 2;
+    jogador.fazer('meditar');
   };
-  let foco: 'titulo' | 'jogo' = 'titulo';
+  cena.add(jogador.grupo);
+  colocarMeditando();
+
+  const alvoCores = { ceu: new THREE.Color(0xbcd3d6), nevoa: new THREE.Color(0xa9c4c4), terra: new THREE.Color(0x5d7a4a), fenda: new THREE.Color(0x7fe0ff) };
+  let modo: Modo = 'titulo';
+  const camPos = new THREE.Vector3(14, 6, 18);
+  const camAlvo = new THREE.Vector3(1, 0.6, 2);
+  const olhar = new THREE.Vector3().copy(camAlvo);
+  let tremor = 0;
+  let rompendo = 0;
+  let corRompe = 0xffffff;
+  let falhaRompe = false;
+  const fila: { em: number; f: () => void }[] = [];
 
   const ajustar = () => {
     const w = alvo.clientWidth || window.innerWidth;
@@ -167,9 +158,19 @@ export function criarPalco(alvo: HTMLElement): Palco {
 
   const relogio = new THREE.Clock();
   let t = 0;
+  let auraT = 0;
+  const peitoMundo = (p: Personagem) => p.peito.getWorldPosition(new THREE.Vector3());
+
   const quadro = () => {
     const dt = Math.min(relogio.getDelta(), 0.05);
     t += dt;
+    for (let i = fila.length - 1; i >= 0; i--) {
+      if (t >= fila[i].em) {
+        const f = fila[i].f;
+        fila.splice(i, 1);
+        f();
+      }
+    }
     for (let i = 0; i < N; i++) {
       pts[i * 3 + 1] += vel[i] * dt;
       pts[i * 3] += Math.sin(t + i) * dt * 0.3;
@@ -183,28 +184,161 @@ export function criarPalco(alvo: HTMLElement): Palco {
     matFenda.color.lerp(alvoCores.fenda, k);
     matQi.color.lerp(alvoCores.fenda, k);
     matFenda.opacity = 0.75 + Math.sin(t * 2.2) * 0.15;
-    figura.position.y = chao + Math.sin(t * 1.4) * 0.04;
-    const raio = foco === 'titulo' ? 15 : 19;
-    const alt = foco === 'titulo' ? 6 : 9;
-    const ang = 0.55 + Math.sin(t * 0.08) * 0.35;
-    camera.position.set(Math.sin(ang) * raio + 3, alt, Math.cos(ang) * raio + 6);
-    camera.lookAt(1, 0.6, 2);
+
+    jogador.atualizar(dt);
+    inimigo?.atualizar(dt);
+    auraT += dt;
+    if (auraT > 0.18) {
+      auraT = 0;
+      if (reinoJogador > 0) fx.aura(peitoMundo(jogador), corJogador, reinoJogador, 0.5);
+    }
+    if (rompendo > 0) {
+      rompendo -= dt;
+      const p = jogador.grupo.position.clone();
+      fx.espiralar(p, falhaRompe && rompendo < 1.5 ? 0xff3355 : corRompe, 6);
+      flash.position.copy(p).add(new THREE.Vector3(0, 2, 0));
+      flash.intensity = rompendo > 0.6 ? 8 + Math.sin(t * 20) * 4 : rompendo * 12;
+      if (rompendo <= 0) flash.intensity = 0;
+    } else if (flash.intensity > 0) flash.intensity = Math.max(0, flash.intensity - dt * 30);
+    fx.atualizar(dt);
+
+    // Câmera por modo
+    if (modo === 'titulo' || modo === 'jogo') {
+      const raio = modo === 'titulo' ? 15 : 19;
+      const alt = modo === 'titulo' ? 6 : 9;
+      const ang = 0.55 + Math.sin(t * 0.08) * 0.35;
+      camPos.set(Math.sin(ang) * raio + 3, alt, Math.cos(ang) * raio + 6);
+      camAlvo.set(1, 0.6, 2);
+    } else if (modo === 'cultivo') {
+      const g = jogador.grupo.position;
+      const ang = 0.9 + Math.sin(t * 0.15) * 0.25;
+      camPos.set(g.x + Math.sin(ang) * 5, g.y + 2.4 + (rompendo > 0 ? 1 : 0), g.z + Math.cos(ang) * 5);
+      camAlvo.set(g.x, g.y + 1 + (rompendo > 0 ? 1 : 0), g.z);
+    } else {
+      const y = alturaTerreno(8, 5);
+      const longe = camera.aspect < 0.7 ? 8.2 : 6;
+      camPos.set(8.1, y + 2.1, 5 + longe);
+      camAlvo.set(8.1, y + 1.1, 5);
+    }
+    camera.position.lerp(camPos, Math.min(1, dt * 2.5));
+    olhar.lerp(camAlvo, Math.min(1, dt * 3));
+    if (tremor > 0) {
+      tremor -= dt;
+      camera.position.x += (Math.random() - 0.5) * tremor * 0.6;
+      camera.position.y += (Math.random() - 0.5) * tremor * 0.6;
+    }
+    camera.lookAt(olhar);
     renderer.render(cena, camera);
   };
   renderer.setAnimationLoop(quadro);
-
   const visibilidade = () => renderer.setAnimationLoop(document.hidden ? null : quadro);
   document.addEventListener('visibilitychange', visibilidade);
+
+  const daqui = (seg: number, f: () => void) => fila.push({ em: t + seg, f });
 
   return {
     definirRegiao(r) {
       alvoCores.ceu.setHex(r.cores.ceu);
       alvoCores.nevoa.setHex(r.cores.nevoa);
-      alvoCores.terra.setHex(r.cores.terra);
+      alvoCores.terra.setHex(r.id === 'lamparina' ? 0xdfe6ea : r.cores.terra);
       alvoCores.fenda.setHex(r.cores.fenda);
+      if (regiaoAtual !== r.id) {
+        regiaoAtual = r.id;
+        if (cenario) cena.remove(cenario);
+        cenario = criarCenario(r.id, alturaTerreno);
+        cena.add(cenario);
+      }
     },
-    definirFoco(f) {
-      foco = f;
+    definirModo(m) {
+      if (modo === 'arena' && m !== 'arena') this.arenaSair();
+      modo = m;
+    },
+    definirJogador(trilha, reino, cor) {
+      reinoJogador = reino;
+      corJogador = cor;
+      const chave = `${trilha}`;
+      if ((jogador.grupo.userData.trilha as string) === chave) return;
+      cena.remove(jogador.grupo);
+      jogador = criarPersonagem(aparenciaDaTrilha(trilha));
+      jogador.grupo.userData.trilha = chave;
+      cena.add(jogador.grupo);
+      colocarMeditando();
+    },
+    romper(sucesso, cor) {
+      modo = 'cultivo';
+      colocarMeditando();
+      jogador.fazer('rompimento');
+      rompendo = 3.2;
+      corRompe = cor;
+      falhaRompe = !sucesso;
+      tremor = 1.2;
+      daqui(3.0, () => {
+        const p = peitoMundo(jogador);
+        fx.estouro(p, sucesso ? cor : 0xff3355, 120, sucesso ? 7 : 3);
+        tremor = sucesso ? 0.8 : 0.4;
+        if (!sucesso) jogador.fazer('dano');
+      });
+    },
+    arenaIniciar(ap) {
+      modo = 'arena';
+      if (inimigo) cena.remove(inimigo.grupo);
+      inimigo = criarPersonagem(ap);
+      inimigo.grupo.position.set(LUGAR_I.x, alturaTerreno(LUGAR_I.x, LUGAR_I.z), LUGAR_I.z);
+      inimigo.grupo.rotation.y = -Math.PI / 2;
+      cena.add(inimigo.grupo);
+      jogador.grupo.position.set(LUGAR_J.x, alturaTerreno(LUGAR_J.x, LUGAR_J.z), LUGAR_J.z);
+      jogador.grupo.rotation.y = Math.PI / 2;
+      jogador.fazer('parado');
+    },
+    arenaTurno(golpes, cor) {
+      let atraso = 0;
+      for (const g of golpes) {
+        const atacante = g.lado === 'jogador' ? jogador : inimigo;
+        const defensor = g.lado === 'jogador' ? inimigo : jogador;
+        if (!atacante || !defensor) continue;
+        const corGolpe = g.lado === 'jogador' ? cor : 0xff6a4a;
+        daqui(atraso, () => {
+          if (g.tipo === 'guarda') atacante.fazer('defesa');
+          else if (g.tipo === 'esquiva') atacante.fazer('esquiva');
+          else if (g.tipo === 'foco') {
+            atacante.fazer('foco');
+            for (let i = 0; i < 4; i++) daqui(i * 0.15, () => fx.aura(peitoMundo(atacante), corGolpe, 10, 0.6));
+          } else {
+            const pesado = g.tipo === 'finalizador' || g.tipo === 'quebra';
+            atacante.fazer(pesado ? 'pesado' : 'golpe');
+            daqui(pesado ? 0.45 : 0.25, () => {
+              if (!g.acerto) {
+                defensor.fazer('esquiva');
+                return;
+              }
+              defensor.fazer('dano');
+              fx.estouro(peitoMundo(defensor), corGolpe, pesado ? 70 : 35, pesado ? 6 : 4);
+              tremor = pesado ? 0.6 : 0.25;
+              flash.position.copy(peitoMundo(defensor));
+              flash.color.setHex(corGolpe);
+              flash.intensity = pesado ? 10 : 5;
+            });
+          }
+        });
+        atraso += g.tipo === 'finalizador' || g.tipo === 'quebra' ? 1 : 0.75;
+      }
+      return atraso;
+    },
+    arenaFim(vencedor) {
+      if (vencedor === 'jogador') {
+        inimigo?.fazer('queda');
+        daqui(0.5, () => jogador.fazer('vitoria'));
+      } else if (vencedor === 'inimigo') {
+        jogador.fazer('queda');
+      } else {
+        jogador.fazer('andar', 1);
+      }
+    },
+    arenaSair() {
+      if (inimigo) cena.remove(inimigo.grupo);
+      inimigo = null;
+      colocarMeditando();
+      if (modo === 'arena') modo = 'jogo';
     },
     destruir() {
       renderer.setAnimationLoop(null);

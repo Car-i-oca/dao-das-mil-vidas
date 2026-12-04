@@ -62,7 +62,7 @@ export function passar(s: Estado, semanas: number): void {
 export const CAUSA: Record<NonNullable<Estado['causa']>, string> = {
   velhice: 'de velhice',
   combate: 'em combate',
-  rompimento: 'tentando romper para um reino que não aguentou',
+  rompimento: 'tentando um rompimento que o corpo não aguentou',
   febre: 'consumido pela febre de Qi',
   ferimentos: 'de ferimentos',
 };
@@ -199,10 +199,10 @@ export function viajar(s: Estado, destino: RegiaoId): Resultado {
   if (!s.vivo) return { ok: false, texto: 'A última viagem já foi feita.' };
   const semanas = semanasViagem(s, destino);
   if (semanas === null) return { ok: false, texto: 'Não há caminho direto até lá.' };
+  const barco = s.regiao === 'cais' || destino === 'cais';
   passar(s, semanas);
   if (!s.vivo) return { ok: true, texto: 'Morreu no caminho.' };
   s.regiao = destino;
-  const barco = s.regiao === 'cais' || destino === 'cais';
   const texto = `Chegou ${REGIOES[destino].para} depois de ${semanas} semana${semanas > 1 ? 's' : ''} de ${barco ? 'barco' : 'estrada'}.`;
   anotar(s, texto);
   return { ok: true, texto };
@@ -237,17 +237,17 @@ export function pedirEntrada(s: Estado): Resultado {
   if (!s.vivo) return { ok: false, texto: 'Tarde demais para pedir qualquer coisa.' };
   const seita = SEITAS.find((x) => x.regiao === s.regiao);
   if (!seita) return { ok: false, texto: 'Não há seita aqui.' };
-  if (s.seita) return { ok: false, texto: `Você já pertence a ${seitaDe(s.seita)!.nome}.` };
+  if (s.seita) return { ok: false, texto: `Você já faz parte ${seitaDe(s.seita)!.na.replace('n', 'd')} ${seitaDe(s.seita)!.nome}.` };
   const recusa = seita.recusa(s);
   passar(s, 4);
   if (recusa) {
-    anotar(s, `Recusado na ${seita.nome}: ${recusa}`);
+    anotar(s, `Recusado ${seita.na} ${seita.nome}: ${recusa}`);
     return { ok: true, texto: recusa };
   }
   s.seita = seita.id;
   s.marcas.push(`membro-${seita.id}`);
   atualizarTecnicas(s);
-  const texto = `Aceito na ${seita.nome}. ${seita.boasVindas}`;
+  const texto = `Aceito ${seita.na} ${seita.nome}. ${seita.boasVindas}`;
   anotar(s, texto);
   return { ok: true, texto };
 }

@@ -14,7 +14,7 @@ export const TRILHAS: Record<TrilhaId, Trilha> = {
   lamina: { id: 'lamina', nome: 'Caminho da Lâmina Serena', seita: 'lamina-serena', cor: 0xbfe3ff, passiva: 'Golpes causam 15% a mais; um finalizador depois de uma abertura causa 2,5× em vez de 2×.' },
   punho: { id: 'punho', nome: 'Caminho da Lamparina Fria', seita: 'lamparina-fria', cor: 0xfff1b8, passiva: 'A guarda devolve 6 de Qi; seus golpes abalam 30% mais a postura do inimigo.' },
   lua: { id: 'lua', nome: 'Caminho da Lua Afogada', seita: 'lua-afogada', cor: 0xc77dff, passiva: 'Seu veneno arde em dobro e você recupera 2 de Qi a mais por turno.' },
-  vento: { id: 'vento', nome: 'Caminho do Sétimo Vento', seita: 'setimo-vento', cor: 0xff9a5c, passiva: 'Você sempre age primeiro no primeiro turno, com 50% a mais de dano; quebras abalam 30% mais.' },
+  vento: { id: 'vento', nome: 'Caminho do Sétimo Vento', seita: 'setimo-vento', cor: 0xff9a5c, passiva: 'No primeiro turno, seu golpe causa 50% a mais; suas quebras abalam 30% mais a postura.' },
   andarilho: { id: 'andarilho', nome: 'Caminho do Andarilho', seita: null, cor: 0x9fe6a0, passiva: 'Sem mestre nem regra: lê o inimigo com mais facilidade e paga 1 de Qi a menos por técnica.' },
 };
 
@@ -53,7 +53,7 @@ export const TECNICAS: Tecnica[] = [
   T({ id: 'mil-degraus', nome: 'Corte dos Mil Degraus', trilha: 'lamina', reino: 2, qi: 8, tipo: 'golpe', dano: 1.9, postura: 1.2, grupo: 'lamina-2', texto: 'Dez cortes que parecem um só.' }),
   T({ id: 'serenidade', nome: 'Respiração Serena', trilha: 'lamina', reino: 3, qi: 0, tipo: 'foco', dano: 0, postura: 0, qiGanho: 14, texto: 'O coração para de correr; o próximo golpe sai limpo.' }),
   T({ id: 'golpe-sem-retorno', nome: 'Golpe Que Não Volta', trilha: 'lamina', reino: 4, qi: 22, tipo: 'finalizador', dano: 4.2, postura: 2, grupo: 'lamina-4', texto: 'A técnica que partiu o reino há trezentos anos, ou um eco dela.' }),
-  T({ id: 'selo-da-muralha', nome: 'Selo da Muralha', trilha: 'lamina', reino: 4, qi: 16, tipo: 'quebra', dano: 2, postura: 3, atordoa: true, grupo: 'lamina-4', texto: 'Prende o Qi do inimigo entre duas espadas de luz.' }),
+  T({ id: 'selo-da-muralha', nome: 'Selo da Muralha', trilha: 'lamina', reino: 4, qi: 16, tipo: 'quebra', dano: 2, postura: 3, atordoa: true, grupo: 'lamina-4', texto: 'Prende o inimigo entre duas espadas de luz: ele fica atordoado.' }),
 
   T({ id: 'palma-fria', nome: 'Palma Fria', trilha: 'punho', reino: 0, qi: 2, tipo: 'golpe', dano: 1, postura: 1.6, texto: 'A mão aberta bate como gelo na água.' }),
   T({ id: 'sopro-lamparina', nome: 'Sopro da Lamparina', trilha: 'punho', reino: 1, qi: 0, tipo: 'foco', dano: 0, postura: 0, qiGanho: 8, cura: 0.15, texto: 'Respira devagar até as feridas fecharem um pouco.' }),

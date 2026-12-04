@@ -1,0 +1,46 @@
+/** Gera saves prontos para os prints de interface (Playwright): luta, rompimento, árvore, cultivo. */
+import { writeFileSync } from 'node:fs';
+import { criarPersonagem } from '../src2/core/estado';
+import { atualizarTecnicas, qiMax } from '../src2/core/cultivo';
+import { calcularSaudeMax } from '../src2/core/estado';
+import { iniciarCombate } from '../src2/core/combate';
+import { serializar } from '../src2/core/save';
+
+const base = { nome: 'Wol-ha Bae-seong', origem: 'canais', talentos: ['meridianos-largos', 'lingua-seda'], defeito: 'febre-herdada', semente: 9 };
+const avancado = () => {
+  const s = criarPersonagem(base);
+  s.seita = 'lamina-serena';
+  s.reino = 3;
+  s.atributos = { corpo: 14, fluxo: 16, mente: 9, presenca: 6 };
+  s.meridianos = [1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 0, 0];
+  s.npcs = { 'eun-ho': 7, gong: 14, harin: -6, pyo: 2 };
+  s.reputacao = { baixio: 12, ohak: 20, yeonseong: 5 };
+  s.semana = 48 * 9;
+  s.regiao = 'ohak';
+  s.diario = ['Primavera do Ano 320 — Rompimento! Núcleo Formado.', 'Inverno do Ano 319 — Aceito na Seita da Lâmina Serena.'];
+  atualizarTecnicas(s);
+  s.escolhaTecnica = null;
+  s.tecnicas.push('mil-degraus');
+  s.qi = qiMax(s) - 5;
+  s.saudeMax = calcularSaudeMax(s);
+  s.saude = s.saudeMax;
+  return s;
+};
+const saves: Record<string, string> = {};
+const cult = avancado();
+cult.reino = 2;
+cult.qi = qiMax(cult);
+saves.cultivo = serializar(cult);
+const luta = avancado();
+luta.regiao = 'margens';
+iniciarCombate(luta, 'guardiao-abismo', 3);
+saves.luta = serializar(luta);
+const besta = criarPersonagem(base);
+iniciarCombate(besta, 'ladrao-dique');
+saves.lutaInicio = serializar(besta);
+const arvore = avancado();
+arvore.reino = 4;
+arvore.escolhaTecnica = ['golpe-sem-retorno', 'selo-da-muralha'];
+saves.arvore = serializar(arvore);
+writeFileSync(process.argv[2] ?? 'dist2/e2e-saves.json', JSON.stringify(saves));
+console.log(Object.keys(saves).join(', '));

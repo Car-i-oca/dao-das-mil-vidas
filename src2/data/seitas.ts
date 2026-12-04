@@ -5,6 +5,8 @@ import type { Estado } from '../core/estado';
 export interface Seita {
   id: string;
   nome: string;
+  /** "na Seita…", "no Mosteiro…", "nos Cavaleiros…" */
+  na: string;
   regiao: RegiaoId;
   /** Atributo cujo treino rende 40% a mais para membros. */
   atributo: Exclude<Atributo, 'presenca'>;
@@ -19,6 +21,7 @@ export const SEITAS: Seita[] = [
   {
     id: 'lamina-serena',
     nome: 'Seita da Lâmina Serena',
+    na: 'na',
     regiao: 'ohak',
     atributo: 'corpo',
     recusa(s) {
@@ -33,6 +36,7 @@ export const SEITAS: Seita[] = [
   {
     id: 'lamparina-fria',
     nome: 'Mosteiro da Lamparina Fria',
+    na: 'no',
     regiao: 'lamparina',
     atributo: 'fluxo',
     recusa(s) {
@@ -44,6 +48,7 @@ export const SEITAS: Seita[] = [
   {
     id: 'lua-afogada',
     nome: 'Culto da Lua Afogada',
+    na: 'no',
     regiao: 'bambuzal',
     atributo: 'fluxo',
     recusa(s) {
@@ -55,9 +60,11 @@ export const SEITAS: Seita[] = [
   {
     id: 'setimo-vento',
     nome: 'Cavaleiros do Sétimo Vento',
+    na: 'nos',
     regiao: 'estepe',
     atributo: 'corpo',
     recusa(s) {
+      if (tem(s, 'traiu-o-vento')) return 'O khan não aceita de volta quem avisou a vila. A marca cortada no seu braço ainda está lá.';
       if (tem(s, 'sangue-sete-ventos')) return null;
       if (!tem(s, 'cavalo')) return 'Quem não tem cavalo não cavalga com o Sétimo Vento. Dome um primeiro.';
       if (Math.floor(s.atributos.corpo) < 9) return 'O khan Tae Ma-seok aperta sua mão e quase quebra. Corpo 9 é o mínimo.';

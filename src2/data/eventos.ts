@@ -403,7 +403,7 @@ export const EVENTOS: Evento[] = [
         efeito(s) {
           marcar(s, 'segredo-abade');
           atributo(s, 'mente', 1);
-          return '"Porque bebi da Fenda há duzentos anos, quando era discípulo da Rainha das Sete Agulhas. Desde então, a luz passa por mim." Ele sorri. "Não conte isso a Yeom Sa-hyeon." (Mente +1.)';
+          return '"Porque bebi da Fenda há trezentos anos, quando era discípulo da Rainha das Sete Agulhas. Desde então, a luz passa por mim." Ele sorri. "Não conte isso a Yeom Sa-hyeon." (Mente +1.)';
         },
       },
       {
@@ -436,7 +436,7 @@ export const EVENTOS: Evento[] = [
         ? 'Eun-ho está mais alto, mais calado e com uma espada de verdade na cintura. "Você ganhou uma corrida. Eu ganhei três anos de treino. Vamos ver o que vale mais."'
         : tem(s, 'fugiu-da-cheia')
           ? 'Eun-ho barra a rua. "Na noite da Cheia, você subiu no dique. Eu voltei para a água. Hoje você não tem para onde subir."'
-          : 'Eun-ho aparece na praça do mercado, com a túnica de uma seita e o olhar de sempre. "Precisava saber se você ainda presta. Saca."',
+          : 'Eun-ho aparece na praça do mercado, com a túnica de uma seita e o olhar de sempre. "Precisava saber se você ainda presta. Saque a arma."',
     opcoes: [
       {
         texto: 'Lutar com ele',
@@ -489,14 +489,14 @@ export const EVENTOS: Evento[] = [
     regiao: 'lamparina',
     titulo: 'A ala dos febris',
     condicao: (s) => s.seita === 'lamparina-fria',
-    texto: () => 'Como monge novo, você passa um inverno cuidando da ala dos febris. Gente de todas as seitas, até da Lua Afogada, deitada lado a lado.',
+    texto: () => 'Como monge novo, você passa um inverno inteiro cuidando da ala dos febris. Gente de todas as seitas, até da Lua Afogada, deitada lado a lado.',
     opcoes: [
       {
         texto: 'Cuidar de todos sem perguntar de onde vieram',
         efeito(s) {
           atributo(s, 'fluxo', 1.5);
           for (const r of ['lamparina', 'bambuzal', 'ohak'] as const) reputacao(s, r, 3);
-          passar(s, 8);
+          passar(s, 12);
           return 'No fim do inverno, gente de três seitas sabe que você trocou os panos deles sem perguntar o nome. (Fluxo +1,5; reputação no mosteiro, no Bambuzal e em Ohak.)';
         },
       },
@@ -505,7 +505,7 @@ export const EVENTOS: Evento[] = [
         efeito(s) {
           atributo(s, 'mente', 1.5);
           const c = corromper(s, 3);
-          passar(s, 8);
+          passar(s, 12);
           return `Você anota cada sintoma e descobre que a febre segue os meridianos em ordem, como um rio enchendo canais. Ficar tão perto custa um pouco. (Mente +1,5, corrupção +${c}.)`;
         },
       },
@@ -525,7 +525,7 @@ export const EVENTOS: Evento[] = [
           marcar(s, 'inimigo-da-lamina');
           afeicao(s, 'dok', 5);
           reputacao(s, 'ohak', -8);
-          iniciarCombate(s, 'discipulo-arrogante', Math.max(1, s.reino));
+          iniciarCombate(s, 'discipulo-arrogante', Math.max(1, s.reino), 'O discípulo de túnica cinza para no meio da estrada, vê as suas mãos manchadas de roxo e entende na hora. "Lua Afogada", ele diz, e saca a espada.');
           return 'Você espera na estrada de Ohak até passar uma túnica cinza sozinha.';
         },
       },
@@ -619,7 +619,7 @@ export const EVENTOS: Evento[] = [
         texto: 'Voltar devagar para a borda',
         efeito(s) {
           atributo(s, 'mente', 0.5);
-          return 'Você volta tábua por tábua. Quando chega à pedra firme, o caçador já não está mais lá.';
+          return 'Você volta tábua por tábua. Quando chega à pedra firme, o caçador já não está lá.';
         },
       },
     ],

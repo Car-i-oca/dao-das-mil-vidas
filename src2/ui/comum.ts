@@ -1,0 +1,42 @@
+import type { Estado } from '../core/estado';
+import type { Armazem } from '../core/save';
+import type { Palco } from '../three/palco';
+
+export interface Ctx {
+  estado: Estado | null;
+  palco: Palco | null;
+  armazem: Armazem;
+  /** Último acontecimento mostrado no topo da Jornada. */
+  ultimo: string | null;
+  aba: 'jornada' | 'cultivo' | 'lacos' | 'diario';
+  render(): void;
+  salvar(): void;
+}
+
+export function esc(t: string): string {
+  return t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+}
+
+export function barra(rotulo: string, v: number, max: number, classe: string): string {
+  const pct = Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100));
+  return `<div class="barra ${classe}"><i style="width:${pct}%"></i><span>${esc(rotulo)} ${Math.round(v)}/${Math.round(max)}</span></div>`;
+}
+
+/** Aviso curto que aparece e some (resultado de ação). */
+export function aviso(texto: string, tipo: 'normal' | 'bom' | 'ruim' = 'normal'): void {
+  const el = document.createElement('div');
+  el.className = `aviso ${tipo}`;
+  el.textContent = texto;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add('sai'), 2600);
+  setTimeout(() => el.remove(), 3100);
+}
+
+export function tremer(forte = false): void {
+  const app = document.getElementById('app')!;
+  app.classList.remove('tremor', 'tremor-forte');
+  void app.offsetWidth;
+  app.classList.add(forte ? 'tremor-forte' : 'tremor');
+}
+
+export const pct = (x: number) => `${Math.round(x * 100)}%`;

@@ -19,9 +19,13 @@ src2/
     estado.ts         tipos do estado do jogo e criação de personagem
     tempo.ts          calendário (estações, anos, idade) e ações que gastam tempo
     save.ts           save versionado (chave própria) com migração
-  data/               conteúdo escrito à mão (regiões, origens, talentos, defeitos)
-  ui/                 telas DOM e estilo
-  three/              cena 3D (palco, materiais toon, partículas de Qi)
+    cultivo.ts        meridianos, reinos, rompimento, árvore de técnicas
+    combate.ts        combate por turnos (puro, sem DOM)
+    eventos.ts        sorteio e resolução de eventos
+    efeitos.ts        efeitos usados pelos eventos (afeição, corrupção, testes)
+  data/               conteúdo escrito à mão (regiões, origens, talentos, defeitos, eventos, seitas, técnicas, inimigos, NPCs, aparência)
+  ui/                 telas DOM e estilo (criacao, jogo com abas, cenas, combate)
+  three/              palco 3D: terreno, cenários por região, personagens animados, arena, partículas
 sim2/                 testes e bot do 2.0 (rodam com tsx)
 vite.config.2.ts      build da 2.0 → dist2/
 capacitor.2.json      config do APK de teste (copiada por cima no CI)
@@ -32,6 +36,8 @@ capacitor.2.json      config do APK de teste (copiada por cima no CI)
 npm run dev2      # servidor local da 2.0
 npm run build2    # tsc + vite build da 2.0 (dist2/)
 npm run test2     # testes do núcleo da 2.0
+npm run bot2 -- 300                       # bot que joga vidas inteiras
+node tools/e2e2/telas.cjs <pasta> <url> dist2/e2e-saves.json   # prints nos 4 tamanhos de celular
 ```
 
 ## Save
