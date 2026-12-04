@@ -46,6 +46,12 @@ saves.luta = serializar(luta);
 const besta = criarPersonagem(base);
 iniciarCombate(besta, 'ladrao-dique');
 saves.lutaInicio = serializar(besta);
+for (const [chave, id] of [['lutaLobo', 'lobo-nevoa'], ['lutaCobra', 'cobra-canal']] as const) {
+  const sb = avancado();
+  sb.reino = 1;
+  iniciarCombate(sb, id);
+  saves[chave] = serializar(sb);
+}
 const arvore = avancado();
 arvore.reino = 4;
 arvore.escolhaTecnica = ['golpe-sem-retorno', 'selo-da-muralha'];

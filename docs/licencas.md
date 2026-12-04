@@ -31,8 +31,11 @@ Modelos, cenários e partículas da 2.0 são **gerados por código** em `src2/th
 |---|---|---|---|
 | `Rogue.glb` (KayKit : Adventurers Character Pack 1.0, Kay Lousberg) | personagem do jogador, com 76 animações | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 · licença: https://creativecommons.org/publicdomain/zero/1.0/ |
 | `Skeleton_Warrior.glb` (KayKit : Skeletons Character Pack 1.0, Kay Lousberg) | inimigo humanoide do protótipo, com 95 animações | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 · licença: https://creativecommons.org/publicdomain/zero/1.0/ |
+| `Lobo.glb` ("Wolf", Quaternius, baixado do Poly Pizza) | fera: lobo da névoa, besta da Fenda | CC0 1.0 | https://poly.pizza/m/P1gU3Qkr9r · autor: https://quaternius.com · licença: https://creativecommons.org/publicdomain/zero/1.0/ |
+| `Cobra.glb` ("Snake", Quaternius, baixado do Poly Pizza) | fera: cobra dos canais, Serpente do Leito | CC0 1.0 | https://poly.pizza/m/x9x0viZs8V · autor: https://quaternius.com · licença: https://creativecommons.org/publicdomain/zero/1.0/ |
+| `Dragao.glb` ("Dragon", Quaternius, baixado do Poly Pizza) | fera: Guardião do abismo | CC0 1.0 | https://poly.pizza/m/VBvzjFIYws · autor: https://quaternius.com · licença: https://creativecommons.org/publicdomain/zero/1.0/ |
 
-Os modelos ficam em `public/modelos/`. Atribuição não é obrigatória (a licença é CC0); o autor pede, sem exigir, o crédito a Kay Lousberg (www.kaylousberg.com), que será dado na tela de créditos.
+Os modelos ficam em `public/modelos/`. Atribuição não é obrigatória (a licença é CC0); os autores pedem, sem exigir, crédito a Kay Lousberg (www.kaylousberg.com) e a Quaternius (quaternius.com), que será dado na tela de créditos. A licença de cada modelo do Poly Pizza foi conferida na página dele (campo "Licence": CC0 1.0) e o autor, "Quaternius".
 
 ## Android (APK)
 O APK inclui o AndroidX e o Capacitor Android (Apache-2.0 e MIT). Nenhum outro componente de terceiros.
