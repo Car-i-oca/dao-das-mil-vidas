@@ -1,0 +1,90 @@
+name: APK de teste — Murim Quest 2.0
+
+# Gera o APK de teste do Renascimento (branch renascimento), com appId e nome próprios,
+# para instalar AO LADO do jogo atual. Não mexe na release da 1.x (android-latest).
+on:
+  workflow_dispatch:
+  push:
+    branches: [renascimento]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-renascimento
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      APK_NAME: murim-quest-2-teste.apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+      - run: npm run test2
+      - run: npm run build2
+
+      - name: Criar o projeto Android (config da 2.0)
+        run: |
+          cp capacitor.2.json capacitor.config.json
+          npx cap add android
+          npx @capacitor/assets generate --android || echo "Sem assets de ícone: usando o ícone padrão."
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"2.0-teste.${{ github.run_number }}\"/" android/app/build.gradle
+          sed -z -i 's#\(<application[^>]*>\)#\1\n        <meta-data android:name="copyright" android:value="Murim Quest (c) 2026 Andre Barbosa Vieira." />#' android/app/src/main/AndroidManifest.xml
+          grep -c 'name="copyright"' android/app/src/main/AndroidManifest.xml
+          grep -q 'app.cultivo.jogo.renascimento' android/app/build.gradle
+          npx cap sync android
+
+      - name: Compilar (release sem assinatura)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Assinar o APK
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          if [ -n "$KS_B64" ]; then
+            printf %s "$KS_B64" | tr -d '[:space:]' | base64 -d > ks.jks
+            PASS=$(printf %s "$KS_PASS" | tr -d '[:space:]')
+          else
+            PASS=temporaria
+            keytool -genkeypair -keystore ks.jks -storetype PKCS12 -storepass "$PASS" -keypass "$PASS" -alias cultivo -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=temp"
+          fi
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          UNSIGNED=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          "$BT/zipalign" -f -p 4 "$UNSIGNED" aligned.apk
+          "$BT/apksigner" sign --ks ks.jks --ks-pass "pass:$PASS" --ks-key-alias cultivo --out "$APK_NAME" aligned.apk
+          ls -la "$APK_NAME"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-renascimento
+          path: ${{ env.APK_NAME }}
+
+      - name: Publicar na pré-release renascimento-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete renascimento-latest --yes --cleanup-tag || true
+          gh release create renascimento-latest "$APK_NAME" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Murim Quest 2.0 (teste)" \
+            --notes "APK de teste do Renascimento, build ${{ github.run_number }} (commit ${GITHUB_SHA::7}). Instala ao lado do Murim Quest atual (app separado). Abra esta página no celular, baixe o APK e permita a instalação."

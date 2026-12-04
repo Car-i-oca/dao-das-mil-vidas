@@ -1,0 +1,12 @@
+# DEVLOG do Renascimento (Murim Quest 2.0)
+
+## 2026-12-04 — F0 completa, F1 começada
+- **Contexto:** a execução agendada da madrugada não conseguiu trabalhar (o PC ficou offline por mais de 4 horas). O Andre liberou a exclusão de arquivos para o git e pediu para seguir à tarde.
+- **Feito (F0):** branch `renascimento` criada a partir de `main`. `visao.md`, `mundo.md` (Reino de Daeryun e a Fenda: 8 regiões, 6 facções, 8 personagens, mistérios, 5 arcos, 5 finais), `arquitetura.md` e `roteiro.md`. App 2.0 separado em `src2/` (entrada, `vite.config.2.ts` → `dist2/`, `tsconfig.2.json`), cena 3D Three.js carregada sob demanda (terreno low-poly toon partido pela Fenda brilhante, montanhas com contorno de tinta, cultivador meditando, Qi subindo em partículas, cores que mudam por região, pausa com a aba oculta). Workflow `android-renascimento.yml`: push em `renascimento` gera um APK "Murim Quest 2.0 (teste)" com o appId `app.cultivo.jogo.renascimento` e publica na pré-release `renascimento-latest`. O workflow e a release da 1.x não mudaram.
+- **Feito (F1, parte):** criação de personagem (nome, 5 origens, 8 talentos à escolha de 2, 6 defeitos à escolha de 1, todos com efeito mecânico), calendário (48 semanas/ano, estações, Ano 312 da Fenda), ações treinar corpo/meditar/estudar/trabalhar/explorar/criar laços/descansar/viajar, reputação por região, morte por velhice (depois dos 55), por ferimentos ou pela febre de Qi (corrupção 100), save próprio `murim-quest-2-save` com versão, migração e recusa de dado corrompido.
+- **Testes:** `npm run test2` (16 testes do núcleo) e `npm run bot2 -- 400` (bot joga vidas inteiras). O bot achou que o treino do corpo deixava viver até os 147 anos; corrigido com velhice probabilística e rendimento decrescente (idade média final agora ~67).
+- **Prints:** Playwright em 320×568, 360×640, 390×844 e 430×932 (título, criação, jogo): 0 vazamentos, 0 erros de JS. Corrigidos: o botão Menu esticava o HUD, o texto das barras cortava, o logo cobria o personagem 3D.
+- **Faltou (F1):** eventos escritos por região, laços com NPCs nomeados, pedir entrada em seitas, o bot medir impacto por escolha com metas.
+- **Build:** `build2` OK · `test2` OK · `build` da 1.x OK (conferido antes do commit).
+- **Consumo:** ~45 chamadas · ~1.900 linhas novas (docs + código + testes).
+- **Próximo:** terminar a F1 (eventos do Baixio e da Cidade Murada, seitas, NPCs com afeição) e começar a F2 (meridianos e reinos).

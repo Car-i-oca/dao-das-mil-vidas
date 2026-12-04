@@ -16,6 +16,15 @@ A seguir, tudo o que vem de terceiros. Nada de terceiros é copiado para o jogo 
 
 As dependências indiretas (listadas em `package-lock.json`) têm licenças permissivas (MIT, ISC, BSD, Apache-2.0); confira com `npx license-checker` antes de qualquer distribuição comercial.
 
+## Murim Quest 2.0 (Renascimento, branch `renascimento`)
+
+| Pacote / asset | Uso | Licença | Fonte |
+|---|---|---|---|
+| `three` 0.170.0 | motor 3D da 2.0 (vai dentro do jogo) | MIT | https://github.com/mrdoob/three.js |
+| `@types/three` 0.170.0 | tipos para o TypeScript (só desenvolvimento) | MIT | DefinitelyTyped |
+
+Modelos, cenários e partículas da 2.0 são **gerados por código** em `src2/three/` (originais). Nenhum modelo, animação, textura, som ou fonte de terceiros foi incluído até agora; quando entrar algum (somente CC0 ou licença livre para uso comercial), ele será listado nesta tabela com a fonte e o link da licença.
+
 ## Android (APK)
 O APK inclui o AndroidX e o Capacitor Android (Apache-2.0 e MIT). Nenhum outro componente de terceiros.
 

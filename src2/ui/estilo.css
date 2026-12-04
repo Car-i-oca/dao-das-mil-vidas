@@ -1,0 +1,80 @@
+:root {
+  --tinta: #15121a;
+  --papel: #f4ecdc;
+  --papel-2: #e7dcc6;
+  --sangue: #b3262e;
+  --qi: #3fb7d9;
+  --ouro: #d9a441;
+  --texto: #221d25;
+  --sombra: 4px 4px 0 var(--tinta);
+  --fonte-titulo: 'Georgia', 'Times New Roman', serif;
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--tinta); color: var(--texto); font-family: var(--fonte); overflow: hidden; }
+#palco { position: fixed; inset: 0; }
+#palco canvas { width: 100%; height: 100%; display: block; }
+#app {
+  position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+}
+button { font: inherit; cursor: pointer; }
+.tela { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; animation: entrar .35s ease-out; }
+@keyframes entrar { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Título */
+.titulo { min-height: 100%; justify-content: space-between; padding: 4vh 0 6vh; }
+.titulo .acoes { display: flex; flex-direction: column; gap: 12px; }
+.logo { text-align: center; color: #fff; text-shadow: 3px 3px 0 var(--tinta), -1px -1px 0 var(--tinta); }
+.logo h1 { font-family: var(--fonte-titulo); font-size: clamp(38px, 13vw, 60px); letter-spacing: 2px; margin: 0; line-height: 1; }
+.logo .selo { display: inline-block; background: var(--sangue); color: #fff; padding: 2px 10px; font-weight: 700; border: 3px solid var(--tinta); transform: rotate(-4deg); margin-top: 8px; text-shadow: none; }
+.logo p { margin: 10px 0 0; font-size: 16px; font-style: italic; }
+.rodape { text-align: center; color: #fff; font-size: 12px; opacity: .85; text-shadow: 1px 1px 0 var(--tinta); }
+
+/* Botões e quadros estilo manhwa */
+.botao {
+  display: block; width: 100%; min-height: 48px; padding: 10px 14px; border: 3px solid var(--tinta);
+  background: var(--papel); color: var(--texto); font-weight: 700; font-size: 17px; box-shadow: var(--sombra);
+  transition: transform .08s, box-shadow .08s; overflow-wrap: anywhere;
+}
+.botao:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--tinta); }
+.botao.primario { background: var(--sangue); color: #fff; }
+.botao:disabled { opacity: .45; }
+.botao small { display: block; font-weight: 400; font-size: 13px; opacity: .8; margin-top: 2px; }
+.quadro { background: var(--papel); border: 3px solid var(--tinta); box-shadow: var(--sombra); padding: 12px 14px; overflow-wrap: anywhere; }
+.quadro h2 { font-family: var(--fonte-titulo); margin: 0 0 6px; font-size: 20px; }
+.quadro h3 { margin: 0 0 6px; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--sangue); }
+.quadro p { margin: 4px 0; line-height: 1.4; }
+.dica { font-size: 13px; opacity: .8; }
+.erro { color: var(--sangue); font-weight: 700; min-height: 1.2em; }
+
+/* Criação */
+.campo { width: 100%; min-height: 46px; font-size: 18px; padding: 8px 10px; border: 3px solid var(--tinta); background: #fff; }
+.opcoes { display: grid; gap: 8px; }
+.opcao { text-align: left; border: 3px solid var(--tinta); background: #fff; padding: 9px 11px; min-height: 48px; overflow-wrap: anywhere; color: var(--texto); }
+.opcao b { display: block; font-size: 16px; }
+.opcao span { display: block; font-size: 13px; line-height: 1.35; margin-top: 2px; }
+.opcao.marcada { background: var(--tinta); color: var(--papel); }
+.opcao.marcada.defeito { background: var(--sangue); color: #fff; }
+
+/* Jogo */
+.hud { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; background: var(--tinta); color: var(--papel); border: 3px solid var(--papel); padding: 8px 12px; }
+.hud .nome { font-family: var(--fonte-titulo); font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
+.hud .data { font-size: 13px; text-align: right; }
+.barras { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.barra { position: relative; height: 22px; overflow: hidden; border: 2px solid var(--papel); background: #2b2530; }
+.barra i { position: absolute; inset: 0 auto 0 0; background: var(--sangue); transition: width .4s; }
+.barra.corr i { background: #7b3fa0; }
+.barra span { position: relative; display: block; font-size: 12px; line-height: 18px; padding: 0 4px; color: #fff; white-space: nowrap; }
+.atributos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.atributos div { background: var(--papel-2); border: 2px solid var(--tinta); padding: 4px 2px; }
+.atributos b { display: block; font-size: 18px; }
+.atributos span { font-size: 11px; }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grade .botao { font-size: 15px; }
+.grade .botao:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.acontecimento { border-left: 6px solid var(--sangue); }
+.diario { max-height: 40vh; overflow-y: auto; font-size: 13px; padding-left: 18px; margin: 0; }
+.diario li { margin-bottom: 4px; }
+.menu { align-self: start; justify-self: end; background: none; border: 2px solid var(--papel); color: var(--papel); padding: 4px 10px; font-size: 13px; min-height: 32px; }

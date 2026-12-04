@@ -1,0 +1,96 @@
+import { calcularSaudeMax, VERSAO_SAVE, type Estado } from './estado';
+import { ORIGENS } from '../data/personagem';
+import { REGIOES } from '../data/regioes';
+
+export const CHAVE_SAVE = 'murim-quest-2-save';
+
+export interface Armazem {
+  getItem(k: string): string | null;
+  setItem(k: string, v: string): void;
+  removeItem(k: string): void;
+}
+
+export function serializar(s: Estado): string {
+  return JSON.stringify(s);
+}
+
+/**
+ * Lê um save. Aceita versões antigas (preenche campos que faltam) e devolve null
+ * para qualquer coisa corrompida ou de outro jogo, em vez de quebrar.
+ */
+export function desserializar(texto: string | null): Estado | null {
+  if (!texto) return null;
+  let bruto: unknown;
+  try {
+    bruto = JSON.parse(texto);
+  } catch {
+    return null;
+  }
+  if (!bruto || typeof bruto !== 'object') return null;
+  const o = bruto as Record<string, unknown>;
+  const versao = typeof o.versao === 'number' ? o.versao : 0;
+  if (versao > VERSAO_SAVE) return null;
+  if (typeof o.nome !== 'string' || !ORIGENS.some((x) => x.id === o.origem)) return null;
+  if (typeof o.regiao !== 'string' || !(o.regiao in REGIOES)) return null;
+  const a = (o.atributos ?? {}) as Record<string, unknown>;
+  const num = (v: unknown, padrao: number) => (typeof v === 'number' && Number.isFinite(v) ? v : padrao);
+  const s: Estado = {
+    versao: VERSAO_SAVE,
+    nome: o.nome,
+    origem: o.origem as string,
+    talentos: Array.isArray(o.talentos) ? (o.talentos.filter((x) => typeof x === 'string') as string[]) : [],
+    defeito: typeof o.defeito === 'string' ? o.defeito : '',
+    atributos: { corpo: num(a.corpo, 3), fluxo: num(a.fluxo, 3), mente: num(a.mente, 3), presenca: num(a.presenca, 3) },
+    semana: Math.max(0, num(o.semana, 0)),
+    anoInicial: num(o.anoInicial, 312),
+    regiao: o.regiao as Estado['regiao'],
+    prata: Math.max(0, num(o.prata, 0)),
+    saude: num(o.saude, 1),
+    saudeMax: 0,
+    desgaste: Math.max(0, num(o.desgaste, 0)),
+    corrupcao: Math.max(0, num(o.corrupcao, 0)),
+    marcas: Array.isArray(o.marcas) ? (o.marcas.filter((x) => typeof x === 'string') as string[]) : [],
+    reputacao: lerReputacao(o.reputacao),
+    diario: Array.isArray(o.diario) ? (o.diario.filter((x) => typeof x === 'string') as string[]).slice(0, 40) : [],
+    vivo: o.vivo !== false,
+    ...(o.causa === 'velhice' || o.causa === 'febre' || o.causa === 'ferimentos' ? { causa: o.causa } : {}),
+    rng: { semente: num((o.rng as { semente?: unknown } | undefined)?.semente, 1) >>> 0 },
+  };
+  s.saudeMax = calcularSaudeMax(s);
+  s.saude = Math.min(s.saude, s.saudeMax);
+  return s;
+}
+
+function lerReputacao(v: unknown): Estado['reputacao'] {
+  const r: Estado['reputacao'] = {};
+  if (!v || typeof v !== 'object') return r;
+  for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+    if (k in REGIOES && typeof x === 'number' && Number.isFinite(x)) r[k as keyof typeof REGIOES] = Math.max(0, Math.min(50, x));
+  }
+  return r;
+}
+
+export function salvar(arm: Armazem, s: Estado): boolean {
+  try {
+    arm.setItem(CHAVE_SAVE, serializar(s));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function carregar(arm: Armazem): Estado | null {
+  try {
+    return desserializar(arm.getItem(CHAVE_SAVE));
+  } catch {
+    return null;
+  }
+}
+
+export function apagar(arm: Armazem): void {
+  try {
+    arm.removeItem(CHAVE_SAVE);
+  } catch {
+    /* sem armazenamento: nada a apagar */
+  }
+}

@@ -22,7 +22,11 @@
     "e2e:arte": "node tools/e2e/arte.mjs",
     "e2e:estilo": "node tools/e2e/estilo.mjs",
     "e2e:audio-start": "node tools/e2e/audio-start.mjs",
-    "e2e:layout": "node tools/e2e/layout-boundaries.mjs"
+    "e2e:layout": "node tools/e2e/layout-boundaries.mjs",
+    "dev2": "vite --host --config vite.config.2.ts",
+    "build2": "tsc --noEmit -p tsconfig.2.json && vite build --config vite.config.2.ts",
+    "test2": "tsx sim2/teste.ts",
+    "bot2": "tsx sim2/bot.ts"
   },
   "devDependencies": {
     "@capacitor/android": "^8.5.2",
@@ -33,5 +37,9 @@
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "@types/three": "0.170.0",
+    "three": "0.170.0"
   }
 }
