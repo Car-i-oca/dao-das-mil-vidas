@@ -150,7 +150,7 @@ export function resolverEvento(s: Estado, indice: number): string | null {
   const texto = op.efeito(s);
   if (s.saude <= 0) {
     s.vivo = false;
-    s.causa = 'ferimentos';
+    if (!s.causa) s.causa = 'ferimentos';
   }
   s.diario.unshift(`${dataTexto(s)} — ${ev.titulo}: ${texto}`);
   if (s.diario.length > 40) s.diario.length = 40;

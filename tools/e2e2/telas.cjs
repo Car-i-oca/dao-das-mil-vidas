@@ -99,6 +99,8 @@ const verificar = () => {
     await carregar(saves.lutaInicio);
     await shot('16-luta-inicio');
     await carregar(saves.mundo);
+    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 700);
+    await shot('16b-jornada-mercado');
     await p.click('[data-aba="lacos"]');
     await shot('17-mundo');
     await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);

@@ -4,7 +4,7 @@ import { TECNICAS } from '../data/tecnicas';
 import { afeicao, lembrar } from './efeitos';
 import { oa, ele } from '../data/npcs';
 import { tecnicaPorId, type Tecnica, type TrilhaId } from '../data/tecnicas';
-import type { Estado } from './estado';
+import { calcularSaudeMax, type Estado } from './estado';
 import { qiMax, trilhaDe } from './cultivo';
 import { aleatorio, chance, escolher, inteiro } from './rng';
 import { corromper } from './efeitos';
@@ -123,7 +123,7 @@ export function lutadorDoJogador(s: Estado): Lutador {
 }
 
 function lutadorDoModelo(m: ModeloInimigo, reino: number): Lutador {
-  const vidaMax = Math.round((30 + reino * 40) * m.forca);
+  const vidaMax = Math.round((34 + reino * 50) * m.forca);
   return {
     nome: m.nome,
     reino,
@@ -132,9 +132,9 @@ function lutadorDoModelo(m: ModeloInimigo, reino: number): Lutador {
     qi: 10 + reino * 10,
     qiMax: 20 + reino * 25,
     postura: 0,
-    posturaMax: 20 + reino * 10,
-    ataque: (6 + reino * 8) * m.forca,
-    defesa: 2 + reino * 4,
+    posturaMax: 22 + reino * 12,
+    ataque: (8 + reino * 15) * m.forca,
+    defesa: 3 + reino * 6,
     tecnicas: m.tecnicas,
     trilha: m.besta ? 'besta' : 'andarilho',
     veneno: 0,
@@ -157,7 +157,8 @@ export function custoQi(l: Lutador, t: Tecnica): number {
 /** Escolhe a técnica do inimigo para o turno (a "intenção"). */
 function decidirInimigo(c: Combate, s: Estado): void {
   const e = c.inimigo;
-  const opcoes = e.tecnicas.map((id) => tecnicaPorId(id)!).filter((t) => custoQi(e, t) <= e.qi);
+  const usaveis = e.tecnicas.map((id) => tecnicaPorId(id)!).filter((t) => custoQi(e, t) <= Math.max(0, e.qi));
+  const opcoes = usaveis.length ? usaveis : [tecnicaPorId('golpe-direto')!];
   let t = escolher(s.rng, opcoes);
   if (e.vida < e.vidaMax * 0.3) {
     const guarda = opcoes.find((x) => x.tipo === 'guarda' || x.tipo === 'esquiva');
@@ -197,11 +198,14 @@ export function iniciarCombate(s: Estado, modeloId: string, reinoInimigo?: numbe
 
 /** Sorteia um inimigo da região perto do reino do jogador. */
 export function sortearInimigo(s: Estado): { modelo: ModeloInimigo; reino: number } | null {
-  const daqui = INIMIGOS.filter((m) => m.regioes.includes(s.regiao));
-  if (!daqui.length) return null;
+  const todos = INIMIGOS.filter((m) => m.regioes.includes(s.regiao));
+  if (!todos.length) return null;
+  // Aparece quem está perto do seu nível: os mais fortes da região só surgem quando você já pode encará-los.
+  const perto = todos.filter((m) => m.reino <= s.reino + 1);
+  const daqui = perto.length ? perto : [todos.reduce((a, b) => (a.reino <= b.reino ? a : b))];
   const m = escolher(s.rng, daqui);
   // Bestas da Fenda ficam mais fortes conforme o reino do jogador sobe, mas nunca abaixo do próprio nível.
-  const reino = m.regioes.includes('margens') ? Math.max(m.reino, s.reino + inteiro(s.rng, -1, 0)) : m.reino;
+  const reino = m.regioes.includes('margens') && m.id !== 'serpente-leito' ? Math.max(m.reino, s.reino + inteiro(s.rng, -1, 0)) : m.reino;
   return { modelo: m, reino };
 }
 
@@ -279,15 +283,18 @@ function aplicarApoio(c: Combate, s: Estado, lado: Lado, t: Tecnica): void {
   c.golpes.push({ lado, tecnica: t.id, tipo: t.tipo, dano: 0, acerto: true });
 }
 
-function agir(c: Combate, s: Estado, lado: Lado, t: Tecnica, defesaOutro: Tecnica | null): void {
+function agir(c: Combate, s: Estado, lado: Lado, t0: Tecnica, defesaOutro: Tecnica | null): void {
   const a = lado === 'jogador' ? c.jogador : c.inimigo;
+  let t = t0;
   if (a.vida <= 0) return;
   if (a.atordoado) {
     a.atordoado = false;
     c.log.push(lado === 'jogador' ? 'Você está atordoado e perde o turno.' : `${a.nome} está ${a.feminino ? 'atordoada' : 'atordoado'} e não reage.`);
     return;
   }
-  a.qi -= custoQi(a, t);
+  // Se o Qi acabou entre a escolha e a ação (Apagar a Chama), sai um golpe simples.
+  if (custoQi(a, t) > a.qi) t = tecnicaPorId('golpe-direto')!;
+  a.qi = Math.max(0, a.qi - custoQi(a, t));
   if (t.tipo === 'guarda' || t.tipo === 'esquiva' || (t.tipo === 'foco' && t.dano === 0)) aplicarApoio(c, s, lado, t);
   else aplicarAtaque(c, s, lado, t, defesaOutro);
 }
@@ -368,6 +375,7 @@ function encerrar(c: Combate, s: Estado, fim: NonNullable<Combate['fim']>): void
     s.vitorias += 1;
     if (!s.marcas.includes(`venceu:${c.modelo}`)) s.marcas.push(`venceu:${c.modelo}`);
     s.atributos.corpo = Math.round((s.atributos.corpo + 0.25) * 100) / 100;
+    s.saudeMax = calcularSaudeMax(s);
     if (c.besta) s.qi = Math.min(c.jogador.qiMax, s.qi + 6 + c.inimigo.reino * 6);
     if (s.saude <= 0) s.saude = 1;
     c.log.push(`${m.vitoria}${prata ? ` (+${prata} de prata)` : ''}`);

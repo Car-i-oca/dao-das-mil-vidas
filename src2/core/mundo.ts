@@ -137,6 +137,9 @@ export function simularAno(s: Estado, ano: number): void {
       }
     }
   }
+  // Uma guerra ou invasão acaba quando um dos lados cai.
+  if (m.guerra && (ss[m.guerra.a].destruida || ss[m.guerra.b].destruida)) m.guerra = null;
+  if (m.invasao && m.invasao.resultado === null && (ss['setimo-vento'].destruida || ss['cla-mok'].destruida)) m.invasao.resultado = ss['setimo-vento'].destruida ? 'repelida' : 'saque';
   // Rivais cultivam em paralelo
   for (const r of m.rivais) {
     if (!r.vivo) continue;

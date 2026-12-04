@@ -83,6 +83,15 @@ function telaTitulo(): void {
   som.musica('titulo');
   const save = carregar(armazem);
   const l = ctx.legado;
+  // Uma vida que terminou com o app fechado ainda precisa entrar no legado.
+  if (save && !save.vivo && !save.marcas.includes('registrada-no-legado')) {
+    ctx.estado = save;
+    naTitulo = false;
+    save.cena = null;
+    save.combate = null;
+    telaFim();
+    return;
+  }
   app.innerHTML = `
     <div class="rolavel"><section class="tela titulo entra">
       <div class="logo"><h1>MURIM QUEST</h1><div class="selo">2.0 · TESTE</div><p>As Terras da Fenda</p></div>

@@ -80,5 +80,13 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Codex com 23 páginas (regiões, seitas, pessoas, bestas, mistérios)
 - [x] 17 conquistas
 
-## F10 — Polimento e balanceamento
-- [ ] Quando a 2.0 superar a 1.x: avisar o Andre para aprovar a troca (não trocar sozinho)
+## F10 — Polimento e balanceamento (feito)
+- [x] Bot estratégico (`sim2/estrategico.ts`) que joga como gente: mede ritmo dos reinos, lutas por diferença de reino e alcance dos finais
+- [x] Ritmo do cultivo: reino 1 aos ~19 anos, 2 aos ~27, 3 aos ~32, 4 aos ~38 (metade das vidas), 5 em ~5%
+- [x] Lutas: mesmo reino ~93% de vitória para quem joga bem, um reino acima ~24%, dois acima ~0%; inimigos um reino abaixo caem sem luta
+- [x] 5 inimigos de elite (reinos 3 a 5) que só aparecem quando o jogador está perto do nível deles
+- [x] Economia: mercado (remédio, pílula de Qi, manual raro) e doação à seita; a prata média no fim da vida caiu de ~1.300 para ~150
+- [x] Revisão de código independente: 10 bugs corrigidos (travamento com Qi negativo, botão de concluir durante animação, vida morta fora do legado, luta aberta com personagem morto, seita caída aceitando discípulos, guerra com seita destruída, causa de morte trocada, turno não salvo, toque duplo, saúde máxima defasada)
+- [x] Celular: qualidade 3D adaptativa (baixa resolução e partículas abaixo de ~38 fps) e vibração nos golpes recebidos
+- [ ] Testar num celular de verdade e jogar partidas humanas (críticas do Andre)
+- [x] **A 2.0 está pronta para o Andre avaliar e aprovar a troca pela 1.x.** Nada foi trocado.

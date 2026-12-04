@@ -1,7 +1,7 @@
 import { eventoAberto, resolverEvento } from '../core/eventos';
 import { escolherTecnica, REINOS, trilhaDe } from '../core/cultivo';
 import { tecnicaPorId, TRILHAS } from '../data/tecnicas';
-import { esc, type Ctx } from './comum';
+import { esc, travarToques, type Ctx } from './comum';
 import { som } from '../audio/som';
 
 let ultimoEventoSom = '';
@@ -78,6 +78,7 @@ export function cenaEvento(ctx: Ctx, app: HTMLElement): void {
   </section></div></div>`;
   app.querySelectorAll<HTMLButtonElement>('[data-opcao]').forEach((b) =>
     b.addEventListener('click', () => {
+      travarToques();
       const texto = resolverEvento(s, Number(b.dataset.opcao));
       if (texto === null) return;
       ctx.ultimo = texto;

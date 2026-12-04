@@ -104,7 +104,7 @@ export function treinar(s: Estado, alvo: Exclude<Atributo, 'presenca'>): Resulta
     s.saudeMax = calcularSaudeMax(s);
   }
   s.saude = Math.max(1, s.saude - 1);
-  if (alvo === 'fluxo') s.qi = Math.min(qiMax(s), s.qi + (4 + s.atributos.fluxo * 0.6) * m.treinoFluxo * bonusSeita);
+  if (alvo === 'fluxo') s.qi = Math.min(qiMax(s), s.qi + (3 + s.atributos.fluxo * 0.35) * m.treinoFluxo * bonusSeita);
   passar(s, 4);
   const subiu = Math.floor(s.atributos[alvo]) > antes;
   const texto = t.frase + (subiu ? ` Sente a diferença: ${alvo === 'corpo' ? 'Corpo' : alvo === 'fluxo' ? 'Fluxo' : 'Mente'} sobe.` : '');
@@ -159,9 +159,10 @@ export function explorar(s: Estado): Resultado {
     partes.push(`Achou ${prata} de prata escondida.`);
   }
   let luta = false;
-  if (chance(s.rng, Math.min(0.75, (0.15 + 0.18 * r.perigo) * m.perigo))) {
+  passar(s, 4);
+  if (s.vivo && chance(s.rng, Math.min(0.75, (0.15 + 0.18 * r.perigo) * m.perigo))) {
     const sorteio = sortearInimigo(s);
-    if (sorteio && sorteio.reino <= s.reino - 2) {
+    if (sorteio && sorteio.reino <= s.reino - 1) {
       const prata = inteiro(s.rng, sorteio.modelo.prata[0], sorteio.modelo.prata[1]);
       s.prata += prata;
       partes.push(`${sorteio.modelo.nome} cruza seu caminho e cai com um golpe só. Ameaças desse nível não são mais ameaças.${prata ? ` (+${prata} de prata)` : ''}`);
@@ -179,10 +180,15 @@ export function explorar(s: Estado): Resultado {
     const c = Math.round(6 * m.corrupcao);
     s.corrupcao += c;
     partes.push(`Respirou o Qi selvagem que sobe da Fenda (+${c} de corrupção).`);
+    if (s.corrupcao >= 100 && s.vivo) {
+      s.saude = 0;
+      s.causa = 'febre';
+      s.combate = null;
+      verificarMorte(s);
+    }
   }
   if (partes.length === 0) partes.push('Andou o mês inteiro e voltou só com os pés doendo.');
   if (luta) partes.push('Prepare-se para lutar.');
-  passar(s, 4);
   const texto = partes.join(' ');
   anotar(s, texto);
   return { ok: true, texto };
@@ -241,6 +247,7 @@ export function pedirEntrada(s: Estado): Resultado {
   if (!s.vivo) return { ok: false, texto: 'Tarde demais para pedir qualquer coisa.' };
   const seita = SEITAS.find((x) => x.regiao === s.regiao);
   if (!seita) return { ok: false, texto: 'Não há seita aqui.' };
+  if (s.mundo.seitas[seita.id]?.destruida) return { ok: false, texto: `${seita.nome}: não sobrou ninguém para aceitar discípulos.` };
   if (s.seita) return { ok: false, texto: `Você já faz parte ${seitaDe(s.seita)!.na.replace('n', 'd')} ${seitaDe(s.seita)!.nome}.` };
   const recusa = seita.recusa(s);
   passar(s, 4);
@@ -301,6 +308,57 @@ export function fundarSeita(s: Estado): Resultado {
   s.vivo = false;
   s.causa = 'final';
   const texto = 'Você para de perseguir a Fenda e funda a sua própria seita.';
+  anotar(s, texto);
+  return { ok: true, texto };
+}
+
+/** Mercado: onde a prata vira saúde, Qi, estudo ou influência. */
+export const MERCADO: Partial<Record<RegiaoId, ('remedio' | 'pilula' | 'manual')[]>> = {
+  baixio: ['remedio'],
+  cais: ['remedio', 'pilula'],
+  yeonseong: ['remedio', 'pilula', 'manual'],
+};
+export const PRECO = { remedio: 15, pilula: 40, manual: 90, doacao: 50 } as const;
+
+export function comprar(s: Estado, item: 'remedio' | 'pilula' | 'manual'): Resultado {
+  if (!s.vivo) return { ok: false, texto: 'Não há mais o que comprar.' };
+  if (!MERCADO[s.regiao]?.includes(item)) return { ok: false, texto: 'Ninguém vende isso aqui.' };
+  const preco = PRECO[item];
+  if (s.prata < preco) return { ok: false, texto: `Custa ${preco} de prata.` };
+  let texto = '';
+  if (item === 'remedio') {
+    s.saude = Math.min(s.saudeMax, s.saude + Math.ceil(s.saudeMax * 0.5));
+    texto = 'Um emplastro de raízes amargas e uma semana de cama. As feridas fecham pela metade.';
+  } else if (item === 'pilula') {
+    s.qi = Math.min(qiMax(s), s.qi + Math.round(qiMax(s) * 0.35));
+    const c = Math.round(3 * modsDe(s).corrupcao);
+    s.corrupcao += c;
+    texto = `Uma pílula vermelha com o selo dos Mok. O Qi sobe de uma vez, com um gosto de ferro no fundo da garganta (+${c} de corrupção).`;
+  } else {
+    const marca = `manual-${ano(s)}`;
+    if (s.marcas.includes(marca)) return { ok: false, texto: 'O livreiro só recebe um manual bom por ano. Volte no ano que vem.' };
+    s.marcas.push(marca);
+    s.atributos.mente = Math.round((s.atributos.mente + 1) * 100) / 100;
+    s.atributos.fluxo = Math.round((s.atributos.fluxo + 0.5) * 100) / 100;
+    texto = 'Um manual de respiração copiado à mão por algum discípulo que precisava de dinheiro. Vale cada moeda (Mente +1, Fluxo +0,5).';
+  }
+  s.prata -= preco;
+  passar(s, 1);
+  anotar(s, texto);
+  return { ok: true, texto };
+}
+
+/** Doação à própria seita: fortalece a seita no mundo e a sua posição nela. */
+export function doarSeita(s: Estado): Resultado {
+  const seita = seitaDe(s.seita);
+  if (!seita || s.regiao !== seita.regiao || s.mundo.seitas[seita.id]?.destruida) return { ok: false, texto: 'Só dá para doar na sede da sua seita.' };
+  if (s.prata < PRECO.doacao) return { ok: false, texto: `A doação mínima é de ${PRECO.doacao} de prata.` };
+  s.prata -= PRECO.doacao;
+  const e = s.mundo.seitas[seita.id];
+  if (e) e.poder = Math.min(100, e.poder + 6);
+  s.reputacao[seita.regiao] = Math.min(50, (s.reputacao[seita.regiao] ?? 0) + 4);
+  passar(s, 1);
+  const texto = `Você deixa ${PRECO.doacao} de prata no cofre ${seita.na.replace('n', 'd')} ${seita.nome}. Os anciãos passam a dizer o seu nome nas reuniões.`;
   anotar(s, texto);
   return { ok: true, texto };
 }

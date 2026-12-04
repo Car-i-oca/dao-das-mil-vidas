@@ -1,5 +1,15 @@
 # DEVLOG do Renascimento (Murim Quest 2.0)
 
+## 2026-12-04 — F10 (polimento e balanceamento)
+- **Bot estratégico** novo (`sim2/estrategico.ts`, 200 vidas): reino 1/2/3/4/5 aos 18,8/26,5/32,3/38,0/35,9 anos (92/92/91/51/5% das vidas); vitórias por diferença de reino: +0 93%, +1 24%, +2 0%; finais alcançados: Terceiro Golpe 20, Fundador 66, Anônimo 16 (Muralha e Rio Devolvido cobertos por testes; o bot escolhe o Terceiro Golpe quando pode).
+- **Balanceamento:** custo de meridiano cresce com o quadrado dos canais abertos e com o reino; Qi por meditação menor; primeiro rompimento pede 60% do Qi; inimigos mais fortes (ataque 8+15×reino); um reino abaixo cai sem luta; 5 inimigos de elite.
+- **Economia:** mercado (Baixio, Cais, Yeonseong) e doação à seita.
+- **Revisão de código independente:** 10 bugs corrigidos, 3 testes novos.
+- **Celular:** qualidade 3D adaptativa; vibração nos golpes recebidos.
+- **Revisor de texto:** a 5ª rodada (textos dos inimigos de elite e do mercado) não rodou porque o limite de uso do agente foi atingido; revisei esses textos manualmente.
+- **Comparação com a 1.x:** a 2.0 tem mais sistemas (cultivo, combate tático, mundo vivo, legado, 3D, áudio) e conteúdo comparável no Murim (30 eventos fixos + rivais, contra cerca de 40 na 1.x). O Xianxia continua só na 1.x. **Pronta para o Andre aprovar a troca; nada foi trocado.**
+- **Testes:** 45 · **Prints:** 27 telas × 4 tamanhos, 0 vazamentos, 0 erros · **Build:** `build2` OK, `build` da 1.x OK, TypeScript sem erros (o projeto não tem lint configurado).
+
 ## 2026-12-04 (madrugada seguinte, a pedido do Andre) — polimento de F1–F5 e F6 a F9
 - **Polimento:** encenação 3D das ações, dicas táticas no combate, concordância de gênero (inimigas, rivais, meridianos, seitas), tutorial da primeira vida, confirmação antes de abandonar uma vida.
 - **F6:** `core/mundo.ts` (simulação anual: Fenda, poder das seitas, guerra, invasão, quedas, 5 rivais em `data/rivais.ts`), memórias dos NPCs, notícias por região, descrições que mudam, aba Mundo. Save v3 com migração da v2.

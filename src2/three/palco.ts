@@ -163,8 +163,32 @@ export function criarPalco(alvo: HTMLElement): Palco {
   let auraT = 0;
   const peitoMundo = (p: Personagem) => p.peito.getWorldPosition(new THREE.Vector3());
 
+  // Qualidade adaptativa: se o celular não aguenta ~40 fps, baixa a resolução e corta partículas.
+  let qualidade = 2;
+  let somaDt = 0;
+  let quadros = 0;
+  const medir = (dtReal: number) => {
+    somaDt += dtReal;
+    quadros += 1;
+    if (somaDt < 2) return;
+    const fps = quadros / somaDt;
+    somaDt = 0;
+    quadros = 0;
+    if (fps < 38 && qualidade > 0) {
+      qualidade -= 1;
+      if (qualidade === 1) renderer.setPixelRatio(1);
+      else {
+        renderer.setPixelRatio(0.75);
+        geoQi.setDrawRange(0, Math.floor(N / 2));
+      }
+      ajustar();
+    }
+  };
+
   const quadro = () => {
-    const dt = Math.min(relogio.getDelta(), 0.05);
+    const dtReal = relogio.getDelta();
+    const dt = Math.min(dtReal, 0.05);
+    medir(dtReal);
     t += dt;
     for (let i = fila.length - 1; i >= 0; i--) {
       if (t >= fila[i].em) {

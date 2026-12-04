@@ -5,11 +5,11 @@ import { aleatorio, novoRng } from '../src2/core/rng';
 import { CHAVE_SAVE, carregar, desserializar, salvar, serializar, type Armazem } from '../src2/core/save';
 import { eventoAberto, eventosPossiveis, resolverEvento, sortearEvento } from '../src2/core/eventos';
 import { EVENTOS } from '../src2/data/eventos';
-import { abrirMeridiano, atualizarTecnicas, escolherTecnica, idadeVelhice, podeRomper, qiMax, romper, REINOS } from '../src2/core/cultivo';
+import { abrirMeridiano, custoMeridiano, atualizarTecnicas, escolherTecnica, idadeVelhice, podeRomper, qiMax, romper, REINOS } from '../src2/core/cultivo';
 import { concluirCombate, iniciarCombate, turno } from '../src2/core/combate';
 import { TECNICAS } from '../src2/data/tecnicas';
 import { simularAno } from '../src2/core/mundo';
-import { fundarSeita, podeFundar, passar } from '../src2/core/tempo';
+import { comprar, fundarSeita, podeFundar, passar } from '../src2/core/tempo';
 import { legadoVazio, opcoesHeranca, registrarVida } from '../src2/core/legado';
 import { FINAIS } from '../src2/data/finais';
 import { SEITAS } from '../src2/data/seitas';
@@ -224,8 +224,9 @@ teste('cultivo: abrir meridiano gasta Qi e só abre com Qi suficiente', () => {
   const s = criarPersonagem(base);
   assert.equal(abrirMeridiano(s, 0).ok, false);
   s.qi = 100;
+  const custo = custoMeridiano(s);
   abrirMeridiano(s, 0);
-  assert.equal(s.qi, 90);
+  assert.equal(s.qi, 100 - custo);
 });
 
 teste('cultivo: rompimento exige meridianos e Qi; ao romper, o reino muda o jogo', () => {
@@ -444,6 +445,48 @@ teste('save: versão 2 ganha um mundo ao carregar', () => {
   assert.equal(s.mundo.anoSimulado, 314);
   assert.equal(s.mundo.rivais.length, 5);
   assert.deepEqual(s.agenda, []);
+});
+
+teste('mercado: remédio cura, pílula dá Qi e corrompe, manual só um por ano', () => {
+  const s = criarPersonagem({ ...base, origem: 'mercador' });
+  s.prata = 500;
+  s.saude = 1;
+  assert.ok(comprar(s, 'remedio').ok);
+  assert.ok(s.saude > 1);
+  const c = s.corrupcao;
+  assert.ok(comprar(s, 'pilula').ok);
+  assert.ok(s.qi > 0 && s.corrupcao > c);
+  assert.ok(comprar(s, 'manual').ok);
+  assert.equal(comprar(s, 'manual').ok, false);
+  s.regiao = 'ohak';
+  assert.equal(comprar(s, 'remedio').ok, false);
+});
+
+teste('combate: inimigo sem Qi depois de Apagar a Chama não trava o jogo', () => {
+  const s = criarPersonagem(base);
+  s.reino = 4; s.seita = 'lamparina-fria'; s.tecnicas.push('apagar-chama'); s.qi = 300;
+  const c = iniciarCombate(s, 'gong-bi-ryeo', 3);
+  c.jogador.qi = 300; c.inimigo.aberto = 2; c.intencao = 'mil-degraus'; c.inimigo.qi = 8;
+  turno(s, 'apagar-chama');
+  assert.ok(c.inimigo.qi >= 0);
+  if (!c.fim) assert.equal(turno(s, 'guarda'), null);
+});
+
+teste('seita que caiu não aceita discípulos nem doações', () => {
+  const s = criarPersonagem(base);
+  s.regiao = 'lamparina'; s.atributos.fluxo = 20;
+  s.mundo.seitas['lamparina-fria'].destruida = true;
+  assert.equal(pedirEntrada(s).ok, false);
+  assert.equal(s.seita, null);
+});
+
+teste('explorar não abre luta com o personagem já morto', () => {
+  for (let i = 0; i < 20; i++) {
+    const s = criarPersonagem({ ...base, semente: 300 + i });
+    s.regiao = 'margens'; s.corrupcao = 99;
+    explorar(s);
+    assert.ok(s.vivo || s.combate === null);
+  }
 });
 
 console.log(`\n${n} testes passaram.`);

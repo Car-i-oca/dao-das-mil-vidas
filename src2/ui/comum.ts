@@ -45,3 +45,10 @@ export function tremer(forte = false): void {
 }
 
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+/** Depois de uma ação, ignora toques por um instante: evita que um toque duplo caia na tela seguinte. */
+export function travarToques(ms = 350): void {
+  const app = document.getElementById('app')!;
+  app.style.pointerEvents = 'none';
+  setTimeout(() => (app.style.pointerEvents = ''), ms);
+}

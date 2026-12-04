@@ -75,7 +75,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         <div style="height:8px"></div>
         ${
           fim
-            ? `<button class="botao primario" data-acao="concluir">${fim === 'vitoria' ? 'Vitória! Continuar' : fim === 'fuga' ? 'Fugiu. Continuar' : s.vivo ? 'Derrotado. Continuar' : 'Continuar'}</button>`
+            ? `<button class="botao primario" data-acao="concluir" ${animando ? 'disabled' : ''}>${fim === 'vitoria' ? 'Vitória! Continuar' : fim === 'fuga' ? 'Fugiu. Continuar' : s.vivo ? 'Derrotado. Continuar' : 'Continuar'}</button>`
             : `<div class="golpes">${minhas
                 .map((t) => {
                   const custo = custoQi(j, t);
@@ -104,12 +104,14 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         else {
           numero(app, String(g.dano), g.lado === 'jogador' ? 'jogador' : 'inimigo');
           tremer(pesado);
+          if (ctx.legado.efeitos && g.lado === 'inimigo') navigator.vibrate?.(pesado ? 80 : 30);
         }
       }, (atraso + (pesado ? 0.45 : 0.25)) * 1000);
       atraso += pesado ? 1 : 0.75;
     }
     setTimeout(() => {
       animando = false;
+      if (s.combate !== c) return;
       if (c.fim) {
         ctx.palco?.arenaFim(c.fim === 'vitoria' ? 'jogador' : c.fim === 'derrota' ? 'inimigo' : 'fuga');
         som.efeito(c.fim === 'vitoria' ? 'vitoria' : c.fim === 'derrota' ? 'derrota' : 'passo');
@@ -123,12 +125,14 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
     b.addEventListener('click', () => {
       if (animando) return;
       turno(s, b.dataset.tec!);
+      ctx.salvar();
       depois();
     }),
   );
   app.querySelector('[data-acao="fugir"]')?.addEventListener('click', () => {
     if (animando) return;
     fugir(s);
+    ctx.salvar();
     depois();
   });
   app.querySelector('[data-acao="concluir"]')?.addEventListener('click', () => {

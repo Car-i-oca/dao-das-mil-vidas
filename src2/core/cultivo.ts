@@ -45,7 +45,9 @@ export function qiMax(s: Estado): number {
 export const idadeVelhice = (s: Estado) => 55 + s.reino * 12;
 
 export function custoMeridiano(s: Estado): number {
-  return 10 + meridianosAbertos(s) * 5;
+  // Os primeiros canais abrem fácil; os últimos custam muito, e cada reino pesa mais.
+  const n = meridianosAbertos(s);
+  return Math.round(8 + n * n * 1.4 + s.reino * 6);
 }
 
 export function chanceMeridiano(s: Estado): number {
@@ -72,6 +74,9 @@ export function abrirMeridiano(s: Estado, indice: number): ResultadoCultivo {
   return { ok: true, texto: `O meridiano ${deMeridiano(indice)} resiste. O Qi volta queimando e você cospe sangue.` };
 }
 
+/** Qi necessário para tentar o rompimento: o primeiro pede pouco, os seguintes pedem o corpo cheio. */
+export const qiExigido = (s: Estado) => Math.floor(qiMax(s) * (s.reino === 0 ? 0.6 : 0.9));
+
 export function podeRomper(s: Estado): string | null {
   if (s.reino >= REINOS.length - 1) return 'Não há reino acima deste que alguém conheça.';
   const alvo = REINOS[s.reino + 1];
@@ -79,7 +84,8 @@ export function podeRomper(s: Estado): string | null {
   if (s.reino + 1 === 4 && s.corrupcao >= 50) return 'A Grande Circulação não passa por canais podres: a corrupção precisa estar abaixo de 50.';
   if (s.reino + 1 === 5 && !s.marcas.some((m) => m === 'sabe-do-leito' || m === 'pista-tratado' || m === 'segredo-abade'))
     return 'Ninguém rompe para o Vazio sem entender o que aconteceu no Duelo do Rio. Falta um segredo do mundo.';
-  if (s.qi < Math.floor(qiMax(s) * 0.9)) return `O Qi precisa estar quase cheio (${Math.floor(qiMax(s) * 0.9)}).`;
+  const exigido = qiExigido(s);
+  if (s.qi < exigido) return `O Qi precisa chegar a ${exigido} (${s.reino === 0 ? 'mais da metade' : 'quase cheio'}).`;
   return null;
 }
 

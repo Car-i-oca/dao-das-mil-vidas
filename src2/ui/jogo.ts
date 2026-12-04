@@ -1,8 +1,8 @@
 import { sortearEvento } from '../core/eventos';
 import {
-  chanceMeridiano, chanceRompimento, custoMeridiano, meridianosAbertos, MERIDIANOS, podeRomper, qiMax, REINOS, trilhaDe,
+  chanceMeridiano, chanceRompimento, custoMeridiano, meridianosAbertos, MERIDIANOS, podeRomper, qiExigido, qiMax, REINOS, trilhaDe,
 } from '../core/cultivo';
-import { acaoAbrirMeridiano, acaoPurificar, acaoRomper, ano, criarLacos, dataTexto, descansar, explorar, fundarSeita, idade, pedirEntrada, podeFundar, semanasViagem, trabalhar, treinar, viajar, type Resultado } from '../core/tempo';
+import { acaoAbrirMeridiano, acaoPurificar, acaoRomper, ano, comprar, doarSeita, MERCADO, PRECO, criarLacos, dataTexto, descansar, explorar, fundarSeita, idade, pedirEntrada, podeFundar, semanasViagem, trabalhar, treinar, viajar, type Resultado } from '../core/tempo';
 import { NOME_SEITA, noticiasDesde, resumoDe } from '../core/mundo';
 import { atualizarCodex } from '../core/legado';
 import { CODEX } from '../data/codex';
@@ -14,7 +14,7 @@ import { NOME_ATRIBUTO, type Atributo } from '../data/personagem';
 import { ORDEM_REGIOES, REGIOES, type RegiaoId } from '../data/regioes';
 import { TECNICAS, tecnicaPorId, TRILHAS } from '../data/tecnicas';
 import { nomeTipo } from './cenas';
-import { aviso, barra, esc, pct, type Ctx } from './comum';
+import { aviso, barra, esc, pct, travarToques, type Ctx } from './comum';
 
 const ICONES: Record<Ctx['aba'], string> = {
   jornada: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 20l6-14 4 8 3-5 5 11z"/></svg>',
@@ -82,6 +82,13 @@ function jornada(ctx: Ctx): string {
       <button class="botao" data-acao="descansar">Descansar<small>2 semanas</small></button>
       ${seitaAqui && !s.seita ? `<button class="botao primario" data-acao="seita">Pedir entrada<small>${esc(seitaAqui.nome)}</small></button>` : ''}
     </div>
+    ${
+      MERCADO[s.regiao] || (s.seita && seitaDe(s.seita)?.regiao === s.regiao)
+        ? `<div class="quadro"><h3>Mercado</h3><div class="grade">${(MERCADO[s.regiao] ?? [])
+            .map((i) => `<button class="botao" data-comprar="${i}" ${s.prata < PRECO[i] ? 'disabled' : ''}>${{ remedio: 'Remédio', pilula: 'Pílula de Qi', manual: 'Manual raro' }[i]}<small>${PRECO[i]} de prata · ${{ remedio: 'cura metade', pilula: '+Qi, um pouco de corrupção', manual: 'Mente e Fluxo, 1 por ano' }[i]}</small></button>`)
+            .join('')}${s.seita && seitaDe(s.seita)?.regiao === s.regiao ? `<button class="botao" data-acao="doar" ${s.prata < PRECO.doacao ? 'disabled' : ''}>Doar à seita<small>${PRECO.doacao} de prata · fortalece a seita</small></button>` : ''}</div></div>`
+        : ''
+    }
     ${mapa(ctx)}
     <div class="quadro"><h3>Estradas</h3><div class="opcoes">${rotas}</div></div>`;
 }
@@ -127,7 +134,7 @@ function cultivo(ctx: Ctx): string {
     </div>
     ${
       prox
-        ? `<div class="quadro"><h3>Rompimento</h3><p>Próximo: <b>${esc(prox.nome)}</b> (${prox.meridianos} meridianos e Qi quase cheio).</p>
+        ? `<div class="quadro"><h3>Rompimento</h3><p>Próximo: <b>${esc(prox.nome)}</b> (${prox.meridianos} meridianos e ${qiExigido(s)} de Qi).</p>
            <p class="dica">${motivo ? esc(motivo) : `Chance agora: ${pct(chanceRompimento(s))}.${s.reino + 1 >= 4 ? ' Falhar aqui pode matar.' : ''}${s.regiao === 'lamparina' ? ' A calma do mosteiro ajuda.' : s.regiao === 'margens' ? ' O Qi selvagem das Margens ajuda, mas corrompe.' : ''}`}</p>
            <button class="botao primario" data-acao="romper" ${motivo ? 'disabled' : ''}>Tentar romper</button></div>`
         : ''
@@ -210,6 +217,7 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
   document.documentElement.style.setProperty('--hud-h', `${hud.offsetHeight}px`);
 
   const agir = (r: Resultado, cena?: 'treinar' | 'meditar' | 'andar' | 'estudar') => {
+    travarToques();
     if (!r.ok) {
       aviso(r.texto, 'ruim');
       return;
@@ -259,6 +267,8 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
     ctx.render();
   });
   app.querySelector('[data-acao="fundar"]')?.addEventListener('click', () => agir(fundarSeita(s)));
+  app.querySelectorAll<HTMLButtonElement>('[data-comprar]').forEach((b) => b.addEventListener('click', () => agir(comprar(s, b.dataset.comprar as 'remedio' | 'pilula' | 'manual'))));
+  app.querySelector('[data-acao="doar"]')?.addEventListener('click', () => agir(doarSeita(s)));
   app.querySelector('[data-acao="explorar"]')?.addEventListener('click', () => agir(explorar(s), 'andar'));
   app.querySelector('[data-acao="lacos"]')?.addEventListener('click', () => agir(criarLacos(s)));
   app.querySelector('[data-acao="descansar"]')?.addEventListener('click', () => agir(descansar(s)));
