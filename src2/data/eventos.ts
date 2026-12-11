@@ -8,6 +8,7 @@ import { EVENTOS_MARGENS } from './eventos-margens';
 import { EVENTOS_LAMINA_LUA } from './eventos-lamina-lua';
 import { EVENTOS_VENTO_CIDADE } from './eventos-vento-cidade';
 import { EVENTOS_VOLTAS } from './eventos-voltas';
+import { EVENTOS_ECOS } from './eventos-ecos';
 
 export interface Opcao {
   texto: string;
@@ -943,6 +944,6 @@ const EVENTOS_BASE: Evento[] = [
 ];
 
 /** Todos os eventos fixos: o núcleo (este arquivo) e os lotes por região e arco. */
-export const EVENTOS: Evento[] = [...EVENTOS_BASE, ...EVENTOS_LAMPARINA, ...EVENTOS_MARGENS, ...EVENTOS_LAMINA_LUA, ...EVENTOS_VENTO_CIDADE, ...EVENTOS_VOLTAS];
+export const EVENTOS: Evento[] = [...EVENTOS_BASE, ...EVENTOS_LAMPARINA, ...EVENTOS_MARGENS, ...EVENTOS_LAMINA_LUA, ...EVENTOS_VENTO_CIDADE, ...EVENTOS_VOLTAS, ...EVENTOS_ECOS];
 
 export const eventoPorId = (id: string) => EVENTOS.find((e) => e.id === id);

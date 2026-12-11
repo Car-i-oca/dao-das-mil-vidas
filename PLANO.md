@@ -1,0 +1,76 @@
+# PLANO — Murim Quest 2.0 (turno da noite)
+
+Marcas gravadas e ainda sem evento que as leia (cada uma é uma consequência a escrever):
+- [ ] abrigou-a-peregrina
+- [ ] agulha-da-peregrina
+- [ ] ajudou-na-escadaria
+- [ ] aluno-do-abade
+- [ ] anotou-o-sermao
+- [ ] anotou-os-voluntarios
+- [ ] apoiou-o-khan
+- [ ] apresentado-a-ohak
+- [ ] bebeu-qi-selvagem
+- [ ] carta-ao-mestre-yeom
+- [ ] conhece-o-fornecedor
+- [ ] contou-ao-abade
+- [ ] contou-os-cavalos
+- [ ] contratou-o-rapaz
+- [ ] copiou-os-livros
+- [ ] cumpriu-vigilia
+- [ ] defendeu-yeonseong
+- [ ] deixou-a-chama
+- [ ] deixou-a-lamina
+- [ ] deixou-o-febril
+- [ ] derrubou-a-tigela
+- [ ] desenho-da-silhueta
+- [ ] divida-perdoada
+- [ ] enganou-o-cartografo
+- [ ] enganou-os-mok
+- [ ] entregou-o-fugitivo
+- [ ] entregou-yoo-seul
+- [ ] entrou-tarde-na-muralha
+- [ ] falou-com-o-eco
+- [ ] favor-de-harin
+- [ ] ficou-na-retaguarda
+- [ ] guardiao-da-chama
+- [ ] guiou-os-mok-ao-veio
+- [ ] jurou-ao-rio
+- [ ] leu-as-etiquetas
+- [ ] levou-os-livros
+- [ ] marcou-o-veio
+- [ ] na-primeira-linha
+- [ ] ouviu-o-tropeiro
+- [ ] ouviu-yoo-seul
+- [ ] pediu-a-paz
+- [ ] perguntou-a-dok
+- [ ] perguntou-sobre-a-muralha
+- [ ] poupou-o-ninho
+- [ ] presa-de-lobo
+- [ ] quebrou-o-ninho
+- [ ] quebrou-o-sino
+- [ ] questionou-yeom
+- [ ] receita-do-caldo
+- [ ] roubou-febril
+- [ ] roubou-na-confusao
+- [ ] roubou-na-feira
+- [ ] roubou-o-oleo
+- [ ] roubou-ovo-de-besta
+- [ ] sabe-do-veio
+- [ ] sabe-dos-planos-do-culto
+- [ ] salvo-conduto-de-yeonseong
+- [ ] salvou-do-incendio
+- [ ] saqueou-fronteira
+- [ ] semifinal-cem-laminas
+- [ ] serviu-pyo
+- [ ] tocou-a-silhueta
+- [ ] trapaceou-na-escadaria
+- [ ] vendeu-peixe-roxo
+- [ ] vendeu-trilhas-aos-mok
+- [ ] viu-a-muralha-de-fora
+- [ ] viu-o-ralo
+
+Outras tarefas
+- [ ] Segundo lote de ecos (Lamparina, Margens, Estepe)
+- [ ] Retornos extras de Yeonseong e da Estepe
+- [ ] Tela para rever o que o personagem já viveu
+- [ ] Testar fluidez do 3D em celular real (depende do Andre)
