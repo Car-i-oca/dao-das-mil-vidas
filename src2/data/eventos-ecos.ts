@@ -82,7 +82,7 @@ export const EVENTOS_ECOS: Evento[] = [
           passar(s, 1);
           atributo(s, 'mente', 0.6);
           reputacao(s, 'lamparina', 2);
-          return 'Vocês caminham uma semana sem trocar uma palavra. No portão, os monges levam o doente para dentro, e ela finalmente chora, de costas para você. Você aprende que há perguntas que só se respondem estando presente.';
+          return 'Vocês caminham uma semana sem trocar uma palavra. No portão, os monges levam o doente para dentro, e ela finalmente chora, de costas para você. Algumas perguntas só se respondem ficando ao lado de quem as faz.';
         },
       },
     ],
@@ -113,7 +113,7 @@ export const EVENTOS_ECOS: Evento[] = [
           corromper(s, 8);
           atributo(s, 'fluxo', 1.5);
           afeicao(s, 'dok', 4);
-          return 'A tigela está vazia, mas o fundo guarda um resto de brilho, e você o bebe com os dedos. O rio sobe por dentro, mais fácil dessa vez. Dok observa da borda da clareira, sem dizer uma palavra, e isso é a pior parte.';
+          return 'A tigela está vazia, mas o fundo guarda um resto de brilho, e você o bebe com os dedos. O rio sobe por dentro, mais fácil dessa vez. Dok observa da borda da clareira e não se aproxima, e isso é a pior parte.';
         },
       },
       {
@@ -140,7 +140,7 @@ export const EVENTOS_ECOS: Evento[] = [
       {
         texto: 'Lutar contra o primeiro e abrir caminho',
         efeito(s) {
-          iniciarCombate(s, 'rezador-lua', Math.max(2, s.reino), 'O irmão da frente puxa uma faca de osso. Os outros dois fecham a trilha atrás de você sem pressa.');
+          iniciarCombate(s, 'rezador-lua', Math.max(2, s.reino), 'O irmão da frente puxa uma faca de osso. Os outros dois fecham a trilha atrás de você.');
           return 'Você desloca o peso para o pé de trás e deixa a mão sobre a arma. Eles não correm: sabem que a trilha é deles.';
         },
       },
@@ -229,7 +229,7 @@ export const EVENTOS_ECOS: Evento[] = [
         texto: 'Fingir que não é com você e seguir andando',
         efeito(s) {
           reputacao(s, 'yeonseong', -4);
-          return 'Você corrige o passo e segue em frente. Atrás, a menina diz, em voz alta e clara: "Mamãe, ele fingiu que não ouviu." Na barraca de chá, alguém vira o rosto para você.';
+          return 'Você corrige o passo e segue em frente. Atrás, a menina diz, em voz alta e clara: "Vovó, ele fingiu que não ouviu." Na barraca de chá, alguém vira o rosto para você.';
         },
       },
       {
@@ -312,7 +312,7 @@ export const EVENTOS_ECOS: Evento[] = [
         efeito(s) {
           afeicao(s, 'pyo', -5);
           reputacao(s, 'cais', -4);
-          return 'Pyo ri sem alegria. "Todo mundo no Cais sabe que eu vendo informação. Essa é a graça." O cais inteiro fica sabendo, antes do anoitecer, que você tentou chantagear o velho e não conseguiu.';
+          return 'Pyo ri pelo nariz. "Todo mundo no Cais sabe que eu vendo informação. Essa é a graça." O cais inteiro fica sabendo, antes do anoitecer, que você tentou chantagear o velho e não conseguiu.';
         },
       },
     ],
@@ -351,6 +351,231 @@ export const EVENTOS_ECOS: Evento[] = [
           }
           afeicao(s, 'abade', -3);
           return 'O Abade olha você até o silêncio pesar. "Eu não perguntei o que você sabe. Perguntei o que você fez." Ele sai sem mais uma palavra, e a lamparina leva a luz junto.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'eco-lamparina-a-chama-pede-passagem',
+    regiao: 'lamparina',
+    titulo: 'A chama pede passagem',
+    condicao: (s) => tem(s, 'guardiao-da-chama') && passouTempo(s.semana),
+    texto: () =>
+      'Numa madrugada de vento, a lamparina do salão alto se inclina na direção da porta e fica assim, quase deitada, sem apagar. Os monges mais velhos acordam um por um e se juntam no corredor. O Abade olha para você: "Ela sempre te obedeceu. Hoje ela quer que você obedeça a ela."',
+    opcoes: [
+      {
+        texto: 'Seguir a chama pelo corredor até onde ela apontar',
+        efeito(s) {
+          passar(s, 1);
+          atributo(s, 'fluxo', 1);
+          s.corrupcao = Math.max(0, s.corrupcao - 4);
+          return 'A chama aponta a porta do porão, onde o barril de óleo sua uma gota roxa por baixo da tampa. Você a fecha direito, e a lamparina volta a se endireitar como quem suspira. Os monges não dizem nada, mas deixam o corredor um a um com a cabeça um pouco mais baixa.';
+        },
+      },
+      {
+        texto: 'Soprar sobre a chama para acalmá-la, como no ano da guarda',
+        efeito(s) {
+          if (teste(s, ['fluxo', 'mente'], 12)) {
+            atributo(s, 'mente', 1);
+            afeicao(s, 'abade', 2);
+            return 'O sopro sai preciso. A chama se endireita devagar e o Abade fecha os olhos por um instante, aliviado. "Alguns de nós não sabem mais fazer isso", ele diz.';
+          }
+          ferir(s, 4);
+          return 'A chama estala e cospe uma faísca roxa no seu pulso. Ela volta ao lugar, mas o recado ficou: você já não a conhece como conhecia.';
+        },
+      },
+      {
+        texto: 'Deixar o Abade decidir e ficar na porta',
+        efeito(s) {
+          atributo(s, 'presenca', 0.6);
+          afeicao(s, 'abade', 1);
+          return 'O Abade ajoelha diante da lamparina e fala com ela num tom que você nunca ouviu. A conversa dura a noite inteira. Pela manhã, ninguém conta o que foi dito, e você percebe que aquela conversa nunca foi sua.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'eco-lamparina-o-frasco-que-faltou',
+    regiao: 'lamparina',
+    titulo: 'O frasco que faltou',
+    condicao: (s) => tem(s, 'roubou-o-oleo') && passouTempo(s.semana),
+    texto: () =>
+      'Irmão Seo-dam espera você no pátio, com as mãos limpas e o rosto seco. "Faltou um frasco de óleo no inventário", diz, sem acusar. "O barril anda mais leve do que a conta. Eu sei quem é, e o Abade ainda não perguntou."',
+    opcoes: [
+      {
+        texto: 'Devolver o frasco e pedir desculpas',
+        efeito(s) {
+          afeicao(s, 'abade', 2);
+          reputacao(s, 'lamparina', 2);
+          atributo(s, 'mente', 0.6);
+          return 'Seo-dam pega o frasco, confere o nível e assente. "Eu falo ao Abade que o frasco estava no lugar errado." Não é bem uma mentira, e os dois sabem. Proteção assim só funciona para quem aceita ser protegido, e você aceitou.';
+        },
+      },
+      {
+        texto: 'Negar tudo e mudar de assunto',
+        efeito(s) {
+          afeicao(s, 'abade', -3);
+          reputacao(s, 'lamparina', -4);
+          return 'Seo-dam não insiste. Faz uma reverência curta e vai embora. No jantar, ninguém senta ao seu lado, e o Abade prova o caldo sem levantar os olhos do prato.';
+        },
+      },
+      {
+        texto: 'Pagar o valor do óleo com trabalho no porão',
+        efeito(s) {
+          passar(s, 3);
+          atributo(s, 'corpo', 0.8);
+          s.corrupcao = Math.max(0, s.corrupcao - 3);
+          reputacao(s, 'lamparina', 3);
+          return 'Três semanas carregando barris e limpando o chão do porão. Ninguém nunca fala do frasco, mas o óleo roxo deixa de aparecer nos seus sonhos, e Seo-dam passa a lhe oferecer o primeiro prato.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'eco-margens-o-eco-responde',
+    regiao: 'margens',
+    titulo: 'O eco responde',
+    condicao: (s) => tem(s, 'falou-com-o-eco') && passouTempo(s.semana),
+    texto: (s) =>
+      `Na beira do abismo, antes mesmo de você gritar, o eco diz "${s.nome}" em voz baixa, quase com carinho. Depois, uma frase que não é sua: "O terceiro golpe ainda não foi dado." Um caçador, a vinte passos, não escutou nada, mas treme com o ar.`,
+    opcoes: [
+      {
+        texto: 'Perguntar ao eco quem o ensinou a falar',
+        efeito(s) {
+          const c = corromper(s, 3);
+          atributo(s, 'mente', 1.2);
+          marcar(s, 'ouviu-o-terceiro-golpe');
+          return `A resposta chega fragmentada: "Dois... de costas... segurando." O resto vira vento. Você sai com mais perguntas do que veio e a corrupção sobe ${c} ponto${c === 1 ? '' : 's'}, mas nunca esteve tão perto do que o Abade guarda.`;
+        },
+      },
+      {
+        texto: 'Anotar a frase e ir embora sem responder',
+        efeito(s) {
+          atributo(s, 'mente', 0.8);
+          marcar(s, 'ouviu-o-terceiro-golpe');
+          return 'Você escreve a frase na palma da mão com carvão, de trás para frente, só por precaução. O caçador a vinte passos pergunta o que foi aquilo e você diz que foi o vento. Nenhum dos dois acredita.';
+        },
+      },
+      {
+        texto: 'Recuar e jurar nunca mais gritar perto do abismo',
+        efeito(s) {
+          s.qi += 8;
+          reputacao(s, 'margens', 2);
+          return 'O eco não insiste. Você recua com a respiração presa, e o caçador, que viu a sua cara, dá um tapinha no seu ombro e oferece o cantil. Do abismo, ninguém volta com tudo o que perguntou.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'eco-margens-a-filha-do-febril',
+    regiao: 'margens',
+    titulo: 'A filha do homem da colher',
+    condicao: (s) => tem(s, 'deixou-o-febril') && passouTempo(s.semana),
+    texto: () =>
+      'Uma moça magra sobe a trilha com uma colher de madeira entalhada na mão. "Meu pai cantava uma canção de ninar quando saiu de casa", diz. "Disseram que um viajante o viu nas Margens, andando em linha reta. Você foi o último a vê-lo?"',
+    opcoes: [
+      {
+        texto: 'Contar a verdade: você o deixou seguir e ouviu o fim',
+        efeito(s) {
+          atributo(s, 'presenca', 0.8);
+          reputacao(s, 'margens', 2);
+          marcar(s, 'contou-a-filha-do-febril');
+          return 'Ela escuta com a colher apertada na mão. Quando você termina, ela diz apenas: "Pelo menos ele andou sem medo." Pede que você a leve até a pedra de onde o pai caiu, e vocês passam o resto da tarde lá, em silêncio.';
+        },
+      },
+      {
+        texto: 'Dizer que ele foi levado à Lamparina Fria e está bem',
+        efeito(s) {
+          reputacao(s, 'margens', -3);
+          atributo(s, 'mente', 0.4);
+          return 'Ela sorri pela primeira vez, e você sente o sorriso como uma faca. Uma semana depois, ouve dizer que ela subiu a trilha até o mosteiro, e que no portão ninguém sabia de nenhum febril.';
+        },
+      },
+      {
+        texto: 'Oferecer-se para acompanhá-la na procura, sem prometer nada',
+        efeito(s) {
+          passar(s, 2);
+          atributo(s, 'corpo', 0.6);
+          reputacao(s, 'margens', 4);
+          return 'Vocês cruzam duas pontes de corda e três cristas antes de ela aceitar que a busca acabou. Você carrega a colher o resto do caminho, a pedido dela. "Alguém precisa guardar", diz.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'eco-estepe-o-silencio-depois-da-carga',
+    regiao: 'estepe',
+    titulo: 'O silêncio depois da carga',
+    condicao: (s) => (tem(s, 'ficou-na-retaguarda') || tem(s, 'na-primeira-linha')) && passouTempo(s.semana),
+    texto: (s) =>
+      tem(s, 'na-primeira-linha')
+        ? 'Uma viúva de cavaleiro para o cavalo na frente do seu. Ela não traz lança nem queixa. "Meu homem foi ao seu lado na colina", diz. "Disseram que você viu como ele caiu. Eu quero saber."'
+        : 'Uma viúva de cavaleiro para o cavalo na frente do seu. Ela não traz lança nem queixa. "Você ficou com os velhos e as crianças na carga", diz. "Eu estava lá. Quero saber o que você diria a meu filho, se ele perguntasse."',
+    opcoes: [
+      {
+        texto: 'Contar a verdade, sem enfeitar',
+        efeito(s) {
+          atributo(s, 'presenca', 0.8);
+          reputacao(s, 'estepe', 3);
+          return 'Você descreve a poeira, o galope e o momento. Ela escuta de olhos fechados e, no fim, agradece por não ouvir mentira. Antes de partir, amarra uma fita de crina no seu braço, como os cavaleiros fazem entre si.';
+        },
+      },
+      {
+        texto: 'Inventar um fim digno e bonito',
+        efeito(s) {
+          afeicao(s, 'khan', 1);
+          reputacao(s, 'estepe', 1);
+          atributo(s, 'mente', -0.3);
+          return 'A viúva chora de alívio, e você guarda para si o que de fato houve. Algo no seu estômago se contrai, e você descobre que a mentira bondosa também cobra juros.';
+        },
+      },
+      {
+        texto: 'Pagar a sela e a ração do primeiro ano do filho dela',
+        disponivel: (s) => s.prata >= 25,
+        exige: '25 de prata.',
+        efeito(s) {
+          s.prata -= 25;
+          reputacao(s, 'estepe', 6);
+          afeicao(s, 'khan', 2);
+          return 'Você paga a sela e a ração do primeiro ano. A viúva aceita sem fazer discurso. "Ele vai ter um cavalo bom e um nome para carregar", ela diz, e o khan, ao saber, bate a lança no chão três vezes quando você passa.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'eco-estepe-o-pedido-de-paz-volta',
+    regiao: 'estepe',
+    titulo: 'O vento que não era surdo',
+    condicao: (s) => tem(s, 'pediu-a-paz') && passouTempo(s.semana),
+    texto: () =>
+      'Um mensageiro de Yeonseong chega à tenda do khan com uma fita branca no braço, e o khan, para surpresa de todos, o recebe sentado. Quando o homem fala em paz, Tae Ma-seok vira devagar o rosto para você. "Foi você quem pediu primeiro", diz. "Venha ouvir as condições."',
+    opcoes: [
+      {
+        texto: 'Entrar na tenda e ajudar a redigir os termos',
+        efeito(s) {
+          passar(s, 2);
+          atributo(s, 'presenca', 1.2);
+          reputacao(s, 'estepe', 4);
+          reputacao(s, 'yeonseong', 6);
+          marcar(s, 'redigiu-a-paz');
+          return 'Duas semanas de tinta, chá e discussão. O khan cede em quase tudo menos na terra do sul, e a paz sai manca, mas sai. Ninguém comemora, e ao fim os dois lados guardam as lanças.';
+        },
+      },
+      {
+        texto: 'Avisar o khan de que o mensageiro pode estar mentindo',
+        efeito(s) {
+          afeicao(s, 'khan', 2);
+          atributo(s, 'mente', 0.8);
+          reputacao(s, 'yeonseong', -2);
+          return 'Tae Ma-seok sorri com um canto da boca. "Eu já tinha pensado nisso", diz, e manda o mensageiro esperar três dias sob guarda. A desconfiança dele fica na tenda, e você sai com a impressão de ter feito o que ele já esperava.';
+        },
+      },
+      {
+        texto: 'Recusar o papel e deixar o khan decidir sozinho',
+        efeito(s) {
+          afeicao(s, 'khan', -1);
+          atributo(s, 'mente', 0.4);
+          return 'O khan assente devagar. "Cada um carrega o peso que escolhe", diz, e o mensageiro é levado à tenda. Do lado de fora, o vento sopra do norte e você fica contando as lanças da fila até alguém voltar com a notícia.';
         },
       },
     ],
