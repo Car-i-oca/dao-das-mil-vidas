@@ -1,5 +1,5 @@
 import { afeicao, atributo, corromper, ferir, marcar, reputacao, tem, teste } from '../core/efeitos';
-import { passar } from '../core/tempo';
+import { ano, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
 import type { Evento } from './eventos';
 
@@ -81,6 +81,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
             atributo(s, 'mente', 1);
             reputacao(s, 'margens', 3);
             marcar(s, 'enganou-os-mok');
+            s.agenda.push({ ano: ano(s) + 3, id: 'eco-o-veio-de-mica' });
             return 'Você o leva a uma pedra comum, de brilho de mica, e fala com convicção do "cristal dos antigos". Ele mede, anota, agradece e parte. O veio verdadeiro continua seu e dos caçadores.';
           }
           afeicao(s, 'harin', -6);
@@ -123,6 +124,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         exige: '10 de prata.',
         efeito(s) {
           marcar(s, 'contratou-o-rapaz');
+          s.agenda.push({ ano: ano(s) + 2, id: 'eco-os-olhos-do-cais' });
           reputacao(s, 'cais', 5);
           s.prata -= 10;
           atributo(s, 'presenca', 0.7);
@@ -415,6 +417,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         exige: 'Não ter traído Harin.',
         efeito(s) {
           marcar(s, 'favor-de-harin');
+          s.agenda.push({ ano: ano(s) + 3, id: 'eco-a-caixa-de-harin' });
           afeicao(s, 'harin', 2);
           s.prata += 20;
           return 'Harin sorri com um canto da boca. "Sempre soube que você pensava a longo prazo." Ela conta vinte de prata na mesa, e nenhum dos dois volta ao assunto.';
@@ -473,6 +476,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         texto: 'Pedir ao escriturário uma carta de apresentação para a cidade',
         efeito(s) {
           marcar(s, 'salvo-conduto-de-yeonseong');
+          s.agenda.push({ ano: ano(s) + 2, id: 'eco-a-carta-no-portao' });
           reputacao(s, 'yeonseong', 4);
           return 'Ele escreve e carimba sem discutir: uma carta de apresentação que os guardas do portão leste de Yeonseong vão ler com atenção, para você e um cavalo.';
         },
@@ -500,6 +504,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         texto: 'Guardar a agulha junto do frasco roxo',
         efeito(s) {
           marcar(s, 'agulha-da-peregrina');
+          s.agenda.push({ ano: ano(s) + 3, id: 'eco-a-agulha-reconhecida' });
           reputacao(s, 'bambuzal', 4);
           atributo(s, 'mente', 0.6);
           return 'As duas peças ficam lado a lado numa caixa de madeira. Você passa a ser, entre os rezadores que ouvem falar da agulha, aquele que abrigou a fugitiva e não contou a ninguém.';

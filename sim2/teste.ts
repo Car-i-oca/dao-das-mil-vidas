@@ -373,6 +373,33 @@ teste('consequência agendada: denunciar a velha Gong traz ela de volta seis ano
   assert.equal(sortearEvento(s)?.id, 'gong-volta');
 });
 
+teste('ecos: cada marca que agenda um eco traz o eco de volta anos depois, na região certa', () => {
+  const ecos = EVENTOS.filter((e) => e.id.startsWith('eco-'));
+  assert.ok(ecos.length >= 17);
+  for (const eco of ecos) {
+    let achou = false;
+    for (const ev of EVENTOS) {
+      ev.opcoes.forEach((o, i) => { for (let k = 0; k < 12; k++) {
+        if (achou) return;
+        const s = criarPersonagem({ ...base, semente: 7 + i + 100 * k });
+        s.reino = 2; s.prata = 200; s.saude = s.saudeMax; s.atributos = { corpo: 8, fluxo: 8, mente: 8, presenca: 8 };
+        s.marcas.push('cavalo', 'fragmento-tratado', 'pista-tratado');
+        o.efeito(s);
+        if (!s.agenda.some((a) => a.id === eco.id)) continue;
+        achou = true;
+        s.combate = null; s.eventoPendente = null; s.vivo = true;
+        s.agenda = s.agenda.filter((a) => a.id === eco.id);
+        s.regiao = eco.regiao === 'qualquer' ? 'baixio' : eco.regiao;
+        assert.notEqual(sortearEvento(s)?.id, eco.id, `${eco.id} veio cedo demais`);
+        s.eventoPendente = null;
+        s.semana += 48 * 6;
+        assert.equal(sortearEvento(s)?.id, eco.id, `${eco.id} não voltou`);
+      } });
+    }
+    assert.ok(achou, `${eco.id} nunca é agendado`);
+  }
+});
+
 teste('história: o Tratado reunido leva ao Leito Sem Céu e a um final', () => {
   const s = criarPersonagem(base);
   s.marcas.push('metade-ryu', 'metade-bok');

@@ -277,6 +277,7 @@ export const EVENTOS_LAMINA_LUA: Evento[] = [
           reputacao(s, 'bambuzal', 4);
           afeicao(s, 'dok', 2);
           marcar(s, 'entregou-yoo-seul');
+          s.agenda.push({ ano: ano(s) + 5, id: 'eco-a-irma-que-voltou' });
           return 'Dois rezadores levam a irmã embora pelos braços, sem pressa. Dok faz um aceno de agradecimento a você. Você nunca mais vê Yoo-seul, e ninguém comenta o sumiço dela.';
         },
       },

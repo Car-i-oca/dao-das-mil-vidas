@@ -83,6 +83,16 @@ longos.forEach(({ e }, i) => {
   s1.eventoPendente = e.id;
   saves['evento' + i] = serializar(s1);
 });
+// ecos (lote 6): os 3 de texto mais longo; com E2E_ECOS=todos, todos eles
+const ecos = EVENTOS.filter((e) => e.id.startsWith('eco-'))
+  .map((e) => ({ e, tam: e.texto(avancado()).length + Math.max(...e.opcoes.map((o) => o.texto.length)) * 3 }))
+  .sort((a, b) => b.tam - a.tam);
+(process.env.E2E_ECOS === 'todos' ? ecos : ecos.slice(0, 3)).forEach(({ e }, i) => {
+  const s1 = avancado();
+  s1.regiao = e.regiao === 'qualquer' ? 'yeonseong' : e.regiao;
+  s1.eventoPendente = e.id;
+  saves['eco' + i] = serializar(s1);
+});
 const mundoVivo = avancado();
 for (let a = 1; a <= 12; a++) simularAno(mundoVivo, 312 + a);
 mundoVivo.npcs['ji-hu'] = -5;

@@ -110,6 +110,13 @@ const verificar = () => {
       await carregar(saves['evento' + i]);
       await shot('30-evento-longo-' + i);
     }
+    for (let i = 0; saves['eco' + i]; i++) {
+      await carregar(saves['eco' + i]);
+      await shot('31-eco-' + i);
+      await p.click('[data-opcao]:not([disabled])');
+      await p.waitForTimeout(400);
+      await shot('31-eco-' + i + '-resultado');
+    }
     await carregar(saves.leito);
     await shot('19-leito');
     await p.click('[data-opcao="2"]');

@@ -66,6 +66,7 @@ export const EVENTOS_MARGENS: Evento[] = [
           atributo(s, 'corpo', 0.7);
           reputacao(s, 'margens', 5);
           marcar(s, 'quebrou-o-ninho');
+          s.agenda.push({ ano: ano(s) + 2, id: 'eco-a-mae-do-ninho' });
           return 'Você esmaga as cascas com o calcanhar, uma a uma, e o Qi selvagem escorre pela pedra até sumir numa rachadura. Quando os caçadores souberem, vão pagar a sua aguardente por um ano.';
         },
       },
@@ -74,6 +75,7 @@ export const EVENTOS_MARGENS: Evento[] = [
         efeito(s) {
           atributo(s, 'mente', 0.6);
           marcar(s, 'poupou-o-ninho');
+          s.agenda.push({ ano: ano(s) + 4, id: 'eco-a-sombra-que-lembra' });
           return 'No caminho de volta, uma sombra enorme passa sobre você e segue seu rumo sem baixar o voo. Você começa a achar que uma fera poupada também sabe lembrar.';
         },
       },
@@ -228,6 +230,7 @@ export const EVENTOS_MARGENS: Evento[] = [
         texto: 'Deixar o homem seguir o próprio caminho',
         efeito(s) {
           marcar(s, 'deixou-o-febril');
+          s.agenda.push({ ano: ano(s) + 3, id: 'eco-o-irmao-do-febril' });
           return 'Você fica olhando até a figura sumir num dobrar de pedra. Depois, escuta o ruído seco, e não se vira.';
         },
       },
@@ -246,6 +249,7 @@ export const EVENTOS_MARGENS: Evento[] = [
           s.prata += 28;
           reputacao(s, 'yeonseong', 2);
           marcar(s, 'vendeu-trilhas-aos-mok');
+          s.agenda.push({ ano: ano(s) + 3, id: 'eco-as-trilhas-vendidas' });
           return 'Você descreve as trilhas, as pontes, o veio e as colunas. O cartógrafo anota tudo e paga em moedas e em silêncio.';
         },
       },
@@ -303,6 +307,7 @@ export const EVENTOS_MARGENS: Evento[] = [
         efeito(s) {
           atributo(s, 'mente', 1);
           marcar(s, 'desenho-da-silhueta');
+          s.agenda.push({ ano: ano(s) + 2, id: 'eco-o-desenho-e-o-abade' });
           return 'O traço sai tremido, mas fiel. Você guarda a folha na bolsa para um dia mostrar a quem entenda.';
         },
       },
@@ -357,6 +362,7 @@ export const EVENTOS_MARGENS: Evento[] = [
           s.prata -= 20;
           atributo(s, 'corpo', 0.8);
           marcar(s, 'presa-de-lobo');
+          s.agenda.push({ ano: ano(s) + 3, id: 'eco-a-nevoa-dos-lobos' });
           return 'A presa fica pendurada no seu pescoço, fria como uma moeda. Quando você a segura, o corpo parece lembrar como é correr com quatro patas.';
         },
       },
@@ -376,6 +382,7 @@ export const EVENTOS_MARGENS: Evento[] = [
           if (teste(s, ['presenca', 'mente'], 10)) {
             s.prata += 15;
             marcar(s, 'roubou-na-feira');
+            s.agenda.push({ ano: ano(s) + 2, id: 'eco-o-mercador-de-ossos' });
             return 'A garra some para dentro da manga com uma mão que parece ter vontade própria. Ninguém repara, e você vende a peça duas pedras adiante por quinze de prata.';
           }
           reputacao(s, 'margens', -6);

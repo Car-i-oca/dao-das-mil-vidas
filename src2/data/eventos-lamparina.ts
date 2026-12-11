@@ -155,6 +155,7 @@ export const EVENTOS_LAMPARINA: Evento[] = [
         texto: 'Pedir que o Abade ensine você a acalmar o Qi selvagem',
         efeito(s) {
           marcar(s, 'aluno-do-abade');
+          s.agenda.push({ ano: ano(s) + 3, id: 'eco-o-ritmo-da-chama' });
           passar(s, 2);
           atributo(s, 'mente', 1);
           afeicao(s, 'abade', 4);
@@ -324,6 +325,7 @@ export const EVENTOS_LAMPARINA: Evento[] = [
           s.prata += 25;
           reputacao(s, 'lamparina', -8);
           marcar(s, 'quebrou-o-sino');
+          s.agenda.push({ ano: ano(s) + 2, id: 'eco-a-nota-que-falta' });
           return 'O mercador de Yeonseong paga vinte e cinco de prata pela lasca azul, sem perguntar de onde veio. O sino de gelo, no inverno seguinte, toca uma nota a menos. Todo o mosteiro ouve a falta.';
         },
       },
@@ -340,6 +342,7 @@ export const EVENTOS_LAMPARINA: Evento[] = [
         texto: 'Pedir para aprender a receita',
         efeito(s) {
           marcar(s, 'receita-do-caldo');
+          s.agenda.push({ ano: ano(s) + 3, id: 'eco-o-caldo-no-baixio' });
           atributo(s, 'mente', 0.6);
           s.saude = Math.min(s.saudeMax, s.saude + 10);
           passar(s, 2);

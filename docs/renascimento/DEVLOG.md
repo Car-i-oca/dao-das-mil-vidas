@@ -1,5 +1,17 @@
 # DEVLOG do Renascimento (Murim Quest 2.0)
 
+## 2026-12-11 (execução semanal agendada) — F10: ecos de escolhas antigas
+- **Contexto:** a 2.0 já é o `main` desde 04/12. O prompt agendado ainda manda trabalhar em `renascimento` e nunca fazer merge em `main`; o `CLAUDE.md` manda trabalhar em `feat/...` e fazer merge no `main`. Para não arriscar nenhum dos dois, o trabalho ficou na branch `feat/ecos`, sem merge: o Andre decide se entra no `main` (que gera o APK).
+- **Feito:** lote 6 de eventos (`src2/data/eventos-ecos.ts`), com 17 "ecos": escolhas que antes só deixavam uma marca no personagem agora voltam de 1 a 5 anos depois, na região certa (a caixa lacrada de Harin, o rapaz do cais que vigia uma barcaça do Culto, a agulha da peregrina reconhecida no Bambuzal, o salvo-conduto no portão fechado de Yeonseong, a febre nas palafitas para quem aprendeu o caldo, o mercador de ossos roubado, os Mok descobrindo o veio de mica, o pedágio nas trilhas vendidas, o sino de gelo desafinado, a fera do ninho poupado que salva você e a mãe do ninho quebrado que caça você, os lobos da névoa e a presa, o desenho mostrado ao Abade, o febril acalmado no ritmo da chama, o irmão do febril abandonado, o cartaz em Yeonseong para quem saqueou a fronteira, e Yoo-seul de volta como sacerdotisa). Cada um é agendado na opção que deixa a marca e confere a marca antes de acontecer; algumas opções tiram a marca (vender a carta, devolver a agulha, queimar o desenho, jogar a presa).
+- **Testes:** 49 (novo: cada eco é agendado por alguma opção, não vem cedo e volta na região certa). Marcas que ninguém lia: de 77 para 61.
+- **Bot estratégico (200 vidas):** ritmo dos reinos e vitórias iguais ao de antes (mesmo reino 69%, um acima 21%); idade média na morte 65,0 (antes 65,9, dentro do ruído).
+- **Prints:** `saves-e2e.ts` inclui os 3 ecos mais longos (com `E2E_ECOS=todos`, os 17), e `telas.cjs` fotografa o evento e o resultado. Rodado com os 17 nos 4 tamanhos: 0 vazamentos, 0 erros de JS.
+- **Revisor separado:** corrigidos 1 caso de gênero do jogador, 3 promessas sem efeito (ferimentos não narrados, ameaça de Harin sem consequência), regências, 9 frases de efeito no fim, o recurso "alguém viu e conta a história" repetido 6 vezes, prêmios iguais de 45 de prata.
+- **Ambiente:** o `node_modules` do PC é do Windows; testes e build rodaram numa cópia Linux (`npm ci`) e os prints no navegador da nuvem.
+- **Faltou:** ainda há 61 marcas sem leitura; jogar no celular de verdade.
+- **Build:** `test2` 49 OK · `build` OK · estratégico 200 vidas OK.
+- **Consumo:** ~50 chamadas · ~720 linhas novas.
+
 ## 2026-12-04 — F10 (polimento e balanceamento)
 - **Bot estratégico** novo (`sim2/estrategico.ts`, 200 vidas): reino 1/2/3/4/5 aos 18,8/26,5/32,3/38,0/35,9 anos (92/92/91/51/5% das vidas); vitórias por diferença de reino: +0 93%, +1 24%, +2 0%; finais alcançados: Terceiro Golpe 20, Fundador 66, Anônimo 16 (Muralha e Rio Devolvido cobertos por testes; o bot escolhe o Terceiro Golpe quando pode).
 - **Balanceamento:** custo de meridiano cresce com o quadrado dos canais abertos e com o reino; Qi por meditação menor; primeiro rompimento pede 60% do Qi; inimigos mais fortes (ataque 8+15×reino); um reino abaixo cai sem luta; 5 inimigos de elite.
