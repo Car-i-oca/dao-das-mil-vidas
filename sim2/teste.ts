@@ -400,6 +400,22 @@ teste('ecos: cada marca que agenda um eco traz o eco de volta anos depois, na re
   }
 });
 
+teste('ecos: o febril só volta uma vez por vida (irmão ou filha, não os dois)', () => {
+  const irmao = EVENTOS.find((e) => e.id === 'eco-o-irmao-do-febril')!;
+  const filha = EVENTOS.find((e) => e.id === 'eco-margens-a-filha-do-febril')!;
+  const s = criarPersonagem(base);
+  s.marcas.push('deixou-o-febril');
+  s.semana = 200;
+  assert.ok(irmao.condicao!(s) && filha.condicao!(s));
+  filha.opcoes[0].efeito(s);
+  assert.ok(!irmao.condicao!(s) && !filha.condicao!(s), 'depois de um, o outro fecha');
+  const t = criarPersonagem(base);
+  t.marcas.push('deixou-o-febril');
+  t.semana = 200;
+  irmao.opcoes[0].efeito(t);
+  assert.ok(!filha.condicao!(t), 'o irmão fecha a filha');
+});
+
 teste('história: o Tratado reunido leva ao Leito Sem Céu e a um final', () => {
   const s = criarPersonagem(base);
   s.marcas.push('metade-ryu', 'metade-bok');
