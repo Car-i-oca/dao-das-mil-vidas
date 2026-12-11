@@ -374,7 +374,7 @@ teste('consequência agendada: denunciar a velha Gong traz ela de volta seis ano
 });
 
 teste('ecos: cada marca que agenda um eco traz o eco de volta anos depois, na região certa', () => {
-  const ecos = EVENTOS.filter((e) => e.id.startsWith('eco-'));
+  const ecos = EVENTOS.filter((e) => e.id.startsWith('eco-') && e.soAgenda);
   assert.ok(ecos.length >= 17);
   for (const eco of ecos) {
     let achou = false;

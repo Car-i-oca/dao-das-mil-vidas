@@ -102,3 +102,8 @@
 - **Prints:** `docs/renascimento/visual/` (antes/depois) e `visual/classes/` (as cinco classes).
 - **Limites:** o cavaleiro inimigo e o jogador da Lâmina usam o mesmo modelo (espelho); o jogo ficou maior (~7 MB de modelos no APK); o crédito é só uma linha no rodapé da tela de título.
 - **Build:** `test2` 48 OK · `build` OK · telas nos 4 tamanhos sem problema de layout · estratégico 200 vidas OK.
+
+## 2026-12-11 (turno da noite) — Ecos: marcas órfãs ganham evento
+- **Feito:** das 78 marcas que o jogo gravava e nenhum evento lia, 9 agora são lidas por eventos novos em `src2/data/eventos-ecos.ts` (Muralha jurada e recusada, a grande tigela e a traição ao Culto, a velha da feira, o arroz do inverno saqueado, a revanche de Eun-ho, o que Pyo vendeu, as cinzas do Tratado). Cada opção muda o estado e o teste que percorre todas as opções cobre os novos. **Texto novo para o Andre revisar.**
+- **Faltou:** ~65 marcas ainda sem leitura (lista em `PLANO.md`).
+- **Build:** `test2` 48 OK · `build` OK · estratégico 200 vidas OK (ritmo e combate iguais).
