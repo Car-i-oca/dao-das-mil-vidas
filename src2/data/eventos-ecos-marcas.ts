@@ -31,6 +31,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
       {
         texto: 'Dizer a verdade: ninguém sai inteiro, e ele deveria sair do círculo',
         efeito(s) {
+          marcar(s, 'disse-a-du-seok-o-preco');
           reputacao(s, 'ohak', -5);
           atributo(s, 'presenca', 0.8);
           return 'Du-seok empalidece mais ainda. "Se eu sair, outro entra no meu lugar", responde, e vai embora sem agradecer. Você fica pensando se falou para ajudá-lo ou para se sentir menos só.';
@@ -212,13 +213,14 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
     titulo: 'O arroz do inverno',
     condicao: (s) => tem(s, 'saqueou-no-incendio') && passouTempo(s.semana),
     texto: () =>
-      'Uma menina de cinco anos para na frente de você na rua, segurando a mão de uma mulher que mal consegue andar. "É ele", sussurra a menina, sem apontar. A mulher é a avó do armazém vizinho do fogo. Ela olha sua bolsa, não o seu rosto.',
+      'Uma menina de cinco anos para na frente de você na rua, segurando a mão de uma mulher que mal consegue andar. "Foi essa pessoa", sussurra a menina, sem apontar. A mulher é a avó do armazém vizinho do fogo. Ela olha sua bolsa, não o seu rosto.',
     opcoes: [
       {
         texto: 'Devolver parte da prata roubada',
         disponivel: (s) => s.prata >= 35,
         exige: '35 de prata.',
         efeito(s) {
+          marcar(s, 'devolveu-a-prata-da-avo');
           s.prata -= 35;
           reputacao(s, 'yeonseong', 6);
           atributo(s, 'presenca', 0.6);
@@ -328,6 +330,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
       {
         texto: 'Admitir que foi você, e que foi por medo',
         efeito(s) {
+          marcar(s, 'admitiu-as-cinzas');
           afeicao(s, 'abade', 3);
           atributo(s, 'mente', 1);
           return 'O Abade assente devagar. "Medo é honesto. O que me assusta é quem queima por certeza." Ele senta no chão de frente para você e passa a noite ensinando uma respiração que acalma o que o medo remexeu.';
@@ -344,6 +347,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
       {
         texto: 'Negar tudo e perguntar o que ele sabia sobre o Duelo do Rio',
         efeito(s) {
+          marcar(s, 'negou-as-cinzas');
           if (teste(s, ['mente', 'presenca'], 13)) {
             afeicao(s, 'abade', 1);
             atributo(s, 'mente', 1.2);
@@ -405,6 +409,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
       {
         texto: 'Devolver o frasco e pedir desculpas',
         efeito(s) {
+          marcar(s, 'devolveu-o-frasco');
           afeicao(s, 'abade', 2);
           reputacao(s, 'lamparina', 2);
           atributo(s, 'mente', 0.6);
@@ -414,6 +419,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
       {
         texto: 'Negar tudo e mudar de assunto',
         efeito(s) {
+          marcar(s, 'negou-o-frasco');
           afeicao(s, 'abade', -3);
           reputacao(s, 'lamparina', -4);
           return 'Seo-dam não insiste. Faz uma reverência curta e vai embora. No jantar, ninguém senta ao seu lado, e o Abade prova o caldo sem levantar os olhos do prato.';
@@ -422,6 +428,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
       {
         texto: 'Pagar o valor do óleo com trabalho no porão',
         efeito(s) {
+          marcar(s, 'pagou-o-oleo-no-porao');
           passar(s, 3);
           atributo(s, 'corpo', 0.8);
           s.corrupcao = Math.max(0, s.corrupcao - 3);
@@ -486,6 +493,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
       {
         texto: 'Dizer que ele foi levado à Lamparina Fria e está bem',
         efeito(s) {
+          marcar(s, 'mentiu-a-filha-do-febril');
           reputacao(s, 'margens', -3);
           atributo(s, 'mente', 0.4);
           return 'Ela sorri pela primeira vez, e você sente o sorriso como uma faca. Uma semana depois, ouve dizer que ela subiu a trilha até o mosteiro, e que no portão ninguém sabia de nenhum febril.';
@@ -515,6 +523,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
       {
         texto: 'Contar a verdade, sem enfeitar',
         efeito(s) {
+          marcar(s, 'contou-a-viuva-sem-enfeite');
           atributo(s, 'presenca', 0.8);
           reputacao(s, 'estepe', 3);
           return 'Você descreve a poeira, o galope e o momento. Ela escuta de olhos fechados e, no fim, agradece por não ouvir mentira. Antes de partir, amarra uma fita de crina no seu braço, como os cavaleiros fazem entre si.';
@@ -523,6 +532,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
       {
         texto: 'Inventar um fim digno e bonito',
         efeito(s) {
+          marcar(s, 'enfeitou-a-morte-para-a-viuva');
           afeicao(s, 'khan', 1);
           reputacao(s, 'estepe', 1);
           atributo(s, 'mente', -0.3);

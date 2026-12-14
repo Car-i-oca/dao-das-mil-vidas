@@ -1,5 +1,6 @@
 import type { Estado } from '../core/estado';
 import { RIVAIS } from './rivais';
+import { nomeDaAlcunha } from '../core/conduta';
 
 const NOMES_REINO = ['Corpo Mortal', 'Meridianos Despertos', 'Fluxo Contínuo', 'Núcleo Formado', 'Grande Circulação', 'Retorno ao Vazio'];
 const alcancou = (n: number) => (n === 0 ? 'nunca rompeu reino nenhum' : `chegou ao reino ${n}, ${NOMES_REINO[n]},`);
@@ -37,6 +38,8 @@ export function epilogo(s: Estado): string[] {
   if (tem(s, 'familia-ok')) linhas.push('A família Ok batizou três netos com o seu nome.');
   const amigos = RIVAIS.filter((r) => r.id !== 'eun-ho' && (s.npcs[r.id] ?? 0) >= 8).map((r) => r.nome);
   if (amigos.length) linhas.push(`${amigos.join(' e ')} ${amigos.length > 1 ? 'guardaram' : 'guardou'} sua memória como se guarda uma técnica rara.`);
+  const alc = nomeDaAlcunha(s);
+  if (alc) linhas.push(`Nas tavernas de Daeryun, o nome que ficou foi ${alc}.`);
   linhas.push(`A Fenda tinha ${Math.floor(s.mundo.fenda)}% da largura máxima no fim da sua vida.`);
   return linhas;
 }

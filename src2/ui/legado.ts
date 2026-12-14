@@ -15,7 +15,7 @@ export function telaLegado(ctx: Ctx, app: HTMLElement, voltar: () => void, aba: 
     corpo = l.vidas.length
       ? l.vidas
           .map(
-            (v, i) => `<div class="npc"><div><b>${esc(v.nome)}</b><div class="dica">${v.idade} anos · ${esc(REINOS[v.reino].nome)} · ${esc(TRILHAS[v.trilha as TrilhaId]?.nome ?? '')}</div></div><span class="humor">${i === 0 ? 'Última vida' : `Ano ${v.anoMorte}`}</span><p class="dica" style="grid-column:1/-1;margin:0">${v.final ? `Final: ${esc(finalPorId(v.final)?.titulo ?? v.final)}` : `Morreu ${esc(v.causa === 'combate' ? 'em combate' : v.causa === 'velhice' ? 'de velhice' : v.causa === 'febre' ? 'de febre de Qi' : v.causa === 'rompimento' ? 'num rompimento' : 'de ferimentos')}`} · ${v.vitorias} vitórias</p></div>`,
+            (v, i) => `<div class="npc"><div><b>${esc(v.nome)}</b>${v.alcunha ? `<div class="dica">${esc(v.alcunha)}</div>` : ''}<div class="dica">${v.idade} anos · ${esc(REINOS[v.reino].nome)} · ${esc(TRILHAS[v.trilha as TrilhaId]?.nome ?? '')}</div></div><span class="humor">${i === 0 ? 'Última vida' : `Ano ${v.anoMorte}`}</span><p class="dica" style="grid-column:1/-1;margin:0">${v.final ? `Final: ${esc(finalPorId(v.final)?.titulo ?? v.final)}` : `Morreu ${esc(v.causa === 'combate' ? 'em combate' : v.causa === 'velhice' ? 'de velhice' : v.causa === 'febre' ? 'de febre de Qi' : v.causa === 'rompimento' ? 'num rompimento' : 'de ferimentos')}`} · ${v.vitorias} vitórias</p></div>`,
           )
           .join('')
       : '<p class="dica">Nenhuma vida terminou ainda. Quando a primeira acabar, ela entra aqui, e a próxima pode herdar algo dela.</p>';

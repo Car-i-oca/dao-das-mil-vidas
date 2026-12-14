@@ -121,7 +121,7 @@ export const EVENTOS_VENTO_CIDADE: Evento[] = [
           atributo(s, 'presenca', 1);
           afeicao(s, 'khan', -1);
           s.agenda.push({ ano: ano(s) + 1, id: 'estepe-a-ultima-carga' });
-          return 'O khan olha você por muito tempo. "Pelo menos um tem a coragem de pedir", ele diz. Depois, devagar: "Peça ao vento, rapaz. Ele sempre foi surdo."';
+          return 'O khan olha você por muito tempo. "Pelo menos um tem a coragem de pedir", ele diz. Depois, devagar: "Peça ao vento, forasteiro. Ele sempre foi surdo."';
         },
       },
       {

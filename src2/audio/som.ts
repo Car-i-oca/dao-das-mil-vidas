@@ -2,7 +2,7 @@
  * Áudio do Murim Quest 2.0, todo sintetizado na hora com Web Audio (sem arquivos de terceiros):
  * trilha generativa por região (cítara dedilhada, flauta, bordão, tambores) e efeitos sonoros.
  */
-export type Tema = 'titulo' | 'baixio' | 'yeonseong' | 'ohak' | 'lamparina' | 'bambuzal' | 'estepe' | 'margens' | 'cais' | 'combate' | 'silencio';
+export type Tema = 'titulo' | 'baixio' | 'yeonseong' | 'ohak' | 'lamparina' | 'bambuzal' | 'estepe' | 'margens' | 'cais' | 'seoha' | 'cheolsan' | 'agulhas' | 'combate' | 'silencio';
 export type Efeito = 'clique' | 'golpe' | 'pesado' | 'defesa' | 'esquiva' | 'foco' | 'evento' | 'rompimento' | 'falha' | 'vitoria' | 'derrota' | 'passo';
 
 interface Clima {
@@ -28,6 +28,9 @@ const CLIMAS: Record<Exclude<Tema, 'silencio'>, Clima> = {
   estepe: { escala: [0, 3, 5, 7, 10], tonica: 52, bpm: 100, voz: 'flauta', tambor: 2, bordao: 0.4, densidade: 0.45 },
   margens: { escala: [0, 1, 5, 7, 8], tonica: 50, bpm: 58, voz: 'citara', tambor: 1, bordao: 0.8, densidade: 0.3 },
   cais: { escala: PENTA, tonica: 59, bpm: 84, voz: 'citara', tambor: 1, bordao: 0.3, densidade: 0.5 },
+  seoha: { escala: [0, 1, 5, 7, 10], tonica: 53, bpm: 54, voz: 'flauta', tambor: 0, bordao: 0.7, densidade: 0.25 },
+  cheolsan: { escala: MENOR, tonica: 48, bpm: 88, voz: 'citara', tambor: 2, bordao: 0.6, densidade: 0.4 },
+  agulhas: { escala: [0, 2, 4, 7, 11], tonica: 67, bpm: 56, voz: 'flauta', tambor: 0, bordao: 0.4, densidade: 0.3 },
   combate: { escala: MENOR, tonica: 52, bpm: 132, voz: 'citara', tambor: 2, bordao: 0.5, densidade: 0.7 },
 };
 

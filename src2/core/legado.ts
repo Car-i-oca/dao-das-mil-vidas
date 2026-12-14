@@ -3,6 +3,8 @@ import { tecnicaPorId } from '../data/tecnicas';
 import type { RegiaoId } from '../data/regioes';
 import type { Estado, Heranca } from './estado';
 import { trilhaDe } from './cultivo';
+import { nomeDaAlcunha } from './conduta';
+import { alcunhaPorId } from '../data/conduta';
 import { idade, ano } from './tempo';
 
 /** O que fica entre uma vida e outra: linhagem, codex, conquistas e preferências. */
@@ -21,6 +23,8 @@ export interface VidaPassada {
   regiao: RegiaoId;
   vitorias: number;
   seita: string | null;
+  /** Alcunha com que a vida terminou ("Mão Aberta do Baixio"). */
+  alcunha?: string;
 }
 
 export interface Legado {
@@ -46,6 +50,7 @@ export const CONQUISTAS: Conquista[] = [
   { id: 'primeiro-rompimento', titulo: 'O primeiro estalo', texto: 'Rompa para o primeiro reino.', check: (s) => s.reino >= 1 },
   { id: 'nucleo', titulo: 'Brasa abaixo do umbigo', texto: 'Chegue ao Núcleo Formado.', check: (s) => s.reino >= 3 },
   { id: 'vazio', titulo: 'Dentro do Qi', texto: 'Chegue ao Retorno ao Vazio.', check: (s) => s.reino >= 5 },
+  { id: 'nome-que-fica', titulo: 'O nome que fica', texto: 'Termine uma vida com uma alcunha de segundo nível.', check: (s) => (alcunhaPorId(s.alcunha)?.nivel ?? 0) >= 2 },
   { id: 'final-muralha', titulo: 'A Muralha', texto: 'Feche a Fenda.', check: (s) => s.final === 'muralha' },
   { id: 'final-rio', titulo: 'O Rio Devolvido', texto: 'Beba o rio que caiu.', check: (s) => s.final === 'rio-devolvido' },
   { id: 'final-golpe', titulo: 'O Terceiro Golpe', texto: 'Termine o Duelo do Rio.', check: (s) => s.final === 'terceiro-golpe' },
@@ -109,6 +114,7 @@ export function registrarVida(l: Legado, s: Estado): string[] {
     regiao: s.regiao,
     vitorias: s.vitorias,
     seita: s.seita ?? (s.marcas.find((m) => m.startsWith('membro-'))?.slice(7) ?? null),
+    alcunha: nomeDaAlcunha(s) ?? undefined,
   });
   if (l.vidas.length > 50) l.vidas.length = 50;
   atualizarCodex(l, s);

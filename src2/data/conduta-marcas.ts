@@ -1,0 +1,184 @@
+import type { PesoConduta } from './conduta';
+
+/**
+ * O peso de cada marca no perfil de conduta. Escrito à mão, lendo a escolha que deixa a marca.
+ * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
+ */
+export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  'abateu-a-divida': { piedade: 1 }, // pagou 25 de prata da dívida de Gi-tae sem ele pedir
+  'abrigou-a-peregrina': { piedade: 1 }, // deu a própria esteira à fugitiva do Culto
+  'abriu-a-caixa-de-harin': { palavra: -1 }, // abriu a caixa lacrada de Harin numa estalagem
+  'acusou-pyo-de-inventar': { palavra: -1 }, // disse à Irmandade que Pyo inventou o roubo das dezoito moedas
+  'admitiu-as-cinzas': { palavra: 1 }, // admitiu ao Abade que queimou o Tratado por medo
+  'admitiu-o-mapa-falso': { palavra: 1 }, // admitiu ao cartógrafo que o mapa era errado de propósito
+  'agulha-da-peregrina': { palavra: 1 }, // guardou a agulha e nunca contou da fugitiva
+  'ajudou-harin': { piedade: 1 }, // derrubou os cestos para Ha-rin fugir dos homens de preto
+  'ajudou-na-escadaria': { piedade: 1 }, // carregou um discípulo caído e invalidou a própria prova
+  'alimentou-o-cativo': { piedade: 1 }, // levou coalhada ao escriturário amarrado
+  'alimentou-o-menino': { piedade: 1 }, // deu comida quente ao menino do cais em vez de moeda
+  'aluno-do-abade': { caminho: 1 }, // pediu ao Abade para aprender a acalmar o Qi selvagem
+  'bebeu-a-grande-tigela': { caminho: -3 }, // bebeu a grande tigela diante do Culto inteiro
+  'bebeu-ate-o-fundo': { caminho: -1 }, // no primeiro gole do Bambuzal, bebeu até o fundo
+  'bebeu-lua': { caminho: -2 }, // bebeu a água da Fenda da tigela da Lua Afogada
+  'bebeu-qi-selvagem': { palavra: -1, caminho: -2 }, // abriu a caixa de Pyo e bebeu um frasco
+  'buscou-agua-da-fenda': { caminho: -1 }, // desceu a garganta para alimentar a chama com água da Fenda
+  'cobrou-para-os-mok': { piedade: -2 }, // cobrou as dívidas dos mineiros de porta em porta
+  'comprou-um-contrato': { piedade: 1 }, // quitou a dívida inteira da família Jo
+  'confessou-a-harin': { palavra: 2 }, // confessou a traição e devolveu a Harin a prata do tio
+  'confessou-a-nota-do-sino': { palavra: 2 }, // confessou ao Abade a lasca do sino e cumpriu a penitência
+  'confessou-o-atalho': { palavra: 2 }, // confessou o atalho e subiu os mil degraus de novo
+  'contou-a-filha-do-febril': { palavra: 2 }, // contou à filha que deixou o pai seguir para o abismo
+  'contou-a-han-sol': { palavra: 1 }, // disse à Lâmina que levou a caixa de Pyo, mesmo com Pyo ouvindo
+  'contou-a-viuva-sem-enfeite': { palavra: 1 }, // contou à viúva do cavaleiro o que viu, sem enfeitar
+  'contou-ao-abade': { palavra: 2, caminho: 1 }, // exigiu que o Abade soubesse do óleo roxo
+  'contou-ao-barqueiro': { palavra: 2 }, // contou ao irmão do febril que o deixou seguir para o abismo
+  'contou-ao-capitao': { palavra: 1 }, // contou ao capitão de Ohak tudo o que fez, sem esconder nada
+  'copiou-as-paredes': { palavra: -1 }, // copiou escondido as paredes sagradas das agulheiras
+  'copiou-os-livros': { palavra: 1 }, // cumpriu o encargo de Ha-rin copiando as contas do tio
+  'cumpriu-a-pena': { palavra: 2 }, // entregou-se pelo saque da fronteira e cumpriu dois meses de cela
+  'cumpriu-vigilia': { palavra: 1, caminho: 1 }, // cumpriu a vigília na borda da Fenda
+  'defendeu-o-lago': { palavra: 2 }, // ficou ao lado das agulheiras contra a barcaça da Lâmina
+  'deixou-o-febril': { piedade: -1 }, // deixou o febril andar até o abismo e não se virou
+  'denunciou-a-velha': { palavra: 1, piedade: -1 }, // chamou o fiscal contra a balança da velha
+  'denunciou-gong': { palavra: -2 }, // vendeu o segredo de Gong à Lâmina Serena por 30 de prata
+  'depos-ao-tribunal': { palavra: 1 }, // contou ao tribunal o que viu nas contas do tio dos Mok
+  'derrubou-a-tigela': { caminho: 3 }, // derrubou a grande tigela e fugiu do Culto
+  'devolveu-a-prata-da-avo': { palavra: 1 }, // devolveu à avó parte da prata do armazém
+  'devolveu-a-prata-de-dal-gu': { palavra: 2 }, // devolveu com juros a prata que tirou do caçador febril
+  'devolveu-as-dezoito-moedas': { palavra: 2 }, // confessou diante da Irmandade e devolveu as moedas de Gi-chan
+  'devolveu-o-frasco': { palavra: 2 }, // devolveu a Seo-dam o frasco de óleo roxo e pediu desculpas
+  'disse-a-du-seok-o-preco': { palavra: 1 }, // disse a Du-seok que ninguém sai inteiro da Muralha
+  'disse-a-verdade-no-portao': { palavra: 1 }, // disse ao guarda de Ohak o que queria ali, sem suborno
+  'enfeitou-a-morte-para-a-viuva': { palavra: -1 }, // inventou para a viúva do cavaleiro um fim bonito
+  'enganou-o-cartografo': { palavra: -1 }, // deu um mapa errado ao cartógrafo dos Mok
+  'enganou-os-mok': { palavra: -1 }, // levou o homem dos Mok a um veio falso
+  'ensinou-du-seok': { piedade: 1 }, // ensinou a respiração que poupa a vida na Muralha
+  'entregou-bo-ram': { piedade: -2, caminho: -1 }, // deixou o rezador levar o menino para o Culto
+  'entregou-o-fugitivo': { piedade: -1 }, // entregou o desertor de Ohak ao mensageiro
+  'entregou-yoo-seul': { piedade: -1 }, // entregou a irmã esvaziada aos anciões do Culto
+  'entrou-tarde-na-muralha': { caminho: 2 }, // pediu um lugar no círculo e pagou o preço da Muralha
+  'enxotou-o-menino': { piedade: -1 }, // mandou o menino do cais embora
+  'escoltou-chae-yeon': { piedade: 1 }, // escoltou a agulheira expulsa até o Baixio
+  'escondeu-o-fugitivo': { piedade: 1 }, // escondeu o desertor de Ohak no depósito de lenha
+  'explorou-os-velados': { piedade: -1 }, // mandou os Velados aos porões e pagou em pão
+  'expulsou-o-rezador': { caminho: 1 }, // expulsou o rezador do Culto da porta do templo
+  'falou-com-o-eco': { caminho: -1 }, // respondeu à voz do abismo de igual para igual
+  'ferro-com-veio-roxo': { caminho: -1 }, // comprou o lingote tocado pela Fenda
+  'ficou-na-retaguarda': { piedade: 1 }, // protegeu as famílias em vez de ir à carga
+  'fingiu-nao-saber-do-sino': { palavra: -1 }, // fingiu diante do Abade não saber da nota que falta
+  'fingiu-nao-ver': { piedade: 1 }, // pagou a mais à velha da balança viciada, de propósito
+  'fingiu-o-gole': { palavra: -1, caminho: 1 }, // enganou o Culto e cuspiu a água da Fenda
+  'fugiu-da-cheia': { piedade: -2 }, // subiu para o dique enquanto os vizinhos se afogavam
+  'guardiao-da-chama': { caminho: 2 }, // guardou a lamparina por um ano inteiro
+  'guiou-a-lamina': { palavra: -1 }, // guiou a barcaça de Ohak até as paredes das agulheiras
+  'guiou-os-mok-ao-veio': { palavra: -1, caminho: -1 }, // vendeu aos Mok o veio de cristal dos caçadores
+  'inimigo-da-lamina': { piedade: -2, caminho: -1 }, // caçou um discípulo da Lâmina para a oferenda
+  'inimigo-da-lua': { caminho: 2 }, // derrubou a tigela dos rezadores no Bambuzal
+  'inimigo-mok': { palavra: -1 }, // invadiu o cofre dos Mok
+  'interrogou-o-cativo': { piedade: -1 }, // arrancou do cativo as defesas da cidade com ameaça
+  'jurou-a-muralha': { palavra: 2, caminho: 3 }, // manteve a espada firme e deu anos de vida à Muralha
+  'jurou-ao-magistrado': { palavra: 1 }, // pagou a multa e jurou por escrito não cavalgar com a estepe
+  'jurou-ao-rio': { caminho: -2 }, // jurou diante do Culto beber o que fosse preciso
+  'jurou-peixe-seco': { palavra: -1 }, // jurou à Lâmina que a caixa de Pyo era de peixe seco
+  'lamina-de-veio-roxo': { caminho: -1 }, // mandou forjar a lâmina com o ferro da Fenda
+  'levou-a-caixa-de-harin-fechada': { palavra: 1 }, // levou a caixa de Harin até o Cais sem abrir
+  'levou-os-livros': { palavra: 1 }, // cumpriu o encargo de Ha-rin levando os livros do tio
+  'mandou-negar-as-assinaturas': { palavra: -1 }, // pediu aos mineiros que negassem as próprias assinaturas
+  'marcou-o-veio': { caminho: -1 }, // arrancou uma lasca do cristal de Qi selvagem para vender
+  'mentiu-a-filha-do-febril': { palavra: -1 }, // disse à filha que o pai estava bem na Lamparina Fria
+  'mentiu-ao-barqueiro': { palavra: -1 }, // disse ao barqueiro que o irmão morreu lutando
+  'na-primeira-linha': { palavra: 1 }, // cavalgou ao lado do khan na última carga
+  'negou-a-dal-gu': { palavra: -1 }, // disse ao caçador febril que ele confundia o rosto
+  'negou-a-garra': { palavra: -1 }, // negou à feira inteira o roubo da garra
+  'negou-a-harin': { palavra: -1 }, // negou a Harin, olhando nos olhos dela, que vendeu o aviso ao tio
+  'negou-as-cinzas': { palavra: -1 }, // negou ao Abade que queimou o Tratado
+  'negou-o-frasco': { palavra: -1 }, // negou a Seo-dam o frasco de óleo roxo que faltou
+  'pacificador': { palavra: 2, piedade: 2 }, // negociou a paz entre o khan e os Mok
+  'pagou-a-conta-do-bau': { palavra: 1, piedade: -1 }, // pagou aos Mok o baú queimado e fez valer as cópias dos contratos
+  'pagou-a-garra-em-dobro': { palavra: 2 }, // pagou ao mercador de ossos o dobro da garra roubada
+  'pagou-a-promessa-em-dobro': { palavra: 1 }, // voltou ao Bambuzal e pagou em dobro a promessa quebrada
+  'pagou-o-arroz-da-avo': { palavra: 2, piedade: 1 }, // devolveu à avó o arroz do inverno que saqueou no incêndio
+  'pagou-o-oleo-no-porao': { palavra: 1 }, // pagou o óleo roubado com três semanas de trabalho no porão
+  'pagou-o-ovo-a-viuva': { palavra: 1 }, // pagou à viúva da loja os 55 de prata do ovo de besta
+  'pagou-os-meses-de-mica': { palavra: 1 }, // pagou aos Mok os três meses de mineiros no veio falso
+  'pediu-a-paz': { piedade: 1 }, // pediu ao khan uma embaixada de paz antes da carga
+  'perguntou-a-dok': { palavra: 1 }, // perguntou em voz alta o que acontece com quem não aguenta
+  'poupou-o-ninho': { piedade: 1 }, // deixou os ovos da besta em paz
+  'prometeu-nao-voltar-ao-bambuzal': { palavra: 1 }, // pagou a conta do traidor e deu a palavra
+  'provou-a-balanca': { palavra: 1 }, // mostrou a balança viciada sem humilhar a velha
+  'quebrou-o-ninho': { caminho: 1 }, // esmagou os ovos de besta antes de o Qi selvagem nascer
+  'quebrou-o-silencio': { piedade: -1 }, // insultou o monge até ele quebrar o voto
+  'quebrou-o-sino': { palavra: -1, caminho: -1 }, // vendeu uma lasca do sino sagrado do mosteiro
+  'queimou-a-copia': { palavra: 2 }, // recusou 60 de prata dos Mok e devolveu as cinzas ao lago
+  'queimou-os-contratos': { piedade: 2 }, // queimou o baú das dívidas dos mineiros
+  'queimou-tratado': { caminho: 1 }, // queimou as duas metades do Tratado da Fenda
+  'questionou-yeom': { palavra: 1 }, // perguntou em público quanto a Muralha custa
+  'quitou-gi-tae': { piedade: 2 }, // vendeu a lâmina para quitar a dívida de três gerações de Gi-tae
+  'recusou-a-muralha': { palavra: -2 }, // ofereceu a espada e cortou o fio na hora do preço
+  'redigiu-a-paz': { palavra: 1, piedade: 1 }, // ajudou a escrever a paz que o khan aceitou
+  'roubou-febril': { palavra: -1, piedade: -1 }, // revirou a bolsa do caçador febril
+  'roubou-na-confusao': { palavra: -1 }, // roubou o armazém enquanto o cais salvava a barcaça
+  'roubou-na-feira': { palavra: -1 }, // roubou uma garra na feira de ossos
+  'roubou-o-oleo': { palavra: -1, caminho: -1 }, // encheu um frasco do óleo roxo e bebeu escondido
+  'roubou-ovo-de-besta': { caminho: -1 }, // levou um ovo de besta da Fenda para vender
+  'sabe-do-veio': { caminho: 1 }, // anotou o veio de cristal e seguiu sem tocar no Qi selvagem
+  'sabe-dos-planos-do-culto': { piedade: -1 }, // interrogou a peregrina em lágrimas
+  'salvou-bo-ram': { piedade: 2, caminho: 1 }, // segurou Bo-ram na febre sem a tigela do Culto
+  'salvou-cacador': { piedade: 1 }, // correu pela ponte e puxou o caçador
+  'salvou-do-incendio': { piedade: 2 }, // subiu a escada em chamas pela menina
+  'salvou-febril': { piedade: 1 }, // arrombou o portão para abrigar o caçador febril
+  'salvou-gong': { piedade: 1 }, // correu na cheia até a casa da velha Gong
+  'salvou-ok': { piedade: 2 }, // nadou na cheia e tirou as crianças dos Ok do telhado
+  'salvou-yoo-seul': { piedade: 1 }, // passou a noite segurando a irmã esvaziada
+  'saqueou-fronteira': { piedade: -3 }, // cavalgou no saque da vila de fronteira
+  'saqueou-no-incendio': { piedade: -2 }, // saqueou o armazém vizinho durante o incêndio
+  'saqueou-yeonseong': { piedade: -3 }, // entrou em Yeonseong com o Sétimo Vento
+  'segurou-a-chama': { caminho: 2 }, // deu o próprio Qi à chama até desmaiar
+  'serviu-pyo': { palavra: 1 }, // levou a caixa de Pyo sem abrir
+  'soltou-o-cativo': { piedade: 1 }, // cortou as cordas do cativo de madrugada
+  'subornou-o-guarda': { palavra: -1 }, // pagou o guarda de Ohak para passar sem perguntas
+  'tirou-os-soterrados': { piedade: 2 }, // cavou dois dias e tirou os mineiros da galeria
+  'traiu-o-culto': { palavra: -2, caminho: 2 }, // fingiu devoção e vendeu o ritual à Lâmina Serena
+  'traiu-o-vento': { palavra: -2, piedade: 1 }, // avisou Yeonseong e quebrou o juramento do vento
+  'trapaceou-na-escadaria': { palavra: -1 }, // cortou caminho na prova dos mil degraus
+  'vendeu-a-copia': { palavra: -2 }, // vendeu ao Clã Mok o segredo copiado das agulheiras
+  'vendeu-a-harin': { palavra: -2 }, // contou ao tio que Ha-rin desconfiava, por 40 de prata
+  'vendeu-peixe-roxo': { piedade: -2 }, // revendeu peixe da Fenda aos febris
+  'vendeu-trilhas-aos-mok': { palavra: -1 }, // vendeu aos Mok as trilhas dos caçadores
+  'voluntario-da-muralha': { palavra: 1, caminho: 1 }, // deu um passo à frente e ofereceu a espada
+  // Marcas das opções extras
+  'levou-a-caixa-sem-lacre': { palavra: 1 }, // opção extra (traço ou alcunha)
+  'fiador-dos-tak': { palavra: 1, piedade: 1 }, // opção extra (traço ou alcunha)
+  'copiou-os-canais-sob-palavra': { palavra: 1 }, // opção extra (traço ou alcunha)
+  'selou-harin-e-pyo': { palavra: 1 }, // opção extra (traço ou alcunha)
+  'vendeu-mapa-falso-a-yang': { palavra: -2 }, // opção extra (traço ou alcunha)
+  'cobrou-silencio-na-feira': { palavra: -1 }, // opção extra (traço ou alcunha)
+  'mentiu-pelo-abade': { palavra: -1, piedade: 1 }, // opção extra (traço ou alcunha)
+  'levou-a-tigela-de-prata': { palavra: -2 }, // opção extra (traço ou alcunha)
+  'o-baixio-cozinhou-junto': { piedade: 1 }, // opção extra (traço ou alcunha)
+  'a-irmandade-puxou-junto': { piedade: 1 }, // opção extra (traço ou alcunha)
+  'os-porretes-baixaram': { piedade: -1 }, // opção extra (traço ou alcunha)
+  'assustou-o-menino': { piedade: -1 }, // opção extra (traço ou alcunha)
+  'modelo-das-agulheiras': { caminho: 1 }, // opção extra (traço ou alcunha)
+  'o-pulso-abriu-ohak': { caminho: 1 }, // opção extra (traço ou alcunha)
+  'a-chuva-nao-entrou': { caminho: 1 }, // opção extra (traço ou alcunha)
+  'provou-o-qi-ao-culto': { caminho: -2 }, // opção extra (traço ou alcunha)
+  'isca-da-fenda': { caminho: -1 }, // opção extra (traço ou alcunha)
+  'comeu-tres-peixes-roxos': { caminho: -1 }, // opção extra (traço ou alcunha)
+  'mandou-no-culto': { caminho: -1 }, // opção extra (traço ou alcunha)
+  'abriu-a-comporta': { piedade: 1 }, // opção extra (traço ou alcunha)
+  'derramou-os-frascos': { caminho: 1 }, // opção extra (traço ou alcunha)
+  'envenenou-o-capataz': { piedade: -1, palavra: -1 }, // opção extra (traço ou alcunha)
+  'bebeu-a-febre-do-cacador': { caminho: -1, piedade: 1 }, // opção extra (traço ou alcunha)
+  'espiou-ohak-na-nevoa': { palavra: -1 }, // opção extra (traço ou alcunha)
+  'assustou-a-velha-da-balanca': { piedade: -1 }, // opção extra (traço ou alcunha)
+  'levou-da-on-ao-templo': { piedade: 1 }, // opção extra (traço ou alcunha)
+  'achou-o-livro-verdadeiro': { palavra: 1 }, // opção extra (traço ou alcunha)
+  'despistou-o-mensageiro': { piedade: 1, palavra: -1 }, // opção extra (traço ou alcunha)
+  'farejou-a-emboscada': { palavra: 1 }, // opção extra (traço ou alcunha)
+  'apagou-o-lingote': { piedade: 1 }, // opção extra (traço ou alcunha)
+  'decorou-a-vassoura': { caminho: 1 }, // opção extra (traço ou alcunha)
+  'segurou-os-febris': { piedade: 1 }, // opção extra (traço ou alcunha)
+  'achou-a-capita': { piedade: 1 }, // opção extra (traço ou alcunha)
+  'caldo-de-berco': { caminho: 1 }, // opção extra (traço ou alcunha)
+};

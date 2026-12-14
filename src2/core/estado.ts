@@ -1,10 +1,11 @@
 import { DEFEITOS, MODS_NEUTROS, ORIGENS, TALENTOS, type Atributo, type Mods, type Traco } from '../data/personagem';
 import type { RegiaoId } from '../data/regioes';
+import { alcunhaPorId } from '../data/conduta';
 import { novoRng, type Rng } from './rng';
 import type { Combate } from './combate';
 import { mundoInicial, type Mundo } from './mundo';
 
-export const VERSAO_SAVE = 4;
+export const VERSAO_SAVE = 6;
 export const IDADE_INICIAL = 15;
 
 export interface Estado {
@@ -26,6 +27,10 @@ export interface Estado {
   desgaste: number;
   corrupcao: number;
   marcas: string[];
+  /** Semana em que cada marca foi feita (saves antigos não têm: contam como "há muito tempo"). */
+  quando: Record<string, number>;
+  /** Alcunha que o mundo deu ao jogador (id de ALCUNHAS), ou null. */
+  alcunha: string | null;
   /** Reputação por região (0–50): abre portas e melhora o trabalho. */
   reputacao: Partial<Record<RegiaoId, number>>;
   diario: string[];
@@ -140,6 +145,8 @@ export function criarPersonagem(e: Escolhas): Estado {
     mundo: mundoInicial(312),
     memorias: {},
     agenda: [],
+    quando: {},
+    alcunha: null,
     vivo: true,
     rng: novoRng(e.semente),
   };
@@ -162,7 +169,8 @@ export function criarPersonagem(e: Escolhas): Estado {
 export function modsDe(s: Estado): Mods {
   const m: Mods = { ...MODS_NEUTROS };
   const origem = ORIGENS.find((o) => o.id === s.origem);
-  const fontes = [origem?.mods ?? {}, ...[...s.talentos, s.defeito].map((id) => acharTraco(id)?.mods ?? {})];
+  // A alcunha também pesa: o que o mundo diz de você muda o que ele oferece.
+  const fontes = [origem?.mods ?? {}, ...[...s.talentos, s.defeito].map((id) => acharTraco(id)?.mods ?? {}), alcunhaPorId(s.alcunha)?.mods ?? {}];
   for (const f of fontes) {
     for (const [k, v] of Object.entries(f) as [keyof Mods, number | boolean][]) {
       if (k === 'medoAgua') m.medoAgua = m.medoAgua || Boolean(v);

@@ -390,6 +390,7 @@ export const EVENTOS_LAMINA_LUA: Evento[] = [
       {
         texto: 'Dizer a verdade: quer ver como se treina na Lâmina',
         efeito(s) {
+          marcar(s, 'disse-a-verdade-no-portao');
           s.agenda.push({ ano: ano(s) + 3, id: 'ohak-o-guarda-agora-capitao' });
           reputacao(s, 'ohak', 3);
           atributo(s, 'mente', 0.3);

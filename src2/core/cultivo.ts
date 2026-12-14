@@ -1,7 +1,7 @@
 import { TECNICAS, TRILHAS, type TrilhaId } from '../data/tecnicas';
 import { calcularSaudeMax, type Estado } from './estado';
 import { aleatorio, chance, escolher } from './rng';
-import { corromper } from './efeitos';
+import { corromper, marcar } from './efeitos';
 
 export interface Reino {
   nome: string;
@@ -75,6 +75,9 @@ export function abrirMeridiano(s: Estado, indice: number): ResultadoCultivo {
 }
 
 /** Qi necessário para tentar o rompimento: o primeiro pede pouco, os seguintes pedem o corpo cheio. */
+/** Anos mínimos no reino 4 antes de tentar o 5. */
+export const ANOS_NA_CIRCULACAO = 5;
+
 export const qiExigido = (s: Estado) => Math.floor(qiMax(s) * (s.reino === 0 ? 0.6 : 0.9));
 
 export function podeRomper(s: Estado): string | null {
@@ -84,6 +87,12 @@ export function podeRomper(s: Estado): string | null {
   if (s.reino + 1 === 4 && s.corrupcao >= 50) return 'A Grande Circulação não passa por canais podres: a corrupção precisa estar abaixo de 50.';
   if (s.reino + 1 === 5 && !s.marcas.some((m) => m === 'sabe-do-leito' || m === 'pista-tratado' || m === 'segredo-abade'))
     return 'Ninguém rompe para o Vazio sem entender o que aconteceu no Duelo do Rio. Falta um segredo do mundo.';
+  if (s.reino + 1 === 5) {
+    // Cada reino é uma fase da vida: a Grande Circulação precisa girar pelo corpo por anos antes do Vazio.
+    const desde = s.quando['chegou-reino-4'];
+    const falta = desde === undefined ? 0 : Math.ceil((ANOS_NA_CIRCULACAO * 48 - (s.semana - desde)) / 48);
+    if (falta > 0) return `A Grande Circulação ainda não deu a volta no corpo. Faltam ${falta} ${falta === 1 ? 'ano' : 'anos'} nesse reino antes de tentar o Vazio.`;
+  }
   const exigido = qiExigido(s);
   if (s.qi < exigido) return `O Qi precisa chegar a ${exigido} (${s.reino === 0 ? 'mais da metade' : 'quase cheio'}).`;
   return null;
@@ -94,6 +103,8 @@ export function chanceRompimento(s: Estado): number {
   let c = alvo.chance + Math.min(0.12, s.atributos.fluxo * 0.005) + Math.min(0.06, s.atributos.mente * 0.003) - s.corrupcao / 150 - meridianosCorrompidos(s) * 0.05;
   if (s.regiao === 'lamparina') c += 0.1;
   if (s.regiao === 'margens') c += 0.15;
+  // A água parada do Lago ajuda a assentar o Qi até o Núcleo; dali para cima, o corpo pede mais do que calma.
+  if (s.regiao === 'agulhas' && s.reino + 1 <= 3) c += 0.08;
   if (s.talentos.includes('meridianos-largos')) c += 0.05;
   return Math.max(0.03, Math.min(0.95, c));
 }
@@ -107,6 +118,7 @@ export function romper(s: Estado): ResultadoCultivo {
   if (s.regiao === 'margens') corromper(s, 10);
   if (sucesso) {
     s.reino += 1;
+    marcar(s, `chegou-reino-${s.reino}`);
     for (const k of ['corpo', 'fluxo', 'mente'] as const) s.atributos[k] = Math.round((s.atributos[k] + 2) * 100) / 100;
     s.saudeMax = calcularSaudeMax(s);
     s.saude = s.saudeMax;

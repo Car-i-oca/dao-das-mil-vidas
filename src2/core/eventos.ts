@@ -1,5 +1,7 @@
 import { EVENTOS, eventoPorId as eventoFixo, type Evento } from '../data/eventos';
 import { RIVAIS } from '../data/rivais';
+import { OPCOES_EXTRAS } from '../data/opcoes-extras';
+import { atualizarAlcunha } from './conduta';
 import { ele } from '../data/npcs';
 import type { Estado } from './estado';
 import { afeicao, atributo, lembrar, reputacao } from './efeitos';
@@ -91,7 +93,11 @@ function eventoDeLuto(id: string): Evento | undefined {
 export function eventoPorId(id: string, s?: Estado): Evento | undefined {
   if (id.startsWith('rival:') && s) return eventoDeRival(id.slice(6), s);
   if (id.startsWith('luto:')) return eventoDeLuto(id.slice(5));
-  return eventoFixo(id);
+  const ev = eventoFixo(id);
+  if (!ev || !s) return ev;
+  // Opções abertas por talento, defeito, origem, caminho ou alcunha (no máximo 2 por evento).
+  const extras = OPCOES_EXTRAS.filter((x) => x.evento === id && x.quando(s)).slice(0, 2);
+  return extras.length ? { ...ev, opcoes: [...ev.opcoes, ...extras.map((x) => ({ ...x.opcao, selo: x.selo }))] } : ev;
 }
 
 /**
@@ -154,5 +160,6 @@ export function resolverEvento(s: Estado, indice: number): string | null {
   }
   s.diario.unshift(`${dataTexto(s)} — ${ev.titulo}: ${texto}`);
   if (s.diario.length > 40) s.diario.length = 40;
+  atualizarAlcunha(s);
   return texto;
 }

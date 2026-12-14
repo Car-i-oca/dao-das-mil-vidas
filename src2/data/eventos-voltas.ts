@@ -163,7 +163,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         efeito(s) {
           reputacao(s, 'yeonseong', 2);
           atributo(s, 'mente', 0.4);
-          return 'Você diz que aquela casa precisa mais do arroz do que o senhor precisa de agradecimento, e a avó insiste, e você insiste mais. No fim, o embrulho volta para a mesa e a menina, escondida atrás da avó, dá um risinho.';
+          return 'Você diz que aquela casa precisa mais do arroz do que você precisa de agradecimento, e a avó insiste, e você insiste mais. No fim, o embrulho volta para a mesa e a menina, escondida atrás da avó, dá um risinho.';
         },
       },
       {
@@ -352,6 +352,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
       {
         texto: 'Contar o que fez desde então, sem esconder nada',
         efeito(s) {
+          marcar(s, 'contou-ao-capitao');
           reputacao(s, 'ohak', 5);
           atributo(s, 'presenca', 0.8);
           return 'Você narra em voz baixa as lutas e as perdas. O capitão anota com carvão numa tábua de cera e, no fim, devolve a tábua: "Pode apagar o que quiser. Só não esqueça."';
@@ -428,6 +429,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         disponivel: (s) => tem(s, 'vendeu-a-harin') && s.prata >= 40,
         exige: 'Ter traído Harin e ter 40 de prata.',
         efeito(s) {
+          marcar(s, 'confessou-a-harin');
           s.prata -= 40;
           afeicao(s, 'harin', 6);
           reputacao(s, 'yeonseong', 2);
@@ -439,6 +441,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         disponivel: (s) => tem(s, 'vendeu-a-harin'),
         exige: 'Ter traído Harin.',
         efeito(s) {
+          marcar(s, 'negou-a-harin');
           if (teste(s, ['mente', 'presenca'], 12)) {
             atributo(s, 'mente', 0.8);
             afeicao(s, 'harin', 3);

@@ -158,6 +158,56 @@ export function criarCenario(regiao: RegiaoId, altura: Altura): THREE.Group {
       g.add(instanciar(new THREE.BoxGeometry(1, 1, 1), 0x8a6a40, pts(20, 72), () => new THREE.Vector3(0.8, 0.8, 0.8)));
       break;
     }
+    case 'seoha': {
+      // Cidade abandonada: casas sem telhado, muros caídos, poeira.
+      for (const p of pts(10, 81)) {
+        const base = comTinta(new THREE.BoxGeometry(2.4, 1.6, 2), toon(0x8a8274), 1.04);
+        base.position.set(p.x, p.y + 0.8, p.z);
+        base.rotation.set(0, p.x, (p.z % 2) * 0.06);
+        g.add(base);
+      }
+      for (let i = 0; i < 3; i++) {
+        const c = casa(0x7a7264, 0x4a4038);
+        c.position.set(-14 + i * 9, altura(-14 + i * 9, -20), -20);
+        c.rotation.z = 0.08 * (i - 1);
+        g.add(c);
+      }
+      g.add(instanciar(new THREE.BoxGeometry(1, 1, 1), 0x6a6458, pts(24, 82), (i) => new THREE.Vector3(1.2, 0.3 + (i % 3) * 0.3, 0.6)));
+      break;
+    }
+    case 'cheolsan': {
+      // Minas: rochas escuras, chaminés de forja acesas, vagonetes.
+      g.add(instanciar(new THREE.DodecahedronGeometry(1, 0), 0x2e2826, pts(30, 91), (i) => new THREE.Vector3(1.5 + (i % 3), 1 + (i % 4) * 0.6, 1.5 + (i % 2))));
+      for (const x of [-22, -16, -10, 12]) {
+        const chamine = comTinta(new THREE.CylinderGeometry(0.5, 0.7, 4, 6), toon(0x4a3a32), 1.05);
+        chamine.position.set(x, altura(x, -16) + 2, -16);
+        g.add(chamine);
+        const brasa = new THREE.Mesh(new THREE.SphereGeometry(0.45, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff7a2a }));
+        brasa.position.set(x, altura(x, -16) + 4.2, -16);
+        g.add(brasa);
+      }
+      for (const p of pts(4, 92)) {
+        const vagao = comTinta(new THREE.BoxGeometry(1.4, 0.8, 1), toon(0x5a4a3a), 1.05);
+        vagao.position.set(p.x, p.y + 0.4, p.z);
+        g.add(vagao);
+      }
+      break;
+    }
+    case 'agulhas': {
+      // Lago parado, pavilhão em palafitas e sete agulhas de pedra saindo da água.
+      g.add(agua(0x9cc4cc));
+      const pavilhao = casa(0xb8c4c0, 0x3a5a6a, true);
+      pavilhao.scale.setScalar(1.8);
+      pavilhao.position.set(-12, -0.3, -16);
+      g.add(pavilhao);
+      [-24, -18, -12, -7, 9, 15, 21].forEach((x, i) => {
+        const agulha = comTinta(new THREE.CylinderGeometry(0.06, 0.22, 5 + (i % 3), 5), toon(0xd8dcd8), 1.08);
+        agulha.position.set(x, 2.2, -24 + (i % 2) * 3);
+        g.add(agulha);
+      });
+      g.add(instanciar(new THREE.ConeGeometry(0.08, 1, 3), 0x5a8a6a, pts(70, 93), () => new THREE.Vector3(1, 0.7 + Math.random() * 0.5, 1)));
+      break;
+    }
   }
   return g;
 }
