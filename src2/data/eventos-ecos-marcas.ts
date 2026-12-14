@@ -212,7 +212,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
     titulo: 'O arroz do inverno',
     condicao: (s) => tem(s, 'saqueou-no-incendio') && passouTempo(s.semana),
     texto: () =>
-      'Uma menina de cinco anos para na frente de você na rua, segurando a mão de uma mulher que mal consegue andar. "É ele", sussurra a menina, sem apontar. A mulher é a avó do armazém vizinho do fogo. Ela olha sua bolsa, não o seu rosto.',
+      'Uma menina de cinco anos para na frente de você na rua, segurando a mão de uma mulher que mal consegue andar. "Foi essa pessoa", sussurra a menina, sem apontar. A mulher é a avó do armazém vizinho do fogo. Ela olha sua bolsa, não o seu rosto.',
     opcoes: [
       {
         texto: 'Devolver parte da prata roubada',

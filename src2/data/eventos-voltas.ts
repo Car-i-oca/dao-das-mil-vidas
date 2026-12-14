@@ -163,7 +163,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         efeito(s) {
           reputacao(s, 'yeonseong', 2);
           atributo(s, 'mente', 0.4);
-          return 'Você diz que aquela casa precisa mais do arroz do que o senhor precisa de agradecimento, e a avó insiste, e você insiste mais. No fim, o embrulho volta para a mesa e a menina, escondida atrás da avó, dá um risinho.';
+          return 'Você diz que aquela casa precisa mais do arroz do que você precisa de agradecimento, e a avó insiste, e você insiste mais. No fim, o embrulho volta para a mesa e a menina, escondida atrás da avó, dá um risinho.';
         },
       },
       {
