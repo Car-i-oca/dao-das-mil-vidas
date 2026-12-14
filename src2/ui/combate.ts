@@ -9,13 +9,14 @@ import { som } from '../audio/som';
 let arenaDe: Combate | null = null;
 let animando = false;
 
-const MODELO_BESTA: Record<string, string> = { 'cobra-canal': 'cobra', 'serpente-leito': 'cobra', 'lobo-nevoa': 'lobo', 'besta-fenda': 'lobo', 'guardiao-abismo': 'dragao' };
+const MODELO_BESTA: Record<string, string> = { 'cobra-canal': 'cobra', 'serpente-leito': 'cobra', 'lobo-nevoa': 'lobo', 'besta-fenda': 'lobo', 'guardiao-abismo': 'dragao', 'cao-de-cinzas': 'lobo', 'verme-galeria': 'cobra' };
 
 /** Modelo dos inimigos humanos que não seguem a trilha das técnicas. */
 const MODELO_HUMANO: Record<string, string> = {
   'ladrao-dique': 'ladino', 'capanga-mok': 'encapuzado', 'discipulo-arrogante': 'cavaleiro', 'rezador-lua': 'mago', 'batedor-vento': 'encapuzado',
   'cavaleiro-ferro': 'cavaleiro', 'monge-errante': 'barbaro', 'anciao-renegado': 'cavaleiro', 'sacerdotisa-lua': 'mago', 'general-vento': 'barbaro',
   'mestre-agulhas': 'encapuzado', 'gong-bi-ryeo': 'ladino', 'filha-da-seda': 'encapuzado',
+  'saqueador-ruinas': 'ladino', 'velado-febril': 'encapuzado', 'capataz-mina': 'barbaro', 'agulheira-renegada': 'mago',
 };
 
 function aparenciaInimigo(c: Combate): Aparencia {

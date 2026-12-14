@@ -26,8 +26,9 @@ const NOME_ABA: Record<Ctx['aba'], string> = { jornada: 'Jornada', cultivo: 'Cul
 
 const POS: Record<RegiaoId, [number, number]> = {
   estepe: [58, 44], yeonseong: [170, 70], ohak: [250, 34], lamparina: [292, 92], bambuzal: [128, 132], margens: [48, 150], cais: [150, 196], baixio: [252, 166],
+  seoha: [26, 98], cheolsan: [124, 26], agulhas: [298, 136],
 };
-const ROTULO: Record<RegiaoId, string> = { estepe: 'Estepe', yeonseong: 'Yeonseong', ohak: 'Ohak', lamparina: 'Lamparina', bambuzal: 'Bambuzal', margens: 'Margens', cais: 'Cais', baixio: 'Baixio' };
+const ROTULO: Record<RegiaoId, string> = { estepe: 'Estepe', yeonseong: 'Yeonseong', ohak: 'Ohak', lamparina: 'Lamparina', bambuzal: 'Bambuzal', margens: 'Margens', cais: 'Cais', baixio: 'Baixio', seoha: 'Seoha', cheolsan: 'Cheolsan', agulhas: 'Agulhas' };
 
 function mapa(ctx: Ctx): string {
   const s = ctx.estado!;

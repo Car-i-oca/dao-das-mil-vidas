@@ -94,6 +94,7 @@ export function chanceRompimento(s: Estado): number {
   let c = alvo.chance + Math.min(0.12, s.atributos.fluxo * 0.005) + Math.min(0.06, s.atributos.mente * 0.003) - s.corrupcao / 150 - meridianosCorrompidos(s) * 0.05;
   if (s.regiao === 'lamparina') c += 0.1;
   if (s.regiao === 'margens') c += 0.15;
+  if (s.regiao === 'agulhas') c += 0.08;
   if (s.talentos.includes('meridianos-largos')) c += 0.05;
   return Math.max(0.03, Math.min(0.95, c));
 }

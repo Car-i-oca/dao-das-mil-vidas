@@ -144,6 +144,9 @@ const PERIGO: Record<RegiaoId, string> = {
   estepe: 'Um cavalo selvagem disparou e passou por cima de você.',
   margens: 'Uma besta de olhos acesos subiu da Fenda e cravou as garras em você.',
   cais: 'Uma saca de sal despencou do guindaste no seu ombro.',
+  seoha: 'Um telhado podre cedeu e você caiu no porão de uma casa vazia.',
+  cheolsan: 'Uma escora da galeria estalou e o teto desceu em cima de você.',
+  agulhas: 'Você escorregou no musgo do pavilhão e afundou na água gelada do lago.',
 };
 
 /** Explorar: chance de achado proporcional ao talento; perigo proporcional à região e ao preparo. */
@@ -176,10 +179,11 @@ export function explorar(s: Estado): Resultado {
       partes.push(`${PERIGO[s.regiao]} (−${dano} de saúde)`);
     }
   }
-  if (s.regiao === 'margens' && chance(s.rng, 0.3)) {
-    const c = Math.round(6 * m.corrupcao);
+  const margens = s.regiao === 'margens';
+  if ((margens && chance(s.rng, 0.3)) || (s.regiao === 'seoha' && chance(s.rng, 0.15))) {
+    const c = Math.round((margens ? 6 : 3) * m.corrupcao);
     s.corrupcao += c;
-    partes.push(`Respirou o Qi selvagem que sobe da Fenda (+${c} de corrupção).`);
+    partes.push(margens ? `Respirou o Qi selvagem que sobe da Fenda (+${c} de corrupção).` : `A poeira das casas fechadas ainda guarda o Qi velho da Febre (+${c} de corrupção).`);
     if (s.corrupcao >= 100 && s.vivo) {
       s.saude = 0;
       s.causa = 'febre';
@@ -227,6 +231,9 @@ const FRASE_LACOS: Record<RegiaoId, string> = {
   estepe: 'Domou um potro bravo diante dos cavaleiros e ganhou um lugar perto do fogo.',
   margens: 'Dividiu a fogueira com caçadores que não perguntam nomes.',
   cais: 'Carregou sacas com os remadores e aprendeu as canções deles.',
+  seoha: 'Dividiu água limpa com os Velados e não pediu para ver o rosto de ninguém.',
+  cheolsan: 'Desceu um turno inteiro com os mineiros e subiu com a mesma fuligem na cara.',
+  agulhas: 'Ferveu ataduras e moeu ervas para as agulheiras até elas lembrarem seu nome.',
 };
 
 /** Criar laços na região atual: duas semanas, reputação cresce com Presença e talento. */
@@ -317,6 +324,9 @@ export const MERCADO: Partial<Record<RegiaoId, ('remedio' | 'pilula' | 'manual')
   baixio: ['remedio'],
   cais: ['remedio', 'pilula'],
   yeonseong: ['remedio', 'pilula', 'manual'],
+  seoha: ['manual'],
+  cheolsan: ['remedio'],
+  agulhas: ['remedio'],
 };
 export const PRECO = { remedio: 15, pilula: 40, manual: 90, doacao: 50 } as const;
 
@@ -335,12 +345,15 @@ export function comprar(s: Estado, item: 'remedio' | 'pilula' | 'manual'): Resul
     s.corrupcao += c;
     texto = `Uma pílula vermelha com o selo dos Mok. O Qi sobe de uma vez, com um gosto de ferro no fundo da garganta (+${c} de corrupção).`;
   } else {
-    const marca = `manual-${ano(s)}`;
-    if (s.marcas.includes(marca)) return { ok: false, texto: 'O livreiro só recebe um manual bom por ano. Volte no ano que vem.' };
+    const seoha = s.regiao === 'seoha';
+    const marca = seoha ? `manual-seoha-${ano(s)}` : `manual-${ano(s)}`;
+    if (s.marcas.includes(marca)) return { ok: false, texto: seoha ? 'O velho das ruínas só acha um manual inteiro por ano. Volte no ano que vem.' : 'O livreiro só recebe um manual bom por ano. Volte no ano que vem.' };
     s.marcas.push(marca);
     s.atributos.mente = Math.round((s.atributos.mente + 1) * 100) / 100;
     s.atributos.fluxo = Math.round((s.atributos.fluxo + 0.5) * 100) / 100;
-    texto = 'Um manual de respiração copiado à mão por algum discípulo que precisava de dinheiro. Vale cada moeda (Mente +1, Fluxo +0,5).';
+    texto = seoha
+      ? 'Um manual de antes da Febre, achado num baú de Seoha, com as bordas comidas por traça e a letra de alguém que morreu cedo. O que sobrou ainda ensina (Mente +1, Fluxo +0,5).'
+      : 'Um manual de respiração copiado à mão por algum discípulo que precisava de dinheiro. Vale cada moeda (Mente +1, Fluxo +0,5).';
   }
   s.prata -= preco;
   passar(s, 1);

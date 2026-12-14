@@ -10,6 +10,7 @@ import { concluirCombate, iniciarCombate, turno } from '../src2/core/combate';
 import { TECNICAS } from '../src2/data/tecnicas';
 import { simularAno } from '../src2/core/mundo';
 import { comprar, fundarSeita, podeFundar, passar } from '../src2/core/tempo';
+import { faz, marcar } from '../src2/core/efeitos';
 import { legadoVazio, opcoesHeranca, registrarVida } from '../src2/core/legado';
 import { FINAIS } from '../src2/data/finais';
 import { SEITAS } from '../src2/data/seitas';
@@ -571,6 +572,36 @@ teste('combate: save antigo (versão 3) com luta em andamento carrega com os cam
   assert.equal(r.combate!.perfil, 'fera');
   assert.equal(r.combate!.inimigo.carga, false);
   assert.equal(turno(r, 'guarda'), null);
+});
+
+teste('save: versão 4 (sem data das marcas) carrega, e marcas antigas contam como antigas', () => {
+  const s = criarPersonagem(base);
+  marcar(s, 'serviu-pyo');
+  const velho = JSON.parse(serializar(s));
+  velho.versao = 4;
+  delete velho.quando;
+  const r = desserializar(JSON.stringify(velho))!;
+  assert.equal(r.versao, VERSAO_SAVE);
+  assert.deepEqual(r.quando, {});
+  assert.ok(faz(r, 'serviu-pyo', 3));
+  const novo = criarPersonagem(base);
+  marcar(novo, 'serviu-pyo');
+  assert.ok(!faz(novo, 'serviu-pyo', 1));
+  passar(novo, 48);
+  assert.ok(faz(novo, 'serviu-pyo', 1));
+});
+
+teste('regiões novas: ligadas nos dois sentidos, com inimigos, mercado e codex', () => {
+  for (const id of ['seoha', 'cheolsan', 'agulhas'] as RegiaoId[]) {
+    assert.ok(Object.keys(REGIOES[id].rotas).length >= 2, id);
+    assert.ok(EVENTOS.filter((e) => e.regiao === id).length >= 6, `${id} tem poucos eventos`);
+  }
+  const s = criarPersonagem({ ...base, semente: 9 });
+  s.regiao = 'seoha';
+  s.prata = 200;
+  assert.ok(comprar(s, 'manual').ok);
+  assert.ok(semanasViagem(s, 'margens') !== null);
+  for (let i = 0; i < 30 && s.vivo; i++) { s.combate = null; s.saude = s.saudeMax; explorar(s); }
 });
 
 teste('toda opção de todo evento tem consequência própria (muda o estado) e não trava', () => {

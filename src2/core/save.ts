@@ -53,6 +53,7 @@ export function desserializar(texto: string | null): Estado | null {
     desgaste: Math.max(0, num(o.desgaste, 0)),
     corrupcao: Math.max(0, num(o.corrupcao, 0)),
     marcas: Array.isArray(o.marcas) ? (o.marcas.filter((x) => typeof x === 'string') as string[]) : [],
+    quando: lerNumeros(o.quando, 0, 1e7),
     reputacao: lerReputacao(o.reputacao),
     diario: Array.isArray(o.diario) ? (o.diario.filter((x) => typeof x === 'string') as string[]).slice(0, 40) : [],
     npcs: lerNumeros(o.npcs, -20, 20),

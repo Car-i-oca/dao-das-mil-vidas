@@ -20,7 +20,16 @@ export function terminar(s: Estado, final: string): void {
 export const tem = (s: Estado, marca: string) => s.marcas.includes(marca);
 
 export function marcar(s: Estado, marca: string): void {
-  if (!tem(s, marca)) s.marcas.push(marca);
+  if (tem(s, marca)) return;
+  s.marcas.push(marca);
+  s.quando[marca] = s.semana;
+}
+
+/** A marca existe e foi feita há pelo menos `anos` anos (marcas de saves antigos contam como antigas). */
+export function faz(s: Estado, marca: string, anos: number): boolean {
+  if (!tem(s, marca)) return false;
+  const q = s.quando?.[marca];
+  return q === undefined || s.semana - q >= anos * 48;
 }
 
 export function afeicao(s: Estado, npc: string, delta: number): void {

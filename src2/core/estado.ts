@@ -4,7 +4,7 @@ import { novoRng, type Rng } from './rng';
 import type { Combate } from './combate';
 import { mundoInicial, type Mundo } from './mundo';
 
-export const VERSAO_SAVE = 4;
+export const VERSAO_SAVE = 5;
 export const IDADE_INICIAL = 15;
 
 export interface Estado {
@@ -26,6 +26,8 @@ export interface Estado {
   desgaste: number;
   corrupcao: number;
   marcas: string[];
+  /** Semana em que cada marca foi feita (saves antigos não têm: contam como "há muito tempo"). */
+  quando: Record<string, number>;
   /** Reputação por região (0–50): abre portas e melhora o trabalho. */
   reputacao: Partial<Record<RegiaoId, number>>;
   diario: string[];
@@ -140,6 +142,7 @@ export function criarPersonagem(e: Escolhas): Estado {
     mundo: mundoInicial(312),
     memorias: {},
     agenda: [],
+    quando: {},
     vivo: true,
     rng: novoRng(e.semente),
   };
