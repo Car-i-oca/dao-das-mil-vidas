@@ -25,8 +25,11 @@ O reino se chama **Daeryun**. O povo chama a terra inteira de **Terras da Fenda*
 | **Estepe de Ferro** | pradaria seca, pedras de ímã, cavalos | Cavaleiros do Sétimo Vento | lança e montaria, guerra de fronteira |
 | **Margens da Fenda** | penhascos, pontes de corda, ruínas | bestas e caçadores | perigo, tesouros, fragmentos do Tratado |
 | **Cais dos Remadores** | rio desviado, barcaças, armazéns | Irmandade dos Remadores | viagens rápidas, rede dos pobres, contrabando |
+| **Seoha, a Cidade Vazia** | casas fechadas, templo selado, poeira | ninguém (abandonada depois da febre) | ruínas, saqueadores, o arco de Ma Jin-sol; poeira que corrompe |
+| **Minas de Cheolsan** | galerias, chaminés, carroças de minério | capatazes a serviço de Yeonseong | trabalho que paga bem, perigo nas galerias, o arco de Ban Gi-tae |
+| **Lago das Sete Agulhas** | lago parado, pavilhão, sete agulhas de pedra | as agulheiras do lago | rompimentos mais fáceis, memória e nomes, o arco de Bok Ye-rin |
 
-Rotas: o Baixio liga Yeonseong e o Cais; Yeonseong liga Ohak, o Bambuzal e a Estepe; a Lamparina Fria só se alcança subindo por Ohak; as Margens da Fenda se alcançam pelo Bambuzal, pela Estepe ou pelo Cais.
+Rotas: o Baixio liga Yeonseong e o Cais; Yeonseong liga Ohak, o Bambuzal e a Estepe; a Lamparina Fria só se alcança subindo por Ohak; as Margens da Fenda se alcançam pelo Bambuzal, pela Estepe ou pelo Cais. Seoha fica entre Yeonseong, o Bambuzal e as Margens; Cheolsan, entre a Estepe e Yeonseong; o Lago das Sete Agulhas, entre o Baixio e a Lamparina Fria.
 
 ## Seitas e clãs
 - **Seita da Lâmina Serena (Ohak)** — ortodoxa, espada longa, disciplina severa. *Objetivo:* selar a Fenda com a "Muralha de Espadas". *Conflito:* odeia o Culto; desconfia do Clã Mok, que vende frascos de Qi selvagem. Líder: **Mestre-Chefe Yeom Sa-hyeon**, frio, honesto, cansado.

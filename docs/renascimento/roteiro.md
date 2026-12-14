@@ -95,3 +95,4 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] **A 2.0 está pronta para o Andre avaliar e aprovar a troca pela 1.x.** Nada foi trocado.
 - [x] Troca pela 1.x feita em 2026-12-04 (Tarefa 1): a 2.0 é o `main`; a 1.x está em `arquivo/v1` e na tag `v1-final`
 - [x] Ecos (2026-12-11, branch `feat/ecos`): 17 escolhas que só deixavam marca agora voltam anos depois; faltam ~61 marcas sem leitura
+- [x] Regiões novas e ecos (2026-12-14, branch `feat/regioes-e-ecos`): Seoha, Minas de Cheolsan e Lago das Sete Agulhas (11 regiões), 76 eventos novos; marcas sem leitura caíram de 52 para 2
