@@ -1,6 +1,8 @@
 import { REGIOES, type RegiaoId } from '../data/regioes';
 import type { Atributo } from '../data/personagem';
 import { calcularSaudeMax, modsDe, IDADE_INICIAL, type Estado } from './estado';
+import { atualizarAlcunha } from './conduta';
+import { doseCorrupcao } from './efeitos';
 import { aleatorio, chance, inteiro } from './rng';
 import { seitaDe, SEITAS } from '../data/seitas';
 import { abrirMeridiano, atualizarTecnicas, idadeVelhice, purificar, qiMax, romper } from './cultivo';
@@ -59,6 +61,7 @@ export function passar(s: Estado, semanas: number): void {
     s.causa = 'febre';
   }
   verificarMorte(s);
+  if (s.vivo) atualizarAlcunha(s);
 }
 
 export const CAUSA: Record<NonNullable<Estado['causa']>, string> = {
@@ -181,7 +184,7 @@ export function explorar(s: Estado): Resultado {
   }
   const margens = s.regiao === 'margens';
   if ((margens && chance(s.rng, 0.3)) || (s.regiao === 'seoha' && chance(s.rng, 0.15))) {
-    const c = Math.round((margens ? 6 : 3) * m.corrupcao);
+    const c = doseCorrupcao(s, margens ? 6 : 3);
     s.corrupcao += c;
     partes.push(margens ? `Respirou o Qi selvagem que sobe da Fenda (+${c} de corrupção).` : `A poeira das casas fechadas ainda guarda o Qi velho da Febre (+${c} de corrupção).`);
     if (s.corrupcao >= 100 && s.vivo) {
@@ -341,7 +344,7 @@ export function comprar(s: Estado, item: 'remedio' | 'pilula' | 'manual'): Resul
     texto = 'Um emplastro de raízes amargas e uma semana de cama. As feridas fecham pela metade.';
   } else if (item === 'pilula') {
     s.qi = Math.min(qiMax(s), s.qi + Math.round(qiMax(s) * 0.35));
-    const c = Math.round(3 * modsDe(s).corrupcao);
+    const c = doseCorrupcao(s, 3);
     s.corrupcao += c;
     texto = `Uma pílula vermelha com o selo dos Mok. O Qi sobe de uma vez, com um gosto de ferro no fundo da garganta (+${c} de corrupção).`;
   } else {

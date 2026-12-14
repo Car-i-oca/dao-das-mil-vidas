@@ -14,7 +14,11 @@ import { NOME_ATRIBUTO, type Atributo } from '../data/personagem';
 import { ORDEM_REGIOES, REGIOES, type RegiaoId } from '../data/regioes';
 import { TECNICAS, tecnicaPorId, TRILHAS } from '../data/tecnicas';
 import { nomeTipo } from './cenas';
-import { aviso, barra, esc, pct, travarToques, type Ctx } from './comum';
+import { retrato } from './retrato';
+import { alcunhaAtual, nomeDaAlcunha, perfilConduta } from '../core/conduta';
+import { NOME_EIXO, type Eixo } from '../data/conduta';
+import type { Estado } from '../core/estado';
+import { aviso, avisarAlcunha, barra, esc, pct, travarToques, type Ctx } from './comum';
 
 const ICONES: Record<Ctx['aba'], string> = {
   jornada: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 20l6-14 4 8 3-5 5 11z"/></svg>',
@@ -145,6 +149,23 @@ function cultivo(ctx: Ctx): string {
     ${outras.length ? `<div class="quadro"><h3>Técnicas de outros caminhos</h3>${outras.map(linhaTec).join('')}</div>` : ''}`;
 }
 
+function quadroAlcunha(s: Estado): string {
+  const a = alcunhaAtual(s);
+  if (!a) return `<div class="quadro alcunha"><h3>Como chamam você</h3><p class="dica">Ninguém tem um nome para você ainda. O que você escolhe nas cenas (cumprir ou trair, poupar ou ferir, recusar ou beber da Fenda) vira fama, e muitas vitórias em combate também.</p></div>`;
+  return `<div class="quadro alcunha"><h3>Como chamam você</h3><h2>${esc(nomeDaAlcunha(s)!)}</h2><p>${esc(a.porque)}</p><p class="dica">${esc(a.efeito)} Algumas cenas abrem opções para quem tem esse nome.</p></div>`;
+}
+
+function eixosConduta(s: Estado): string {
+  const p = perfilConduta(s);
+  return (Object.keys(NOME_EIXO) as Eixo[])
+    .map((e) => {
+      const v = Math.max(-12, Math.min(12, p[e]));
+      const w = (Math.abs(v) / 12) * 50;
+      return `<div class="eixo"><span>${NOME_EIXO[e][0]}</span><div class="trilho"><i style="${v < 0 ? `right:50%;width:${w}%` : `left:50%;width:${w}%`}"></i></div><span>${NOME_EIXO[e][1]}</span></div>`;
+    })
+    .join('');
+}
+
 function lacos(ctx: Ctx): string {
   const s = ctx.estado!;
   const seita = seitaDe(s.seita);
@@ -152,13 +173,14 @@ function lacos(ctx: Ctx): string {
   const reps = ORDEM_REGIOES.filter((r) => (s.reputacao[r] ?? 0) > 0);
   return `
     <div class="quadro corte"><h3>Seita</h3>${seita ? `<h2>${esc(seita.nome)}</h2><p class="dica">Treinar ${NOME_ATRIBUTO[seita.atributo]} na sede (${esc(REGIOES[seita.regiao].nome)}) rende 40% a mais.</p>` : '<h2>Sem seita</h2><p class="dica">Peça entrada na sede de uma seita. Cada uma tem suas exigências.</p>'}</div>
+    ${quadroAlcunha(s)}
     <div class="quadro"><h3>Pessoas</h3>${
       conhecidos.length
         ? conhecidos
             .map((n) => {
               const a = s.npcs[n.id];
               const w = Math.abs(a) * 2.5;
-              return `<div class="npc"><div><b>${esc(n.nome)}</b><div class="dica">${esc(n.papel)}</div></div><span class="humor">${humorDe(a)}</span><div class="medidor"><i class="${a < 0 ? 'neg' : ''}" style="${a < 0 ? `right:50%;left:auto;width:${w}%` : `width:${w}%`}"></i></div></div>`;
+              return `<div class="npc com-rosto">${retrato(n.id)}<div><b>${esc(n.nome)}</b><div class="dica">${esc(n.papel)}</div></div><span class="humor">${humorDe(a)}</span><div class="medidor"><i class="${a < 0 ? 'neg' : ''}" style="${a < 0 ? `right:50%;left:auto;width:${w}%` : `width:${w}%`}"></i></div></div>`;
             })
             .join('')
         : '<p class="dica">Ninguém importante sabe seu nome ainda.</p>'
@@ -178,7 +200,7 @@ function mundo(ctx: Ctx): string {
     const conhece = s.npcs[mr.id] !== undefined || r.vitorias + r.derrotas > 0;
     if (!conhece) return `<div class="npc"><div><b>???</b><div class="dica">Alguém da sua geração cultiva ${esc(REGIOES[mr.regiao].em)}.</div></div></div>`;
     const lembra = s.memorias[mr.id]?.[0];
-    return `<div class="npc"><div><b>${esc(mr.nome)}</b><div class="dica">${r.vivo ? `Reino ${r.reino} · ${esc(REGIOES[r.regiao].nome)}` : `Morreu ${esc(r.causa ?? '')}`} · duelos ${r.derrotas}×${r.vitorias}</div>${lembra ? `<div class="dica">Lembra que você ${esc(lembra)}.</div>` : ''}</div><span class="humor">${humorDe(s.npcs[mr.id] ?? 0)}</span></div>`;
+    return `<div class="npc com-rosto">${retrato(mr.id)}<div><b>${esc(mr.nome)}</b><div class="dica">${r.vivo ? `Reino ${r.reino} · ${esc(REGIOES[r.regiao].nome)}` : `Morreu ${esc(r.causa ?? '')}`} · duelos ${r.derrotas}×${r.vitorias}</div>${lembra ? `<div class="dica">Lembra que você ${esc(lembra)}.</div>` : ''}</div><span class="humor">${humorDe(s.npcs[mr.id] ?? 0)}</span></div>`;
   }).join('');
   return `<div class="quadro"><h3>O mundo</h3>${barra('Largura da Fenda', m.fenda, 100, 'corr')}
       ${m.guerra ? '<p class="aviso-perigo">Guerra entre a Lâmina Serena e a Lua Afogada.</p>' : ''}
@@ -191,7 +213,7 @@ function mundo(ctx: Ctx): string {
 function diario(ctx: Ctx): string {
   const s = ctx.estado!;
   return `<div class="quadro"><h3>Diário de ${esc(s.nome)}</h3>${s.diario.length ? `<ul class="diario">${s.diario.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '<p class="dica">Nada aconteceu ainda.</p>'}</div>
-    <div class="quadro"><h3>Marcas da vida</h3><p class="dica">${s.vitorias} vitórias em combate · ${s.eventosVistos.length} acontecimentos vividos</p></div>`;
+    <div class="quadro"><h3>Marcas da vida</h3><p class="dica">${s.vitorias} vitórias em combate · ${s.eventosVistos.length} acontecimentos vividos</p>${eixosConduta(s)}</div>`;
 }
 
 export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void {
@@ -217,6 +239,7 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
   const hud = app.querySelector<HTMLElement>('.hud')!;
   document.documentElement.style.setProperty('--hud-h', `${hud.offsetHeight}px`);
 
+  const alcunhaAntes = s.alcunha;
   const agir = (r: Resultado, cena?: 'treinar' | 'meditar' | 'andar' | 'estudar') => {
     travarToques();
     if (!r.ok) {
@@ -227,6 +250,7 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
     ctx.noticias = [];
     if (cena) ctx.palco?.encenar(cena);
     if (!s.combate && !s.cena) sortearEvento(s);
+    if (s.alcunha !== alcunhaAntes) avisarAlcunha(s);
     for (const id of atualizarCodex(ctx.legado, s)) aviso(`Nova página no codex: ${CODEX.find((c) => c.id === id)!.titulo}`, 'bom');
     ctx.salvarLegado();
     ctx.salvar();

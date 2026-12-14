@@ -513,6 +513,7 @@ export const EVENTOS_SEOHA: Evento[] = [
         disponivel: (s) => s.prata >= 30,
         exige: '30 de prata.',
         efeito(s) {
+          marcar(s, 'devolveu-a-prata-de-dal-gu');
           s.prata -= 30;
           reputacao(s, 'seoha', 5);
           afeicao(s, 'jin-sol', 2);
@@ -522,6 +523,7 @@ export const EVENTOS_SEOHA: Evento[] = [
       {
         texto: 'Dizer que ele está confundindo você com outra pessoa',
         efeito(s) {
+          marcar(s, 'negou-a-dal-gu');
           reputacao(s, 'seoha', -4);
           afeicao(s, 'jin-sol', -3);
           iniciarCombate(s, 'velado-febril', Math.max(1, s.reino), 'Dal-gu arranca o pano do rosto. O pescoço dele se enche de manchas roxas, e os olhos já não acham o seu rosto.');

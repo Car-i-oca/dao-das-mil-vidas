@@ -17,6 +17,12 @@ import { SEITAS } from '../src2/data/seitas';
 import { criarLacos, pedirEntrada, explorar, idade, semanasViagem, trabalhar, treinar, viajar, SEMANAS_ANO } from '../src2/core/tempo';
 import { DEFEITOS, ORIGENS, TALENTOS } from '../src2/data/personagem';
 import { REGIOES, type RegiaoId } from '../src2/data/regioes';
+import { OPCOES_EXTRAS } from '../src2/data/opcoes-extras';
+import { eventoPorId as eventoFixo } from '../src2/data/eventos';
+import { CONDUTA_DAS_MARCAS } from '../src2/data/conduta-marcas';
+import { ALCUNHAS } from '../src2/data/conduta';
+import { alcunhaMerecida, atualizarAlcunha, nomeDaAlcunha, perfilConduta } from '../src2/core/conduta';
+import { eventoPorId } from '../src2/core/eventos';
 
 let n = 0;
 function teste(nome: string, f: () => void): void {
@@ -618,6 +624,97 @@ teste('toda opção de todo evento tem consequência própria (muda o estado) e 
       e.texto(s);
     });
   }
+});
+
+teste('opções extras: evento existe, texto cabe e cada uma muda o estado', () => {
+  const foto = (s: ReturnType<typeof criarPersonagem>) => JSON.stringify([s.marcas, s.atributos, s.prata, s.saude, s.qi, s.corrupcao, s.reputacao, s.npcs, s.agenda, s.semana, s.seita, s.final, !!s.combate, s.vivo, s.meridianos, s.tecnicas]);
+  assert.ok(OPCOES_EXTRAS.length >= 100, `só ${OPCOES_EXTRAS.length} extras`);
+  OPCOES_EXTRAS.forEach((x, i) => {
+    const ev = eventoFixo(x.evento);
+    assert.ok(ev, `extra #${i} aponta para evento inexistente ${x.evento}`);
+    assert.ok(x.opcao.texto.length <= 70, `${x.evento}: opção longa demais (${x.opcao.texto.length})`);
+    assert.ok(x.selo.length > 2 && x.selo.length <= 26, `${x.evento}: selo ${x.selo}`);
+    const s = criarPersonagem({ ...base, semente: 70 + i });
+    s.reino = 3; s.saude = s.saudeMax; s.prata = 200; s.qi = 20;
+    s.regiao = ev!.regiao === 'qualquer' ? 'baixio' : ev!.regiao;
+    const antes = foto(s);
+    const txt = x.opcao.efeito(s);
+    assert.ok(typeof txt === 'string' && txt.length > 20 && txt.length <= 380, `${x.evento} (${x.selo}): resultado com ${txt.length} caracteres`);
+    assert.notEqual(foto(s), antes, `${x.evento} (${x.selo}) não muda nada`);
+  });
+});
+
+teste('opções extras só aparecem para quem tem o traço, e no máximo duas por evento', () => {
+  const s = criarPersonagem({ ...base, semente: 5 });
+  for (const ev of EVENTOS) {
+    const com = eventoPorId(ev.id, s)!;
+    assert.ok(com.opcoes.length - ev.opcoes.length <= 2, ev.id);
+    for (const o of com.opcoes.slice(ev.opcoes.length)) {
+      const x = OPCOES_EXTRAS.find((e) => e.evento === ev.id && e.opcao.texto === o.texto)!;
+      assert.ok(x.quando(s), `${ev.id}: extra apareceu sem o traço`);
+    }
+  }
+  // Com todas as alcunhas e caminhos possíveis, nenhum evento passa de duas extras.
+  for (const a of ALCUNHAS) {
+    for (const seita of [null, ...SEITAS.map((x) => x.id)]) {
+      const t = criarPersonagem({ ...base, semente: 6 });
+      t.alcunha = a.id; t.seita = seita as typeof t.seita;
+      for (const ev of EVENTOS) assert.ok(eventoPorId(ev.id, t)!.opcoes.length - ev.opcoes.length <= 2, `${ev.id} com ${a.id}`);
+    }
+  }
+  const raposa = OPCOES_EXTRAS.find((x) => x.selo.startsWith('Palavra Firme'))!;
+  const sem = criarPersonagem({ ...base, semente: 7 });
+  assert.ok(!eventoPorId(raposa.evento, sem)!.opcoes.some((o) => o.texto === raposa.opcao.texto));
+  sem.alcunha = 'palavra-firme';
+  assert.ok(eventoPorId(raposa.evento, sem)!.opcoes.some((o) => o.texto === raposa.opcao.texto && o.selo));
+});
+
+teste('perfil de conduta vira alcunha nos limiares, com efeito e nome do lugar', () => {
+  for (const m of Object.keys(CONDUTA_DAS_MARCAS)) assert.ok(/^[a-z0-9-]+$/.test(m), m);
+  const s = criarPersonagem({ ...base, semente: 8 });
+  assert.equal(alcunhaMerecida(s), null);
+  const piedosas = Object.entries(CONDUTA_DAS_MARCAS).filter(([, p]) => (p.piedade ?? 0) > 0 && !p.palavra && !p.caminho).map(([m]) => m);
+  let soma = 0;
+  for (const m of piedosas) { if (soma >= 4) break; marcar(s, m); soma += CONDUTA_DAS_MARCAS[m].piedade!; }
+  assert.ok(perfilConduta(s).piedade >= 4);
+  const frase = atualizarAlcunha(s);
+  assert.equal(s.alcunha, 'mao-aberta');
+  assert.ok(frase && s.diario.some((d) => d.includes('Mão Aberta')), 'diário não registrou a alcunha');
+  assert.ok(nomeDaAlcunha(s)!.startsWith('Mão Aberta '));
+  assert.ok(modsDe(s).lacos >= 1.2 - 1e-9);
+  for (const m of piedosas) { if (soma >= 9) break; if (s.marcas.includes(m)) continue; marcar(s, m); soma += CONDUTA_DAS_MARCAS[m].piedade!; }
+  atualizarAlcunha(s);
+  assert.equal(s.alcunha, 'lanterna-dos-pobres');
+  const lutador = criarPersonagem({ ...base, semente: 9 });
+  lutador.vitorias = 30;
+  assert.equal(alcunhaMerecida(lutador)!.id, 'cem-combates');
+});
+
+teste('save v5 (sem alcunha) carrega como v6, e alcunha inválida vira nula', () => {
+  const s = criarPersonagem(base);
+  const o = JSON.parse(serializar(s));
+  o.versao = 5; delete o.alcunha;
+  const r = desserializar(JSON.stringify(o))!;
+  assert.equal(r.versao, VERSAO_SAVE);
+  assert.equal(r.alcunha, null);
+  o.alcunha = 'nao-existe';
+  assert.equal(desserializar(JSON.stringify(o))!.alcunha, null);
+  o.alcunha = 'mao-pesada';
+  assert.equal(desserializar(JSON.stringify(o))!.alcunha, 'mao-pesada');
+});
+
+teste('o Vazio pede anos na Grande Circulação; save antigo sem a marca não fica preso', () => {
+  const s = criarPersonagem({ ...base, semente: 11 });
+  s.reino = 4; s.meridianos = s.meridianos.map(() => 1); s.marcas.push('segredo-abade'); s.qi = qiMax(s);
+  marcar(s, 'chegou-reino-4');
+  assert.match(podeRomper(s) ?? '', /Faltam 5 anos/);
+  s.semana += 4 * SEMANAS_ANO;
+  assert.match(podeRomper(s) ?? '', /Falta 1 ano|Faltam 1 ano/);
+  s.semana += SEMANAS_ANO;
+  assert.equal(podeRomper(s), null);
+  const antigo = criarPersonagem({ ...base, semente: 12 });
+  antigo.reino = 4; antigo.meridianos = antigo.meridianos.map(() => 1); antigo.marcas.push('segredo-abade'); antigo.qi = qiMax(antigo);
+  assert.equal(podeRomper(antigo), null);
 });
 
 console.log(`\n${n} testes passaram.`);

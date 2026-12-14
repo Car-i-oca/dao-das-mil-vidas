@@ -1,4 +1,5 @@
 import type { Estado } from '../core/estado';
+import { nomeDaAlcunha } from '../core/conduta';
 import type { Armazem } from '../core/save';
 import type { Palco } from '../three/palco';
 import type { Legado } from '../core/legado';
@@ -51,4 +52,10 @@ export function travarToques(ms = 350): void {
   const app = document.getElementById('app')!;
   app.style.pointerEvents = 'none';
   setTimeout(() => (app.style.pointerEvents = ''), ms);
+}
+
+/** Avisa que o mundo passou a chamar o jogador por outro nome. */
+export function avisarAlcunha(s: Estado): void {
+  const nome = nomeDaAlcunha(s);
+  aviso(nome ? `Agora chamam você de ${nome}.` : 'Já não chamam você por nenhum nome.', 'bom');
 }

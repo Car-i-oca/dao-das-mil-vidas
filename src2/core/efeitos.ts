@@ -46,9 +46,20 @@ export function atributo(s: Estado, a: Atributo, delta: number): void {
   if (a === 'corpo') s.saudeMax = calcularSaudeMax(s);
 }
 
+/**
+ * Quanto de corrupção entra de fato: base × modificador, com a fração sorteada
+ * (3 × 0,85 = 2,55 vira 3 em 55% das vezes e 2 no resto), para que modificadores
+ * pequenos como os de alcunha e de talento pesem também nas doses pequenas.
+ */
+export function doseCorrupcao(s: Estado, base: number): number {
+  const x = base * modsDe(s).corrupcao;
+  const inteiro = Math.floor(x);
+  return inteiro + (aleatorio(s.rng) < x - inteiro ? 1 : 0);
+}
+
 /** Corrupção do Qi selvagem passa pelo modificador (Sangue Frio, Aprendiz da boticária...). */
 export function corromper(s: Estado, base: number): number {
-  const c = Math.round(base * modsDe(s).corrupcao);
+  const c = doseCorrupcao(s, base);
   s.corrupcao += c;
   return c;
 }

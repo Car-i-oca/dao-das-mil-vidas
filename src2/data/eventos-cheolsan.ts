@@ -483,6 +483,7 @@ export const EVENTOS_CHEOLSAN: Evento[] = [
         disponivel: (s) => s.prata >= 50,
         exige: '50 de prata.',
         efeito(s) {
+          marcar(s, 'pagou-a-conta-do-bau');
           s.prata -= 50;
           afeicao(s, 'harin', 2);
           reputacao(s, 'cheolsan', -3);
@@ -501,6 +502,7 @@ export const EVENTOS_CHEOLSAN: Evento[] = [
       {
         texto: 'Pedir aos mineiros que neguem as assinaturas',
         efeito(s) {
+          marcar(s, 'mandou-negar-as-assinaturas');
           if (teste(s, ['presenca', 'mente'], 12)) {
             reputacao(s, 'cheolsan', 8);
             afeicao(s, 'harin', -4);

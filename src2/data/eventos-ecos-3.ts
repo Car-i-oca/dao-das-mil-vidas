@@ -34,6 +34,7 @@ export const EVENTOS_ECOS_3: Evento[] = [
         disponivel: (s) => tem(s, 'trapaceou-na-escadaria'),
         exige: 'Ter cortado caminho na escadaria.',
         efeito(s) {
+          marcar(s, 'confessou-o-atalho');
           if (teste(s, ['corpo', 'fluxo'], 12)) {
             atributo(s, 'corpo', 1.2);
             reputacao(s, 'ohak', 6);
@@ -651,6 +652,7 @@ export const EVENTOS_ECOS_3: Evento[] = [
         disponivel: (s) => s.prata >= 80,
         exige: '80 de prata.',
         efeito(s) {
+          marcar(s, 'pagou-a-promessa-em-dobro');
           s.prata -= 80;
           reputacao(s, 'bambuzal', -2);
           afeicao(s, 'dok', -2);

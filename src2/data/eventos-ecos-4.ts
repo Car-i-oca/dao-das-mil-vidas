@@ -1,4 +1,4 @@
-import { afeicao, atributo, corromper, faz, ferir, reputacao, tem, teste } from '../core/efeitos';
+import { afeicao, atributo, corromper, faz, ferir, marcar, reputacao, tem, teste } from '../core/efeitos';
 import { passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
 import type { Evento } from './eventos';
@@ -22,6 +22,7 @@ export const EVENTOS_ECOS_4: Evento[] = [
       {
         texto: 'Contar ao tribunal tudo o que você viu nas contas',
         efeito(s) {
+          marcar(s, 'depos-ao-tribunal');
           reputacao(s, 'yeonseong', 5);
           afeicao(s, 'harin', -4);
           if (tem(s, 'copiou-os-livros')) {
@@ -219,6 +220,7 @@ export const EVENTOS_ECOS_4: Evento[] = [
       {
         texto: 'Dizer a verdade: levou uma caixa lacrada, sem abrir',
         efeito(s) {
+          marcar(s, 'contou-a-han-sol');
           reputacao(s, 'ohak', 3);
           afeicao(s, 'pyo', -4);
           atributo(s, 'presenca', 0.5);
@@ -228,6 +230,7 @@ export const EVENTOS_ECOS_4: Evento[] = [
       {
         texto: 'Jurar que a caixa era de peixe seco',
         efeito(s) {
+          marcar(s, 'jurou-peixe-seco');
           if (teste(s, ['presenca', 'mente'], 12)) {
             afeicao(s, 'pyo', 4);
             reputacao(s, 'cais', 3);
@@ -263,6 +266,7 @@ export const EVENTOS_ECOS_4: Evento[] = [
         disponivel: (s) => s.prata >= 18,
         exige: '18 de prata.',
         efeito(s) {
+          marcar(s, 'devolveu-as-dezoito-moedas');
           s.prata -= 18;
           reputacao(s, 'cais', 5);
           afeicao(s, 'pyo', 3);
@@ -283,6 +287,7 @@ export const EVENTOS_ECOS_4: Evento[] = [
       {
         texto: 'Dizer que Pyo inventou a história para vender silêncio',
         efeito(s) {
+          marcar(s, 'acusou-pyo-de-inventar');
           afeicao(s, 'pyo', -5);
           reputacao(s, 'cais', -6);
           atributo(s, 'presenca', 0.4);
@@ -348,6 +353,7 @@ export const EVENTOS_ECOS_4: Evento[] = [
       {
         texto: 'Admitir que o mapa era errado de propósito',
         efeito(s) {
+          marcar(s, 'admitiu-o-mapa-falso');
           atributo(s, 'presenca', 0.8);
           reputacao(s, 'margens', 2);
           return 'Pil-gyeom tira os óculos rachados e limpa as lentes na manga. "Eu sei. Os caçadores me contaram na primeira fogueira." Em vez de cobrar, senta ao seu lado e pergunta, como colega, onde fica a ponte que balança menos.';
@@ -445,6 +451,7 @@ export const EVENTOS_ECOS_4: Evento[] = [
         disponivel: (s) => s.prata >= 55,
         exige: '55 de prata.',
         efeito(s) {
+          marcar(s, 'pagou-o-ovo-a-viuva');
           s.prata -= 55;
           reputacao(s, 'yeonseong', 5);
           atributo(s, 'presenca', 0.5);

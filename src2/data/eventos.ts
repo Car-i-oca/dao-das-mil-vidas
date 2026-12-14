@@ -23,6 +23,8 @@ export interface Opcao {
   exige?: string;
   disponivel?: (s: Estado) => boolean;
   efeito: (s: Estado) => string;
+  /** Traço que abre esta opção (talento, defeito, origem, caminho ou alcunha), mostrado em cima do botão. */
+  selo?: string;
 }
 
 export interface Evento {

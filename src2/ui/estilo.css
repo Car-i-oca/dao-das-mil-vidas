@@ -194,3 +194,21 @@ button:disabled { cursor: default; }
 .golpes .botao.destaque { background: var(--ouro); box-shadow: 3px 3px 0 var(--sangue); animation: pulsar 1.2s ease-in-out infinite; }
 @keyframes pulsar { 50% { transform: scale(1.03); } }
 .abas3 .botao:last-child:nth-child(odd) { grid-column: auto; }
+
+/* Opção aberta por um traço (talento, defeito, origem, caminho ou alcunha) */
+.botao.com-selo { border-color: var(--ouro); box-shadow: 4px 4px 0 var(--ouro); }
+.selo-traco { display: block; width: max-content; max-width: 100%; margin: -2px auto 4px; padding: 1px 8px; background: var(--tinta); color: var(--ouro); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; overflow-wrap: anywhere; }
+/* Alcunha e perfil de conduta */
+.alcunha h2 { margin: 2px 0 4px; }
+.eixo { display: grid; grid-template-columns: minmax(0, 1fr) 2fr minmax(0, 1fr); gap: 6px; align-items: center; font-size: 12px; margin: 6px 0; }
+.eixo span:last-child { text-align: right; }
+.eixo .trilho { position: relative; height: 10px; background: var(--papel-2); border: 2px solid var(--tinta); }
+.eixo .trilho::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--tinta); }
+.eixo .trilho i { position: absolute; top: 0; bottom: 0; background: var(--ouro); }
+/* Rostos */
+.npc.com-rosto { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.npc.com-rosto .medidor, .npc.com-rosto > p { grid-column: 1 / -1; }
+.rosto { width: 48px; height: 48px; border: 2px solid var(--tinta); background: var(--papel-2); display: block; }
+.evento-rosto { display: flex; gap: 10px; align-items: flex-start; }
+.evento-rosto .rosto { width: 64px; height: 64px; flex: none; }
+.evento-rosto .balao { flex: 1; min-width: 0; }
