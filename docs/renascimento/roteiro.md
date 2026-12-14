@@ -80,7 +80,7 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Linhagem com todas as vidas passadas
 - [x] Herança: a próxima vida escolhe uma técnica, o manual da família, a bolsa ou o nome da família
 - [x] Codex com 23 páginas (regiões, seitas, pessoas, bestas, mistérios)
-- [x] 17 conquistas
+- [x] 17 conquistas (18 desde 2026-12-14, com "O nome que fica")
 
 ## F10 — Polimento e balanceamento (feito)
 - [x] Bot estratégico (`sim2/estrategico.ts`) que joga como gente: mede ritmo dos reinos, lutas por diferença de reino e alcance dos finais
@@ -96,3 +96,8 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Troca pela 1.x feita em 2026-12-04 (Tarefa 1): a 2.0 é o `main`; a 1.x está em `arquivo/v1` e na tag `v1-final`
 - [x] Ecos (2026-12-11, branch `feat/ecos`): 17 escolhas que só deixavam marca agora voltam anos depois; faltam ~61 marcas sem leitura
 - [x] Regiões novas e ecos (2026-12-14, branch `feat/regioes-e-ecos`): Seoha, Minas de Cheolsan e Lago das Sete Agulhas (11 regiões), 76 eventos novos; marcas sem leitura caíram de 52 para 2
+- [x] Alcunha pelo perfil de conduta (2026-12-14, mesma branch): 3 eixos, 13 alcunhas com efeito, aviso, quadro, epílogo e linhagem; save v6
+- [x] Talentos, defeitos, origens, caminhos e alcunhas abrem opções próprias nas cenas: 104 opções extras
+- [x] Rostos diferentes para os NPCs e os rivais (SVG)
+- [x] Reino 4 como fase da vida: 5 anos antes do Vazio; bônus do Lago só até o reino 3
+- [ ] Prints da alcunha, dos rostos e das opções extras nos 4 tamanhos
