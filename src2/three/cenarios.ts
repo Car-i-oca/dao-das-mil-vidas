@@ -59,8 +59,45 @@ function casa(cor: number, telhado: number, palafita = false): THREE.Group {
   return g;
 }
 
+/** Relógio da água, compartilhado por todos os cenários; o palco avança a cada quadro. */
+export const tempoAgua = { value: 0 };
+
+/**
+ * Água com faixas de luz que andam devagar (estilo toon) e pontos de brilho que piscam.
+ * Um plano só, sem textura: o desenho vem todo do shader.
+ */
 function agua(cor: number): THREE.Mesh {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 80), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.55 }));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { cor: { value: new THREE.Color(cor) } }]),
+    vertexShader: `
+      varying vec2 vW;
+      #include <fog_pars_vertex>
+      void main() {
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vW = (modelMatrix * vec4(position, 1.0)).xz;
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `
+      uniform vec3 cor;
+      uniform float tempo;
+      varying vec2 vW;
+      #include <fog_pars_fragment>
+      void main() {
+        float onda = sin(vW.x * 0.9 + tempo * 0.8 + sin(vW.y * 0.6 + tempo * 0.5) * 1.5) * sin(vW.y * 1.3 - tempo * 0.6 + sin(vW.x * 0.4) * 1.2);
+        float faixa = smoothstep(0.5, 0.58, onda);
+        vec3 c = mix(cor, cor * 1.3 + 0.07, faixa);
+        float brilho = step(0.94, sin(vW.x * 3.1 + tempo * 1.7) * sin(vW.y * 2.7 - tempo * 1.3));
+        c += brilho * 0.3;
+        gl_FragColor = vec4(c, 0.62);
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+    transparent: true,
+    fog: true,
+  });
+  mat.uniforms.tempo = tempoAgua;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 80), mat);
   m.rotation.x = -Math.PI / 2;
   m.position.set(0, -0.35, -10);
   return m;

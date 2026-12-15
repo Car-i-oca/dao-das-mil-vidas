@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Regiao, RegiaoId } from '../data/regioes';
 import type { TipoTecnica } from '../data/tecnicas';
-import { criarCenario } from './cenarios';
+import { criarCenario, tempoAgua } from './cenarios';
 import { criarCeu, criarSombra } from './ceu';
 import { Clima } from './clima';
 import { comTinta, toon } from './materiais';
@@ -297,6 +297,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
       if (rompendo <= 0) flash.intensity = 0;
     } else if (flash.intensity > 0) flash.intensity = Math.max(0, flash.intensity - dt * 30);
     fx.atualizar(dt);
+    tempoAgua.value = t;
     ondas.atualizar(dt, camera);
     clima.atualizar(dt);
 
