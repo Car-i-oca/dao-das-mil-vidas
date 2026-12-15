@@ -27,6 +27,8 @@ let saudeFimLuta = 0;
 let vitoriasLuta = 0;
 const causas = new Map<string, number>();
 let prataFinal = 0;
+/** Com TRACOS=1, mostra quanto cada talento, defeito e origem muda a vida (reino 4, reino médio, idade na morte). */
+const porTraco = new Map<string, { n: number; r4: number; reino: number; morte: number }>();
 
 /** Caminho mais curto (em semanas) até uma região. */
 function proximoPasso(s: Estado, alvo: RegiaoId): RegiaoId | null {
@@ -169,6 +171,11 @@ for (let i = 0; i < vidas; i++) {
   const f = s.final ?? (s.reino < 2 ? 'anônimo' : 'morte comum');
   finais.set(f, (finais.get(f) ?? 0) + 1);
   idadesMorte.push(idade(s));
+  for (const t of [...s.talentos, s.defeito, 'origem:' + s.origem, 'seita:' + (s.seita ?? 'nenhuma')]) {
+    const e = porTraco.get(t) ?? { n: 0, r4: 0, reino: 0, morte: 0 };
+    e.n++; e.reino += s.reino; e.morte += idade(s); if (s.reino >= 4) e.r4++;
+    porTraco.set(t, e);
+  }
   causas.set(s.causa ?? 'viva', (causas.get(s.causa ?? 'viva') ?? 0) + 1);
   prataFinal += s.prata;
 }
@@ -183,3 +190,7 @@ console.log('Vitórias por inimigo (todas as lutas, por modelo):');
 for (const [k, e] of [...porModelo].sort((a, b) => b[1].n - a[1].n)) console.log(`  ${k}: ${((e.v / e.n) * 100).toFixed(0)}% de ${e.n}`);
 console.log(`Idade média na morte: ${med(idadesMorte)} anos · saúde média ao vencer uma luta: ${vitoriasLuta ? ((saudeFimLuta / vitoriasLuta) * 100).toFixed(0) : '-'}%`);
 console.log(`Prata média no fim: ${(prataFinal / vidas).toFixed(0)}`);
+if (process.env.TRACOS) {
+  console.log('Por traço (vidas · reino 4 · reino médio no fim · idade na morte):');
+  for (const [k, e] of [...porTraco].sort((a, b) => b[1].r4 / b[1].n - a[1].r4 / a[1].n)) console.log(`  ${k}: ${e.n} · ${((e.r4 / e.n) * 100).toFixed(0)}% · ${(e.reino / e.n).toFixed(2)} · ${(e.morte / e.n).toFixed(1)}`);
+}

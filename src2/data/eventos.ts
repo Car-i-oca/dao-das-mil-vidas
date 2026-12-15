@@ -492,7 +492,8 @@ const EVENTOS_BASE: Evento[] = [
     id: 'vigilia-da-muralha',
     regiao: 'ohak',
     titulo: 'A vigília da muralha',
-    condicao: (s) => s.seita === 'lamina-serena',
+    // Yeom Sa-hyeon não manda para a borda da Fenda quem ainda não abriu o primeiro reino.
+    condicao: (s) => s.seita === 'lamina-serena' && s.reino >= 1,
     texto: () =>
       'O mestre-chefe Yeom Sa-hyeon escolhe dez discípulos para vigiar a borda da Fenda por uma noite. Seu nome está na lista. Na última vigília, dois não voltaram.',
     opcoes: [
