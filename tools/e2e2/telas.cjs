@@ -57,6 +57,8 @@ const verificar = () => {
     await shot('01-titulo');
     await p.click('[data-acao="nova"]');
     await p.fill('.campo', 'Wol-ha Bae-seong');
+    await shot('02-criacao-sorte');
+    await p.click('[data-tipo="modo"][data-id="livre"]');
     await p.click('[data-tipo="origem"][data-id="canais"]');
     await shot('02-criacao-1');
     await p.click('[data-acao="avancar"]');
