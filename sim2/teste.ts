@@ -788,4 +788,27 @@ teste('save v5 com marcas ganha a alcunha merecida em silêncio', () => {
   assert.equal(r.diario.length, s.diario.length);
 });
 
+teste('a vigília da muralha não chama discípulo da Lâmina que ainda está no reino 0', () => {
+  const s = criarPersonagem({ ...base, semente: 51 });
+  s.seita = 'lamina-serena';
+  s.regiao = 'ohak';
+  const vigilia = eventoFixo('vigilia-da-muralha')!;
+  s.reino = 0;
+  assert.equal(vigilia.condicao!(s), false);
+  s.reino = 1;
+  assert.equal(vigilia.condicao!(s), true);
+});
+
+teste('lutas de evento acompanham o reino de quem chega', () => {
+  const s = criarPersonagem({ ...base, semente: 52 });
+  s.reino = 3;
+  s.prata = 0;
+  s.regiao = 'agulhas';
+  const ev = eventoFixo('agulhas-a-agulha-renegada') ?? EVENTOS.find((e) => e.opcoes.some((o) => String(o.efeito).includes('agulheira-renegada')))!;
+  const i = ev.opcoes.findIndex((o) => String(o.efeito).includes('agulheira-renegada'));
+  ev.opcoes[i].efeito(s);
+  assert.ok(s.combate, 'devia abrir a luta');
+  assert.equal(s.combate!.inimigo.reino, 3);
+});
+
 console.log(`\n${n} testes passaram.`);
