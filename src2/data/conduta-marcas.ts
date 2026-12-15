@@ -5,6 +5,133 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Lamparina Fria, a carta ditada
+  'escreveu-a-carta-de-gyu-cheol': { piedade: 1 }, // escreveu que o febril estava curado, como ele pediu
+  'escreveu-a-verdade-a-hye-ji': { palavra: 1 }, // convenceu o febril a contar a verdade à filha
+  'deixou-a-carta-ao-monge': { palavra: 1 }, // não quis pôr no papel uma cura que não houve
+  // Ohak, a forja do primeiro degrau
+  'separou-as-espadas-de-mi-ok': { palavra: 1 }, // testou as espadas uma a uma para provar o que a ferreira dizia
+  'falou-pelo-lote-de-mi-ok': { palavra: 1 }, // levou a palavra da ferreira ao intendente da seita
+  'refundiu-o-lote-com-mi-ok': { piedade: 1 }, // passou um mês na forja para refazer o lote
+  // Estepe, quem chega de fora
+  'trouxe-o-sal-de-geum-rye': { piedade: 1 }, // buscou ou comprou sal para os cavalos de uma família de pastores
+  'ensinou-a-ferver-o-sal': { piedade: 1 }, // tirou sal do poço salobro e deixou o jeito com o neto
+  'aconselhou-gu-hwan-a-vender': { piedade: -1 }, // aconselhou o salineiro a vender o ano inteiro ao mercador da cidade
+  'aconselhou-gu-hwan-a-ficar': { piedade: 1 }, // ajudou o salineiro a seguir vendendo barato aos clãs
+  // Lamparina Fria, quem chega de fora
+  'arrancou-a-pagina-de-yeong-su': { palavra: -1, piedade: 1 }, // tirou do livro dos curados o nome de um tropeiro
+  'pediu-curado-no-livro': { piedade: 1 }, // pediu que o livro dissesse também quem saiu curado
+  'deixou-o-livro-dos-curados': { palavra: 1 }, // recusou mexer no livro do mosteiro
+  // Ohak, pé da escadaria
+  'subiu-para-perguntar-por-dong-min': { piedade: 1 }, // subiu os mil degraus para saber do filho de Sun-ok
+  'esperou-com-sun-ok': { piedade: 1 }, // esperou com a mãe do candidato até a lista descer
+  'vendeu-noticia-falsa-a-sun-ok': { palavra: -2 }, // vendeu uma notícia que não sabia
+  // Lamparina Fria, vida de monge
+  'quebrou-o-frasco-de-jin-seok': { palavra: 1 }, // quebrou o frasco de Qi selvagem do febril
+  'respirou-com-jin-seok': { piedade: 2 }, // passou a noite ensinando o febril a respirar
+  'bebeu-o-frasco-de-jin-seok': { palavra: -1 }, // bebeu o Qi selvagem do febril
+  'deu-o-carvao-aos-febris': { piedade: 2 }, // deixou o salão no escuro para aquecer os febris
+  'manteve-as-lamparinas-acesas': { palavra: 1, piedade: -1 }, // seguiu a regra e dois febris morreram
+  'dormiu-com-os-febris-no-inverno': { piedade: 1 }, // levou os monges a dormir com os febris
+  // Ohak, discípulos externos da Lâmina Serena
+  'lutou-pela-regra-com-do-hyeon': { palavra: 1 }, // parou no primeiro toque mesmo apanhando
+  'devolveu-os-golpes-de-do-hyeon': { palavra: -1 }, // quebrou a regra do toque para revidar
+  'falou-do-pulso-ao-instrutor': { piedade: 1 }, // contou do rapaz machucado
+  'guardou-a-sala-dos-manuais': { palavra: 1 }, // não deu a chave a Uk-jin
+  'abriu-a-sala-para-uk-jin': { palavra: -1 }, // trocou a chave por uma leitura
+  'vendeu-a-chave-da-sala': { palavra: -2 }, // vendeu a chave da sala dos manuais
+  // Bambuzal, Estepe e Seoha, lote 2 (2026-12-15)
+  'tirou-a-novica-do-bambuzal': { piedade: 2 }, // levou no cesto de brotos a noviça que fugiu da tigela
+  'entregou-a-novica': { piedade: -2 }, // contou aos rezadores onde estava a noviça fugida
+  'ensinou-as-letras-na-estepe': { palavra: 1 }, // manteve de pé a tábua do professor de letras no acampamento
+  'vendeu-o-sino-de-seoha': { palavra: -1 }, // desceu o sino do mercado de Seoha para vender o bronze
+  'guardou-o-sino-de-seoha': { piedade: 1 }, // ficou com o neto do sineiro na frente dos saqueadores
+  // Cheolsan e Agulhas, lote 2 (2026-12-15)
+  'esvaziou-a-galeria-doze': { piedade: 2 }, // tirou os mineiros da galeria de ar podre contra a ordem do capataz
+  'tapou-a-fenda-da-doze': { caminho: 1 }, // desceu no ar podre e tapou a fenda com barro
+  'trocou-os-vales-de-dong-chul': { piedade: 1 }, // pagou o valor cheio pelos vales do britador de filha doente
+  'cobrou-os-vales-dos-mok': { palavra: 1 }, // fez os Mok pagarem em prata os vales de madeira de um mineiro
+  'ficou-no-ar-podre': { piedade: -1 }, // ficou na galeria de ar podre para receber o turno dos que subiram
+  'enfrentou-mu-gyeom': { palavra: 1 }, // passou pelos capangas do escrivão para pôr o britador de volta no armazém
+  'deu-qi-a-mal-sun': { piedade: 2 }, // deu o próprio Qi para fechar o ponto de memória da barqueira
+  // Yeonseong, Seoha e Ohak, lote 3 (2026-12-15)
+  'escreveu-as-cartas-da-praca': { piedade: 1 }, // escreveu um dia de cartas na banca do escrevedor de mão quebrada
+  'vendeu-as-cartas-aos-mok': { palavra: -2 }, // leu as cartas da fila do escrevedor e vendeu o que valia aos Mok
+  'entregou-o-contrabando': { palavra: 1 }, // recusou a prata e apitou para o contrabandista de Qi selvagem na muralha
+  'aceitou-a-prata-da-muralha': { palavra: -2 }, // olhou para o outro lado na ronda e deixou passar os frascos
+  'enganou-o-contrabandista': { palavra: -1 }, // pegou a prata do contrabandista e apitou assim mesmo
+  'devolveu-a-espada-penhorada': { palavra: 1 }, // comprou da casa de penhores a espada de um mestre e devolveu a Ohak
+  'trouxe-tinta-para-bong-ae': { piedade: 1 }, // carregou terra para a pintora dos rostos das portas de Seoha
+  'tirou-bong-ae-de-seoha': { piedade: 1 }, // convenceu a pintora a sair da poeira de Seoha
+  'salvou-o-pinheiro-marcado': { caminho: 1 }, // impediu o corte do pinheiro com os talhos de um mestre antigo
+  'cortou-o-pinheiro-marcado': { caminho: -1 }, // ajudou a derrubar o pinheiro de treino para vender a madeira
+  'contou-a-capita': { palavra: 1 }, // contou à capitã da ronda quem pagou pela corda na muralha
+  'pagou-os-febris-do-portao': { piedade: 1 }, // deu a prata do contrabando para a casa dos febris
+  'mentiu-a-capita': { palavra: -1 }, // negou a corda na muralha e foi desmentido pela lanterna
+  // Lamparina, lote 2 (2026-12-15)
+  'segurou-ahn-na-crise': { piedade: 2 }, // levou o ex-cultista ao lago gelado e segurou as mãos dele na água até a crise passar
+  'deu-a-jarra-a-ahn': { caminho: -1 }, // abriu a jarra de Qi selvagem escondida para o ex-cultista em crise
+  'quebrou-a-jarra-de-ahn': { caminho: 1 }, // quebrou a jarra e interrompeu a vigília para chamar os monges
+  'levou-o-iaque': { palavra: -2 }, // vendeu em Ohak o iaque do mosteiro que tinha vindo até ele na nevasca
+  // Ohak e Cais, lote 2 (2026-12-15)
+  'vendeu-a-pagina-da-lamina': { palavra: -2 }, // copiou escondido um manual do copista e vendeu aos Mok
+  'tentou-copiar-a-lamina': { palavra: -1 }, // foi pego copiando escondido o manual do copista
+  'subiu-a-agua-de-jae-man': { piedade: 1 }, // levou os baldes do aguadeiro cansado até o pátio
+  'abriu-a-trilha-dos-aguadeiros': { piedade: 1 }, // mostrou aos aguadeiros um caminho sem degraus
+  'guiou-os-peregrinos-na-neve': { piedade: 2 }, // levou uma família com criança de colo até o portão na nevasca
+  'deixou-os-peregrinos-na-neve': { piedade: -1 }, // subiu no próprio passo e deixou a família com a criança para trás
+  'ficou-com-os-carregadores': { palavra: 1 }, // ficou parado com os carregadores até o fim da greve
+  'furou-a-greve': { palavra: -1, piedade: -1 }, // carregou pelo dobro com o cais parado
+  'falou-pelos-carregadores': { piedade: 1 }, // negociou de cima do caixote pelo pagamento antigo
+  'remou-com-gu-bong': { caminho: 1 }, // remou a travessia da correnteza sem truque
+  'rachou-o-remo': { palavra: -2 }, // rachou o remo da canoa favorita por 10 de prata
+  'confessou-a-pagina': { palavra: 2 }, // contou à discípula da Lâmina que foi quem vendeu a página
+  'culpou-o-copista': { palavra: -2, piedade: -1 }, // pôs no copista a culpa da página vendida
+  'pediu-desculpas-aos-carregadores': { palavra: 1 }, // pediu desculpas ou devolveu a prata da greve
+  // Bambuzal, lote 2 (2026-12-15)
+  'trouxe-seon-u-da-nevoa': { piedade: 2 }, // entrou na névoa e trouxe nas costas o filho do cortador
+  'provou-a-seiva': { caminho: -1 }, // provou a seiva roxa do bambu negro
+  'vendeu-a-seiva-aos-mok': { caminho: -1 }, // vendeu seiva roxa aos boticários dos Mok
+  'cobriu-a-seiva': { caminho: 1 }, // cobriu de terra o bambu que sangrava para ninguém provar
+  'roubou-as-oferendas-do-lago': { palavra: -1 }, // levou as oferendas do santuário alagado
+  'segurou-seon-u': { piedade: 1 }, // passou a noite convencendo Seon-u a não voltar à névoa
+  // Estepe, lote 2 (2026-12-15)
+  'meditou-nas-pedras': { caminho: 1 }, // aguentou uma noite inteira de Qi puxado pelas pedras de ímã
+  'roubou-a-caravana-presa': { palavra: -2 }, // tirou o ferro das carroças presas no ímã
+  'salvou-a-egua': { piedade: 1 }, // desvirou o potro da égua do clã no temporal
+  'roubou-o-potro': { palavra: -2 }, // cortou as fitas da égua e vendeu o potro recém-nascido
+  'venceu-o-cinturao': { caminho: 1 }, // ganhou a luta de cinturão sem truque
+  'vendeu-a-luta': { palavra: -2 }, // caiu de propósito na luta de cinturão por 20 de prata
+  'denunciou-o-apostador': { palavra: 1 }, // contou aos chefes de clã do apostador de Yeonseong
+  'levou-o-velho-ao-cla': { piedade: 2 }, // levou a pé o velho deixado para trás até o clã
+  'levou-o-cavalo-do-velho': { piedade: -2 }, // levou o cavalo do velho que ficou para morrer
+  'levou-a-carta-ao-khan': { palavra: 1 }, // entregou ao khan a carta da traição de Byeon Dal-ho
+  'entregou-a-carta-a-byeon-dal-ho': { palavra: -1 }, // levou a carta ao traidor e aceitou a prata dele
+  'pagou-o-potro': { palavra: 1 }, // pagou ao clã o potro que tinha roubado
+  'mentiu-ao-cla-do-potro': { palavra: -2 }, // disse ao clã que o potro roubado foi achado
+  'treinou-o-neto-do-velho': { piedade: 1 }, // passou uma estação ensinando o neto do velho
+  // Baixio, lote 2 (2026-12-15)
+  'comeu-a-garca': { caminho: -1 }, // torceu o pescoço da garça tingida pela Fenda e comeu
+  'vendeu-as-penas-roxas': { piedade: -1 }, // arrancou as penas da garça ferida para vender
+  'fechou-o-dique': { piedade: 1 }, // carregou sacas a noite inteira para fechar a rachadura
+  'vendeu-as-sacas-do-dique': { palavra: -2 }, // vendeu às escondidas a areia do dique
+  'confessou-as-sacas': { palavra: 2 }, // contou na frente de todos que vendeu a areia e pagou o arroz
+  'culpou-o-barqueiro': { palavra: -2 }, // pôs a culpa do dique num barqueiro que não volta
+  'pagou-pela-viuva-na': { piedade: 2 }, // pagou o imposto da viúva Na para salvar a leitoa
+  'enfrentou-o-cobrador': { piedade: 1 }, // segurou a corda e fez o cobrador desistir
+  'deixou-levarem-a-leitoa': { piedade: -1 }, // viu levarem a leitoa da viúva e seguiu caminho
+  'entregou-eun-ho-a-lamina': { palavra: -2 }, // vendeu à Lâmina o nome de Eun-ho, que espiava o treino
+  'enterrou-o-afogado': { piedade: 1 }, // enterrou o afogado roxo com o frasco junto
+  'bebeu-o-frasco-do-afogado': { caminho: -2 }, // bebeu o frasco dos Mok tirado de um morto
+  'levou-o-frasco-a-gong': { caminho: 1 }, // levou o frasco à Gong, que o quebrou
+  'roubou-na-festa': { palavra: -2 }, // tirou das bolsas na festa das lanternas
+  'mandou-os-ki-a-lamparina': { piedade: 1 }, // pagou a viagem do menino febril até o mosteiro
+  'pagou-o-noviciado-de-ha-neul': { piedade: 1 }, // mandou prata ao noviço Ha-neul na Lamparina
+  'reparou-as-palafitas': { piedade: 1 }, // pagou a areia vendida com dois meses de trabalho, sem confessar
+  'cobrou-o-magistrado': { piedade: 1 }, // foi a Yeonseong cobrar o magistrado pelo dique
+  'venceu-a-festa': { caminho: 1 }, // ganhou a luta de vara da festa das lanternas sem truque
+  'enganou-o-cobrador': { palavra: -1, piedade: 1 }, // inventou um decreto para o cobrador soltar a leitoa
+  'ensinou-o-filho-da-viuva': { piedade: 1 }, // ensinou o filho da viúva Na a ficar de pé num barco
   'abateu-a-divida': { piedade: 1 }, // pagou 25 de prata da dívida de Gi-tae sem ele pedir
   'abrigou-a-peregrina': { piedade: 1 }, // deu a própria esteira à fugitiva do Culto
   'abriu-a-caixa-de-harin': { palavra: -1 }, // abriu a caixa lacrada de Harin numa estalagem

@@ -1,6 +1,7 @@
 import { calcularSaudeMax, VERSAO_SAVE, type Estado } from './estado';
 import { alcunhaPorId } from '../data/conduta';
 import { mundoInicial } from './mundo';
+import { atualizarAlcunha } from './conduta';
 import { normalizarCombate } from './combate';
 import { atualizarTecnicas } from './cultivo';
 import { ORIGENS } from '../data/personagem';
@@ -80,6 +81,8 @@ export function desserializar(texto: string | null): Estado | null {
   };
   s.saudeMax = calcularSaudeMax(s);
   s.saude = Math.min(s.saude, s.saudeMax);
+  // saves de antes da alcunha (v5) ganham o nome que já mereciam, sem aviso nem linha no diário
+  if (versao < 6 && s.vivo && !s.alcunha) atualizarAlcunha(s, true);
   return s;
 }
 

@@ -73,7 +73,7 @@ export const ORIGENS: Origem[] = [
   {
     id: 'canais',
     nome: 'Órfão dos canais',
-    texto: 'Dormia debaixo das palafitas com outro órfão, Cha Eun-ho. Aprendeu a achar o que os outros perdem.',
+    texto: 'Dormia debaixo das palafitas com Cha Eun-ho, órfão como você. Aprendeu a achar o que os outros perdem.',
     regiao: 'baixio',
     prata: 1,
     atributos: { mente: 1, presenca: 1 },
@@ -103,7 +103,7 @@ export const ORIGENS: Origem[] = [
   {
     id: 'estepe',
     nome: 'Cria da Estepe',
-    texto: 'Filho de um cavaleiro do Sétimo Vento que não voltou da última guerra. Monta antes de andar.',
+    texto: 'Cria de um cavaleiro do Sétimo Vento que não voltou da última guerra. Monta antes de andar.',
     regiao: 'estepe',
     prata: 8,
     atributos: { corpo: 2, presenca: 1, mente: -1 },

@@ -239,7 +239,7 @@ export const EXTRAS_ALCUNHA: OpcaoExtra[] = [
           marcar(s, 'os-porretes-baixaram');
           return 'Mun Dae-sik para a dez passos. Um dos homens de porrete cochicha o seu nome e os outros três olham para o chão. "A cota volta para seis", diz o capataz, já de costas. Os mineiros comemoram a greve ganha e passam o odre de mão em mão, mas nenhum deles passa para você.';
         }
-        iniciarCombate(s, 'capataz-mina', undefined, 'Mun Dae-sik afasta os homens de porrete com o braço e tira o casaco. "Se é verdade o que contam, eu mesmo quero ver."');
+        iniciarCombate(s, 'capataz-mina', Math.max(1, s.reino), 'Mun Dae-sik afasta os homens de porrete com o braço e tira o casaco. "Se é verdade o que contam, eu mesmo quero ver."');
         return 'Três dos homens de porrete recuam ao ouvir o seu nome. Mun Dae-sik cospe na terra: se o capataz recuar na frente de sessenta mineiros, ninguém mais desce no poço por ordem dele.';
       },
     },
@@ -267,7 +267,8 @@ export const EXTRAS_ALCUNHA: OpcaoExtra[] = [
       efeito(s) {
         afeicao(s, 'harin', 2);
         marcar(s, 'ajudou-harin');
-        return 'Os dois homens de preto param tão de repente que um pisa no pé do outro. O mais alto vê quem está no caminho e puxa o outro pela manga para trás das barracas de peixe. Ha-rin agradece de três barracas de distância, com uma inclinação curta, e não chega mais perto. "Ajuda que assusta também é ajuda", diz, alto o bastante. "Mas eu conto os dedos depois."';
+        if (s.origem === 'mercador') marcar(s, 'divida-perdoada');
+        return `Os dois homens de preto param tão de repente que um pisa no pé do outro. O mais alto vê quem está no caminho e puxa o outro pela manga para trás das barracas de peixe. Ha-rin agradece de três barracas de distância, com uma inclinação curta, e não chega mais perto. "Ajuda que assusta também é ajuda", diz, alto o bastante. "Mas eu conto os dedos depois."${s.origem === 'mercador' ? ' Uma semana depois, chega um bilhete assinado só com um M: a dívida da sua família foi "esquecida".' : ''}`;
       },
     },
   },

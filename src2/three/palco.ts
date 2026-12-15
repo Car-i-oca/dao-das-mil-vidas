@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import type { Regiao, RegiaoId } from '../data/regioes';
 import type { TipoTecnica } from '../data/tecnicas';
-import { criarCenario } from './cenarios';
+import { criarCenario, tempoAgua } from './cenarios';
+import { criarCeu, criarSombra } from './ceu';
+import { Clima } from './clima';
 import { comTinta, toon } from './materiais';
 import { Particulas } from './particulas';
+import { Ondas } from './ondas';
 import { criarPersonagem, type Personagem } from './personagem';
 import { aparenciaDaTrilha, type Aparencia } from '../data/aparencia';
 
@@ -20,7 +23,8 @@ export interface GolpeVisual {
 }
 
 export interface Palco {
-  definirRegiao(r: Regiao): void;
+  /** Cores e clima da região; a estação puxa as cores (outono mais quente, inverno com geada). */
+  definirRegiao(r: Regiao, estacao?: string): void;
   definirModo(m: Modo): void;
   definirJogador(trilha: string, reino: number, cor: number): void;
   romper(sucesso: boolean, cor: number): void;
@@ -64,6 +68,9 @@ export function criarPalco(alvo: HTMLElement): Palco {
   const sol = new THREE.DirectionalLight(0xfff1dd, 2.2);
   sol.position.set(-12, 20, 8);
   cena.add(sol);
+  // O sol do céu fica atrás das montanhas, do lado de onde a luz vem, para a câmera do título vê-lo.
+  const ceuDegrade = criarCeu(new THREE.Vector3(-0.45, 0.22, -1));
+  cena.add(ceuDegrade.grupo);
   const flash = new THREE.PointLight(0xffffff, 0, 14);
   flash.position.set(8, 3, 6);
   cena.add(flash);
@@ -76,6 +83,23 @@ export function criarPalco(alvo: HTMLElement): Palco {
   for (let i = 0; i < pos.count; i++) pos.setY(i, alturaTerreno(pos.getX(i), pos.getZ(i)));
   const plano = geo.toNonIndexed();
   plano.computeVertexNormals();
+  // Cada triângulo ganha um tom um pouco diferente (retalhos de capim), mais claro no alto e mais escuro na beira da Fenda.
+  // É um multiplicador: a cor da região continua vindo do material.
+  {
+    const p = plano.attributes.position as THREE.BufferAttribute;
+    const tons = new Float32Array(p.count * 3);
+    for (let f = 0; f < p.count; f += 3) {
+      const cx = (p.getX(f) + p.getX(f + 1) + p.getX(f + 2)) / 3;
+      const cy = (p.getY(f) + p.getY(f + 1) + p.getY(f + 2)) / 3;
+      const cz = (p.getZ(f) + p.getZ(f + 1) + p.getZ(f + 2)) / 3;
+      const h = Math.sin(cx * 12.9898 + cz * 78.233) * 43758.5453;
+      const acaso = h - Math.floor(h);
+      const k = Math.min(1.12, Math.max(0.72, 0.9 + acaso * 0.12 + Math.min(0.08, Math.max(-0.18, cy * 0.04))));
+      for (let v = 0; v < 3; v++) tons.set([k, k * (0.98 + acaso * 0.04), k * 0.97], (f + v) * 3);
+    }
+    plano.setAttribute('color', new THREE.BufferAttribute(tons, 3));
+    matTerra.vertexColors = true;
+  }
   cena.add(new THREE.Mesh(plano, matTerra));
 
   // A Fenda
@@ -96,9 +120,19 @@ export function criarPalco(alvo: HTMLElement): Palco {
     cena.add(m);
   }
 
+  // Uma segunda fileira, mais longe, que a névoa quase apaga: dá profundidade ao horizonte.
+  const matLonge = toon(0x8a93a0).clone();
+  for (const [x, z, r, h] of [[-46, -58, 13, 26], [-24, -66, 15, 34], [0, -70, 12, 28], [24, -64, 16, 36], [48, -54, 12, 24], [-60, -40, 10, 20], [62, -38, 11, 22]]) {
+    const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7, 1), matLonge);
+    m.position.set(x, h / 2 - 2, z);
+    m.rotation.y = x * 0.7;
+    cena.add(m);
+  }
+
   // Cenário da região
   let cenario: THREE.Group | null = null;
   let regiaoAtual: RegiaoId | null = null;
+  let climaAtual = '';
 
   // Qi ambiente subindo da Fenda
   const N = window.innerWidth < 500 ? 260 : 480;
@@ -119,6 +153,10 @@ export function criarPalco(alvo: HTMLElement): Palco {
 
   const fx = new Particulas(700);
   cena.add(fx.pontos);
+  const ondas = new Ondas();
+  cena.add(ondas.grupo);
+  const clima = new Clima(window.innerWidth < 500 ? 110 : 170);
+  cena.add(clima.pontos);
 
   // Personagens
   const LUGAR_J = new THREE.Vector3(6.6, 0, 5);
@@ -143,6 +181,30 @@ export function criarPalco(alvo: HTMLElement): Palco {
   };
   cena.add(jogador.grupo);
   colocarMeditando();
+  // Círculo de Qi no chão durante a meditação: cresce com o reino e respira devagar.
+  const matCirculo = new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const circulo = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), matCirculo);
+  circulo.rotation.x = -Math.PI / 2;
+  circulo.renderOrder = 2;
+  cena.add(circulo);
+  // Esteira de palha onde se medita: borda escura e miolo claro, com contorno de tinta.
+  const esteira = new THREE.Group();
+  const borda = comTinta(new THREE.CylinderGeometry(0.85, 0.88, 0.05, 24), toon(0x7a5a32), 1.04);
+  const miolo = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.06, 24), toon(0xb8955a));
+  miolo.position.y = 0.01;
+  esteira.add(borda, miolo);
+  cena.add(esteira);
+  const sombraJ = criarSombra();
+  const sombraI = criarSombra();
+  sombraI.visible = false;
+  cena.add(sombraJ, sombraI);
+  const assentar = (sombra: THREE.Mesh, p: Personagem) => {
+    const g = p.grupo.position;
+    sombra.position.set(g.x, alturaTerreno(g.x, g.z) + 0.04, g.z);
+    const r = Math.max(0.9, p.raio * 1.5);
+    const alto = Math.max(0, g.y - alturaTerreno(g.x, g.z));
+    sombra.scale.setScalar(r / (1 + alto * 0.4));
+  };
 
   const alvoCores = { ceu: new THREE.Color(0xbcd3d6), nevoa: new THREE.Color(0xa9c4c4), terra: new THREE.Color(0x5d7a4a), fenda: new THREE.Color(0x7fe0ff) };
   let modo: Modo = 'titulo';
@@ -151,6 +213,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
   const olhar = new THREE.Vector3().copy(camAlvo);
   let tremor = 0;
   let rompendo = 0;
+  let frente = 0;
   let corRompe = 0xffffff;
   let falhaRompe = false;
   const fila: { em: number; f: () => void }[] = [];
@@ -160,9 +223,13 @@ export function criarPalco(alvo: HTMLElement): Palco {
     const h = alvo.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = w < h ? 62 : 48;
+    fovBase = w < h ? 62 : 48;
+    camera.fov = fovBase;
     camera.updateProjectionMatrix();
   };
+  let fovBase = 62;
+  let soco = 0;
+  let pausaImpacto = 0;
   ajustar();
   window.addEventListener('resize', ajustar);
 
@@ -188,6 +255,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
       else {
         renderer.setPixelRatio(0.75);
         geoQi.setDrawRange(0, Math.floor(N / 2));
+        clima.economizar();
       }
       ajustar();
     }
@@ -195,7 +263,12 @@ export function criarPalco(alvo: HTMLElement): Palco {
 
   const quadro = () => {
     const dtReal = relogio.getDelta();
-    const dt = Math.min(dtReal, 0.05);
+    let dt = Math.min(dtReal, 0.05);
+    // Parada de impacto: um golpe pesado congela a cena por um instante.
+    if (pausaImpacto > 0) {
+      pausaImpacto -= dt;
+      dt *= 0.08;
+    }
     medir(dtReal);
     t += dt;
     for (let i = fila.length - 1; i >= 0; i--) {
@@ -221,20 +294,40 @@ export function criarPalco(alvo: HTMLElement): Palco {
 
     jogador.atualizar(dt);
     inimigo?.atualizar(dt);
+    assentar(sombraJ, jogador);
+    {
+      const g = jogador.grupo.position;
+      const mostra = modo !== 'arena' && reinoJogador > 0 && jogador.acao === 'meditar';
+      const alvoOp = mostra ? 0.35 + Math.sin(t * 1.6) * 0.12 : 0;
+      matCirculo.opacity += (alvoOp - matCirculo.opacity) * Math.min(1, dt * 3);
+      matCirculo.color.setHex(corJogador);
+      circulo.visible = matCirculo.opacity > 0.01;
+      esteira.visible = modo !== 'arena' && jogador.acao === 'meditar';
+      esteira.position.set(g.x, alturaTerreno(g.x, g.z) + 0.025, g.z);
+      circulo.position.set(g.x, alturaTerreno(g.x, g.z) + 0.06, g.z);
+      circulo.scale.setScalar(0.9 + reinoJogador * 0.22 + Math.sin(t * 1.6) * 0.05);
+      circulo.rotation.z += dt * 0.3;
+    }
+    if (inimigo) assentar(sombraI, inimigo);
+    sombraI.visible = !!inimigo;
     auraT += dt;
     if (auraT > 0.18) {
       auraT = 0;
       if (reinoJogador > 0) fx.aura(peitoMundo(jogador), corJogador, reinoJogador, 0.5);
     }
+    if (frente > 0) frente -= dt;
     if (rompendo > 0) {
       rompendo -= dt;
       const p = jogador.grupo.position.clone();
       fx.espiralar(p, falhaRompe && rompendo < 1.5 ? 0xff3355 : corRompe, 6);
       flash.position.copy(p).add(new THREE.Vector3(0, 2, 0));
-      flash.intensity = rompendo > 0.6 ? 8 + Math.sin(t * 20) * 4 : rompendo * 12;
+      flash.intensity = rompendo > 0.6 ? 4 + Math.sin(t * 20) * 2 : rompendo * 6; // mais fraca: de frente, a luz forte apagava o rosto
       if (rompendo <= 0) flash.intensity = 0;
     } else if (flash.intensity > 0) flash.intensity = Math.max(0, flash.intensity - dt * 30);
     fx.atualizar(dt);
+    tempoAgua.value = t;
+    ondas.atualizar(dt, camera);
+    clima.atualizar(dt);
 
     // Câmera por modo
     if (modo !== 'arena' && camera.view?.enabled) camera.clearViewOffset();
@@ -246,9 +339,16 @@ export function criarPalco(alvo: HTMLElement): Palco {
       camAlvo.set(1, 0.6, 2);
     } else if (modo === 'cultivo') {
       const g = jogador.grupo.position;
-      const ang = 0.9 + Math.sin(t * 0.15) * 0.25;
-      camPos.set(g.x + Math.sin(ang) * 5, g.y + 2.4 + (rompendo > 0 ? 1 : 0), g.z + Math.cos(ang) * 5);
-      camAlvo.set(g.x, g.y + 1 + (rompendo > 0 ? 1 : 0), g.z);
+      if (frente > 0) {
+        // No rompimento a câmera gira para a frente de quem medita e se afasta: rosto, coluna de luz e céu no mesmo quadro.
+        const ang = -1.15 + Math.sin(t * 0.4) * 0.08;
+        camPos.set(g.x + Math.sin(ang) * 6.2, g.y + 2.2, g.z + Math.cos(ang) * 6.2);
+        camAlvo.set(g.x, g.y + 1.9, g.z);
+      } else {
+        const ang = 0.9 + Math.sin(t * 0.15) * 0.25;
+        camPos.set(g.x + Math.sin(ang) * 5, g.y + 2.4, g.z + Math.cos(ang) * 5);
+        camAlvo.set(g.x, g.y + 1, g.z);
+      }
     } else {
       const y = alturaTerreno(8, 5);
       leituraBanda -= dt;
@@ -282,6 +382,12 @@ export function criarPalco(alvo: HTMLElement): Palco {
       camera.position.y += (Math.random() - 0.5) * tremor * 0.6;
     }
     camera.lookAt(olhar);
+    if (soco > 0 || camera.fov !== fovBase) {
+      soco = Math.max(0, soco - dtReal * 3);
+      camera.fov = fovBase - soco * 7;
+      camera.updateProjectionMatrix();
+    }
+    ceuDegrade.atualizar(dt, camera, (cena.fog as THREE.Fog).color);
     renderer.render(cena, camera);
   };
   renderer.setAnimationLoop(quadro);
@@ -291,11 +397,29 @@ export function criarPalco(alvo: HTMLElement): Palco {
   const daqui = (seg: number, f: () => void) => fila.push({ em: t + seg, f });
 
   return {
-    definirRegiao(r) {
+    definirRegiao(r, estacao) {
       alvoCores.ceu.setHex(r.cores.ceu);
       alvoCores.nevoa.setHex(r.cores.nevoa);
       alvoCores.terra.setHex(r.id === 'lamparina' ? 0xdfe6ea : r.cores.terra);
       alvoCores.fenda.setHex(r.cores.fenda);
+      const puxa = (c: THREE.Color, hex: number, k: number) => c.lerp(new THREE.Color(hex), k);
+      if (estacao === 'Inverno') {
+        puxa(alvoCores.ceu, 0xdbe4ec, 0.35);
+        puxa(alvoCores.nevoa, 0xd6dfe6, 0.35);
+        puxa(alvoCores.terra, 0xd5dcdf, 0.3);
+      } else if (estacao === 'Outono') {
+        puxa(alvoCores.ceu, 0xe6c9a0, 0.18);
+        puxa(alvoCores.nevoa, 0xd9b88f, 0.2);
+        puxa(alvoCores.terra, 0x9a6a36, 0.35);
+      } else if (estacao === 'Verão') {
+        puxa(alvoCores.ceu, 0x9fd2ea, 0.18);
+        puxa(alvoCores.terra, 0x4f8f3a, 0.2);
+      }
+      const chaveClima = `${r.id}:${estacao ?? ''}`;
+      if (climaAtual !== chaveClima) {
+        climaAtual = chaveClima;
+        clima.definir(r.id, estacao);
+      }
       if (regiaoAtual !== r.id) {
         regiaoAtual = r.id;
         if (cenario) cena.remove(cenario);
@@ -323,13 +447,22 @@ export function criarPalco(alvo: HTMLElement): Palco {
       colocarMeditando();
       jogador.fazer('rompimento');
       rompendo = 3.2;
+      frente = 6.5; // a câmera fica de frente também enquanto o letreiro aparece
       corRompe = cor;
       falhaRompe = !sucesso;
       tremor = 1.2;
       daqui(3.0, () => {
         const p = peitoMundo(jogador);
         fx.estouro(p, sucesso ? cor : 0xff3355, 120, sucesso ? 7 : 3);
+        const chao = jogador.grupo.position.clone().setY(jogador.grupo.position.y + 0.05);
+        ondas.disparar(chao, sucesso ? cor : 0xff3355, sucesso ? 7 : 3, sucesso ? 1.1 : 0.7, true);
+        if (sucesso) {
+          ondas.disparar(p, 0xffffff, 3, 0.5);
+          ondas.pilar(chao, cor);
+        }
         tremor = sucesso ? 0.8 : 0.4;
+        soco = sucesso ? 1 : 0.4;
+        if (sucesso) pausaImpacto = 0.12;
         if (!sucesso) jogador.fazer('dano');
       });
     },
@@ -363,6 +496,10 @@ export function criarPalco(alvo: HTMLElement): Palco {
       inimigo.grupo.position.set(xI, alturaTerreno(xI, LUGAR_I.z), LUGAR_I.z);
       inimigo.grupo.rotation.y = -Math.PI / 2;
       cena.add(inimigo.grupo);
+      // o inimigo chega num redemoinho de poeira e um anel no chão
+      const pe = inimigo.grupo.position.clone().setY(inimigo.grupo.position.y + 0.05);
+      ondas.disparar(pe, 0xff6a4a, 2.4 + arenaExtra, 0.7, true);
+      fx.estouro(pe.clone().setY(pe.y + 0.3), 0x8a7a5a, 30, 2.2);
       jogador.grupo.position.set(LUGAR_J.x, alturaTerreno(LUGAR_J.x, LUGAR_J.z), LUGAR_J.z);
       jogador.grupo.rotation.y = Math.PI / 2;
       jogador.fazer('parado');
@@ -383,6 +520,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
           } else {
             const pesado = g.tipo === 'finalizador' || g.tipo === 'quebra';
             atacante.fazer(pesado ? 'pesado' : 'golpe');
+            if (pesado) fx.estouro(atacante.grupo.position.clone().setY(atacante.grupo.position.y + 0.15), 0x9a8a6a, 14, 1.4);
             daqui(pesado ? 0.45 : 0.25, () => {
               if (!g.acerto) {
                 defensor.fazer('esquiva');
@@ -390,7 +528,12 @@ export function criarPalco(alvo: HTMLElement): Palco {
               }
               defensor.fazer('dano');
               fx.estouro(peitoMundo(defensor), corGolpe, pesado ? 70 : 35, pesado ? 6 : 4);
+              if (pesado) ondas.disparar(peitoMundo(defensor), corGolpe, 2.4, 0.4);
               tremor = pesado ? 0.6 : 0.25;
+              if (pesado) {
+                pausaImpacto = 0.09;
+                soco = 1;
+              } else soco = Math.max(soco, 0.35);
               flash.position.copy(peitoMundo(defensor));
               flash.color.setHex(corGolpe);
               flash.intensity = pesado ? 10 : 5;
@@ -404,9 +547,18 @@ export function criarPalco(alvo: HTMLElement): Palco {
     arenaFim(vencedor) {
       if (vencedor === 'jogador') {
         inimigo?.fazer('queda');
-        daqui(0.5, () => jogador.fazer('vitoria'));
+        // poeira onde o inimigo cai; a vitória sobe em brilho dourado
+        daqui(0.35, () => {
+          if (inimigo) fx.estouro(inimigo.grupo.position.clone().setY(inimigo.grupo.position.y + 0.2), 0x9a8a6a, 26, 2);
+        });
+        daqui(0.5, () => {
+          jogador.fazer('vitoria');
+          ondas.disparar(jogador.grupo.position.clone().setY(jogador.grupo.position.y + 0.05), 0xe8be5a, 3, 0.9, true);
+          for (let i = 0; i < 5; i++) daqui(i * 0.18, () => fx.aura(peitoMundo(jogador), 0xe8be5a, 8, 0.6));
+        });
       } else if (vencedor === 'inimigo') {
         jogador.fazer('queda');
+        daqui(0.35, () => fx.estouro(jogador.grupo.position.clone().setY(jogador.grupo.position.y + 0.2), 0x9a8a6a, 26, 2));
       } else {
         jogador.fazer('andar', 1);
       }

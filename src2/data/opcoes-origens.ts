@@ -434,7 +434,7 @@ export const EXTRAS_ORIGENS: OpcaoExtra[] = [
           return 'No meio da manhã, Mun Dae-sik começa a suar frio e a ver a galeria três fechando sobre ele. Os porretes o carregam para casa. À noite você entra no barraco dele e diz, baixo, que a febre volta toda vez que a cota subir. No dia seguinte a cota cai para oito, e os mineiros não sabem a quem agradecer.';
         }
         reputacao(s, 'cheolsan', 2);
-        iniciarCombate(s, 'capataz-mina', undefined, 'Mun Dae-sik cospe o chá na terra e olha direto para você. "Amargo assim, só coisa do Bambuzal."');
+        iniciarCombate(s, 'capataz-mina', Math.max(1, s.reino), 'Mun Dae-sik cospe o chá na terra e olha direto para você. "Amargo assim, só coisa do Bambuzal."');
         return 'O capataz sente o amargo no primeiro gole. Os porretes fecham a roda, e os sessenta mineiros, de picareta no colo, ficam olhando.';
       },
     },
@@ -592,7 +592,7 @@ export const EXTRAS_ORIGENS: OpcaoExtra[] = [
           const c = corromper(s, 2);
           reputacao(s, 'bambuzal', 3);
           atributo(s, 'fluxo', 0.4);
-          return `Você deixa a água encostar nos lábios e devolve a tigela com uma reverência funda. Quando o rezador mais velho se vira para encher a próxima, o resto escorre pela sua manga até a raiz de um bambu. Os rezadores tocam a sua testa como tocam a de um irmão. Na boca fica só um formigamento. (Corrupção +${c}.)`;
+          return `Você deixa a água encostar nos lábios e devolve a tigela com uma reverência funda. Quando o rezador mais velho se vira para encher a próxima, o resto escorre pela sua manga até a raiz de um bambu. Os rezadores tocam a sua testa como tocam a de alguém da irmandade. Na boca fica só um formigamento. (Corrupção +${c}.)`;
         }
         const c = corromper(s, 6);
         reputacao(s, 'bambuzal', -3);

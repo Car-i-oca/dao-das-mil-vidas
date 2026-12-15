@@ -69,7 +69,7 @@ export const CAUSA: Record<NonNullable<Estado['causa']>, string> = {
   combate: 'em combate',
   final: 'no fim da própria história',
   rompimento: 'tentando um rompimento que o corpo não aguentou',
-  febre: 'consumido pela febre de Qi',
+  febre: 'levado pela febre de Qi',
   ferimentos: 'de ferimentos',
 };
 
@@ -85,7 +85,7 @@ function verificarMorte(s: Estado): void {
 export type Resultado = { ok: true; texto: string } | { ok: false; texto: string };
 
 const TREINO: Record<Exclude<Atributo, 'presenca'>, { mod: 'treinoCorpo' | 'treinoFluxo' | 'treinoMente'; frase: string }> = {
-  corpo: { mod: 'treinoCorpo', frase: 'Carregou pedras, correu nos diques e caiu exausto toda noite.' },
+  corpo: { mod: 'treinoCorpo', frase: 'Carregou pedras, correu nos diques e caiu de cansaço toda noite.' },
   fluxo: { mod: 'treinoFluxo', frase: 'Sentou de pernas cruzadas até sentir o Qi assentar abaixo do umbigo.' },
   mente: { mod: 'treinoMente', frase: 'Copiou manuais velhos à luz de vela e decorou cada postura.' },
 };
@@ -268,7 +268,7 @@ export function pedirEntrada(s: Estado): Resultado {
   s.seita = seita.id;
   s.marcas.push(`membro-${seita.id}`);
   atualizarTecnicas(s);
-  const texto = `Aceito ${seita.na} ${seita.nome}. ${seita.boasVindas}`;
+  const texto = `Entrada ${seita.na} ${seita.nome}. ${seita.boasVindas}`;
   anotar(s, texto);
   return { ok: true, texto };
 }

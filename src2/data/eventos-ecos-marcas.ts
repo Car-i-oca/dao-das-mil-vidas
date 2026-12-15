@@ -413,7 +413,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
           afeicao(s, 'abade', 2);
           reputacao(s, 'lamparina', 2);
           atributo(s, 'mente', 0.6);
-          return 'Seo-dam pega o frasco, confere o nível e assente. "Eu falo ao Abade que o frasco estava no lugar errado." Não é bem uma mentira, e os dois sabem. Proteção assim só funciona para quem aceita ser protegido, e você aceitou.';
+          return 'Seo-dam pega o frasco, confere o nível e assente. "Eu falo ao Abade que o frasco estava no lugar errado." Não é bem uma mentira, e os dois sabem. Proteção assim só funciona para quem aceita a proteção, e você aceitou.';
         },
       },
       {
@@ -479,7 +479,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
     titulo: 'A filha do homem da colher',
     condicao: (s) => tem(s, 'deixou-o-febril') && passouTempo(s.semana),
     texto: () =>
-      'Uma moça magra sobe a trilha com uma colher de madeira entalhada na mão. "Meu pai cantava uma canção de ninar quando saiu de casa", diz. "Disseram que um viajante o viu nas Margens, andando em linha reta. Você foi o último a vê-lo?"',
+      'Uma moça magra sobe a trilha com uma colher de madeira entalhada na mão. "Meu pai cantava uma canção de ninar quando saiu de casa", diz. "Disseram que um viajante o viu nas Margens, andando em linha reta. Foi você a última pessoa a vê-lo?"',
     opcoes: [
       {
         texto: 'Contar a verdade: você o deixou seguir e ouviu o fim',

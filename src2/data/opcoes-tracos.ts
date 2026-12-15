@@ -258,7 +258,7 @@ export const EXTRAS_TRACOS: OpcaoExtra[] = [
         const c = iniciarCombate(s, 'rival:eun-ho');
         c.revela = 3;
         c.intencaoVista = true;
-        return 'O pé esquerdo sempre vem primeiro, e o ombro avisa meio segundo antes do golpe. Ele não mudou isso em anos, e você não esqueceu. Vocês se afastam três passos, e você já sabe para que lado ele vai.';
+        return 'O ombro direito dele sobe meio segundo antes de cada golpe. Ele não mudou isso em anos, e você não esqueceu. Vocês se afastam três passos, e você já sabe para que lado ele vai.';
       },
     },
   },
@@ -451,7 +451,7 @@ export const EXTRAS_TRACOS: OpcaoExtra[] = [
         atributo(s, 'mente', 0.5);
         s.saude = Math.min(s.saudeMax, s.saude + 8);
         marcar(s, 'sabe-o-segredo-da-velha');
-        return 'Dois dedos batidos de leve no prato, o sinal dos ladrões de feira. A velha para de pesar e chama você para trás da barraca, como quem chama um colega. "O fiscal é quem mede os pesos da feira, e meu filho deve a ele uma taxa que nunca acaba", ela conta, baixinho. Depois embrulha de graça um maço das ervas boas, as que ela não pesa para ninguém.';
+        return 'Dois dedos batidos de leve no prato, o sinal dos ladrões de feira. A velha para de pesar e chama você para trás da barraca, como quem chama alguém do ofício. "O fiscal é quem mede os pesos da feira, e meu filho deve a ele uma taxa que nunca acaba", ela conta, baixinho. Depois embrulha de graça um maço das ervas boas, as que ela não pesa para ninguém.';
       },
     },
   },

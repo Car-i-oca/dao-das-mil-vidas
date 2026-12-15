@@ -58,15 +58,32 @@ export function temAlcunha(s: Estado, eixo: Eixo | 'luta', sinal: 1 | -1 = 1, ni
 }
 
 /**
+ * Um nome que já corre não some por um passo em falso: ele fica enquanto o eixo dele
+ * não cair 2 pontos abaixo do limiar e nenhum outro eixo passar à frente por 2 pontos.
+ * Subir de nível no mesmo eixo troca na hora.
+ */
+function segueValendo(s: Estado, antes: Alcunha, nova: Alcunha | null): boolean {
+  if (antes.eixo === 'luta') return !nova; // Cem Combates só cede a um nome de conduta
+  if (nova && nova.eixo === antes.eixo && nova.sinal === antes.sinal && nova.nivel > antes.nivel) return false;
+  const p = perfilConduta(s);
+  const meu = p[antes.eixo] * antes.sinal;
+  if (meu < LIMIAR[antes.nivel - 1] - 2) return false;
+  if (nova && nova.eixo !== 'luta' && Math.abs(p[nova.eixo]) >= meu + 2) return false;
+  return true;
+}
+
+/**
  * Recalcula a alcunha. Quando muda, anota no diário e devolve a frase nova
  * (a interface mostra um aviso). O nome só muda quando o eixo passa do limiar.
  */
-export function atualizarAlcunha(s: Estado): string | null {
+export function atualizarAlcunha(s: Estado, silencioso = false): string | null {
   const nova = alcunhaMerecida(s);
   const id = nova?.id ?? null;
   if (id === (s.alcunha ?? null)) return null;
   const antes = alcunhaAtual(s);
+  if (antes && segueValendo(s, antes, nova)) return null;
   s.alcunha = id;
+  if (silencioso) return null;
   if (!nova) {
     const frase = `O nome "${antes?.titulo}" deixou de correr. Ninguém mais chama você assim.`;
     s.diario.unshift(`${dataTexto(s)} — ${frase}`);

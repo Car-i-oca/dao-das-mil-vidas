@@ -8,6 +8,9 @@ import { serializar } from '../src2/core/save';
 import { simularAno } from '../src2/core/mundo';
 import { EVENTOS } from '../src2/data/eventos';
 import { legadoVazio, registrarVida } from '../src2/core/legado';
+import { OPCOES_EXTRAS } from '../src2/data/opcoes-extras';
+import { eventoPorId } from '../src2/core/eventos';
+import { ALCUNHAS } from '../src2/data/conduta';
 
 const base = { nome: 'Wol-ha Bae-seong', origem: 'canais', talentos: ['meridianos-largos', 'lingua-seda'], defeito: 'febre-herdada', semente: 9 };
 const avancado = () => {
@@ -20,7 +23,7 @@ const avancado = () => {
   s.reputacao = { baixio: 12, ohak: 20, yeonseong: 5 };
   s.semana = 48 * 9;
   s.regiao = 'ohak';
-  s.diario = ['Primavera do Ano 320 — Rompimento! Núcleo Formado.', 'Inverno do Ano 319 — Aceito na Seita da Lâmina Serena.'];
+  s.diario = ['Primavera do Ano 320 — Rompimento! Núcleo Formado.', 'Inverno do Ano 319 — Entrada na Seita da Lâmina Serena.'];
   atualizarTecnicas(s);
   s.escolhaTecnica = null;
   s.tecnicas.push('mil-degraus');
@@ -92,6 +95,25 @@ const ecos = EVENTOS.filter((e) => e.id.startsWith('eco-'))
   s1.regiao = e.regiao === 'qualquer' ? 'yeonseong' : e.regiao;
   s1.eventoPendente = e.id;
   saves['eco' + i] = serializar(s1);
+});
+// alcunha e rostos: aba Laços com o quadro "Como chamam você" e os NPCs das regiões novas
+const fama = avancado();
+fama.alcunha = ALCUNHAS.reduce((a, b) => (b.titulo.length > a.titulo.length ? b : a)).id;
+fama.npcs = { ...fama.npcs, 'jin-sol': 12, 'gi-tae': -4, 'ye-rin': 8, khan: 3, dok: -9 };
+saves.alcunha = serializar(fama);
+// opções extras (talento, defeito, origem, caminho, alcunha): as 4 cenas com mais texto que mostram duas
+const comExtras = [...new Set(OPCOES_EXTRAS.map((x) => x.evento))].map((id) => {
+  const s0 = avancado();
+  s0.alcunha = fama.alcunha;
+  const ev = EVENTOS.find((e) => e.id === id);
+  if (ev && ev.regiao !== 'qualquer') s0.regiao = ev.regiao;
+  const comp = eventoPorId(id, s0);
+  const n = comp ? comp.opcoes.length - (ev?.opcoes.length ?? 0) : 0;
+  return { id, s0, n, tam: comp ? comp.texto(s0).length + comp.opcoes.reduce((t, o) => t + o.texto.length, 0) : 0 };
+}).filter((x) => x.n > 0).sort((a, b) => b.n - a.n || b.tam - a.tam).slice(0, 4);
+comExtras.forEach(({ id, s0 }, i) => {
+  s0.eventoPendente = id;
+  saves['extra' + i] = serializar(s0);
 });
 const mundoVivo = avancado();
 for (let a = 1; a <= 12; a++) simularAno(mundoVivo, 312 + a);

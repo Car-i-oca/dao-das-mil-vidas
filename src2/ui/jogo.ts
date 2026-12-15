@@ -2,7 +2,7 @@ import { sortearEvento } from '../core/eventos';
 import {
   chanceMeridiano, chanceRompimento, custoMeridiano, meridianosAbertos, MERIDIANOS, podeRomper, qiExigido, qiMax, REINOS, trilhaDe,
 } from '../core/cultivo';
-import { acaoAbrirMeridiano, acaoPurificar, acaoRomper, ano, comprar, doarSeita, MERCADO, PRECO, criarLacos, dataTexto, descansar, explorar, fundarSeita, idade, pedirEntrada, podeFundar, semanasViagem, trabalhar, treinar, viajar, type Resultado } from '../core/tempo';
+import { acaoAbrirMeridiano, acaoPurificar, acaoRomper, ano, comprar, estacao, doarSeita, MERCADO, PRECO, criarLacos, dataTexto, descansar, explorar, fundarSeita, idade, pedirEntrada, podeFundar, semanasViagem, trabalhar, treinar, viajar, type Resultado } from '../core/tempo';
 import { NOME_SEITA, noticiasDesde, resumoDe } from '../core/mundo';
 import { atualizarCodex } from '../core/legado';
 import { CODEX } from '../data/codex';
@@ -26,6 +26,21 @@ const ICONES: Record<Ctx['aba'], string> = {
   lacos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c1-4 4-6 6-6s5 2 6 6M12 20c1-4 2-6 4-6s5 2 6 6"/></svg>',
   diario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 3h12l2 2v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
 };
+/** Ícones das ações da Jornada, no mesmo traço das abas. */
+const ICONE_ACAO: Record<string, string> = {
+  corpo: '<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>',
+  meditar: '<path d="M12 20c-4 0-8-2-9-6 3 0 6 1 9 4 3-3 6-4 9-4-1 4-5 6-9 6z"/><path d="M12 17c-2-3-2-7 0-11 2 4 2 8 0 11z"/>',
+  estudar: '<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>',
+  trabalhar: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+  explorar: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  lacos: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c1-4 4-6 6-6s5 2 6 6M12 20c1-4 2-6 4-6s5 2 6 6"/>',
+  descansar: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  seita: '<path d="M3 5h18M5 9h14M7 5v15M17 5v15"/>',
+};
+/** Cor da data no cabeçalho, conforme a estação. */
+const ESTACAO_CLASSE: Record<string, string> = { Primavera: 'primavera', Verão: 'verao', Outono: 'outono', Inverno: 'inverno' };
+
+const ic = (nome: string) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE_ACAO[nome]}</svg>`;
 const NOME_ABA: Record<Ctx['aba'], string> = { jornada: 'Jornada', cultivo: 'Cultivo', lacos: 'Mundo', diario: 'Diário' };
 
 const POS: Record<RegiaoId, [number, number]> = {
@@ -49,12 +64,17 @@ function mapa(ctx: Ctx): string {
       svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#15121a" stroke-width="${perto ? 3 : 1.5}" stroke-dasharray="${perto ? '' : '4 4'}"/>`;
     }
   }
+  // Rosa dos ventos no canto vazio do mapa.
+  svg += '<g class="rosa" transform="translate(300 200)"><path d="M0 -14 L4 0 L0 14 L-4 0Z M-14 0 L0 -4 L14 0 L0 4Z" fill="#15121a" opacity=".55"/><path d="M0 -14 L4 0 L-4 0Z" fill="#b3262e"/><text x="0" y="-17" text-anchor="middle">N</text></g>';
   svg += '<path d="M96 0 L88 40 L100 80 L84 120 L98 160 L90 220" stroke="#c77dff" stroke-width="5" fill="none" opacity=".75"/>';
   for (const id of ORDEM_REGIOES) {
     const [x, y] = POS[id];
     const aqui = id === s.regiao;
     const pode = REGIOES[s.regiao].rotas[id] !== undefined;
-    svg += `<g class="no" data-ir="${pode ? id : ''}"><circle cx="${x}" cy="${y}" r="${aqui ? 11 : 8}" fill="${aqui ? '#b3262e' : pode ? '#f4ecdc' : '#c9bfa9'}" stroke="#15121a" stroke-width="3"/><text x="${x}" y="${y + (y > 180 ? -16 : 24)}" text-anchor="middle">${ROTULO[id]}</text></g>`;
+    // Nomes perto da borda crescem para dentro, para não sair do mapa.
+    const ancora = x > 270 ? 'end' : x < 40 ? 'start' : 'middle';
+    const tx = ancora === 'end' ? x + 10 : ancora === 'start' ? x - 10 : x;
+    svg += `<g class="no" data-ir="${pode ? id : ''}">${aqui ? `<circle class="pulso-mapa" cx="${x}" cy="${y}" r="11" fill="none" stroke="#b3262e" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="${aqui ? 11 : 8}" fill="${aqui ? '#b3262e' : pode ? '#f4ecdc' : '#c9bfa9'}" stroke="#15121a" stroke-width="3"/><text x="${tx}" y="${y + (y > 180 ? -16 : 24)}" text-anchor="${ancora}"${aqui || pode ? '' : ' class="longe"'}>${ROTULO[id]}</text></g>`;
   }
   return `<div class="quadro mapa"><h3>Mapa de Daeryun</h3><svg viewBox="0 0 320 220" role="img" aria-label="Mapa">${svg}</svg><p class="dica">Toque numa região ligada à sua para viajar.</p></div>`;
 }
@@ -78,14 +98,14 @@ function jornada(ctx: Ctx): string {
     ${!fundar ? '<button class="botao primario" data-acao="fundar">Fundar a sua própria seita<small>Encerra a vida com o final do Fundador · 150 de prata</small></button>' : ''}
     <div class="atributos">${atr}</div>
     <div class="grade">
-      <button class="botao" data-treinar="corpo">Treinar o corpo<small>1 mês · Corpo</small></button>
-      <button class="botao qi" data-treinar="fluxo">Meditar<small>1 mês · Fluxo e Qi</small></button>
-      <button class="botao" data-treinar="mente">Estudar<small>1 mês · Mente</small></button>
-      <button class="botao" data-acao="trabalhar">Trabalhar<small>1 mês · prata</small></button>
-      <button class="botao" data-acao="explorar">Explorar<small class="${perigoso ? 'aviso-perigo' : ''}">${perigoso ? 'bestas letais!' : `1 mês · risco ${r.perigo}`}</small></button>
-      <button class="botao" data-acao="lacos">Criar laços<small>2 semanas · reputação ${Math.floor(s.reputacao[s.regiao] ?? 0)}</small></button>
-      <button class="botao" data-acao="descansar">Descansar<small>2 semanas</small></button>
-      ${seitaAqui && !s.seita ? `<button class="botao primario" data-acao="seita">Pedir entrada<small>${esc(seitaAqui.nome)}</small></button>` : ''}
+      <button class="botao" data-treinar="corpo">${ic('corpo')}Treinar o corpo<small>1 mês · Corpo</small></button>
+      <button class="botao qi" data-treinar="fluxo">${ic('meditar')}Meditar<small>1 mês · Fluxo e Qi</small></button>
+      <button class="botao" data-treinar="mente">${ic('estudar')}Estudar<small>1 mês · Mente</small></button>
+      <button class="botao" data-acao="trabalhar">${ic('trabalhar')}Trabalhar<small>1 mês · prata</small></button>
+      <button class="botao" data-acao="explorar">${ic('explorar')}Explorar<small class="${perigoso ? 'aviso-perigo' : ''}">${perigoso ? 'bestas letais!' : `1 mês · risco ${r.perigo}`}</small></button>
+      <button class="botao" data-acao="lacos">${ic('lacos')}Criar laços<small>2 semanas · reputação ${Math.floor(s.reputacao[s.regiao] ?? 0)}</small></button>
+      <button class="botao" data-acao="descansar">${ic('descansar')}Descansar<small>2 semanas</small></button>
+      ${seitaAqui && !s.seita ? `<button class="botao primario" data-acao="seita">${ic('seita')}Pedir entrada<small>${esc(seitaAqui.nome)}</small></button>` : ''}
     </div>
     ${
       MERCADO[s.regiao] || (s.seita && seitaDe(s.seita)?.regiao === s.regiao)
@@ -108,17 +128,29 @@ function cultivo(ctx: Ctx): string {
   const prox = REINOS[s.reino + 1];
   const trilha = TRILHAS[trilhaDe(s)];
   const motivo = podeRomper(s);
+  // Fios de Qi: de cada meridiano aberto até o núcleo, correndo para dentro; os tortos ficam roxos e parados.
+  const fios = s.meridianos
+    .map((m, i) => {
+      if (!m) return '';
+      const [x, y] = POS_MERIDIANO[i];
+      const meio = `${(x + 100) / 2 + (y - 148) * 0.15} ${(y + 148) / 2 - (x - 100) * 0.15}`;
+      return `<path class="fio${m === 2 ? ' torto' : ''}" style="animation-delay:${(i * 0.17) % 1.2}s" d="M${x} ${y} Q${meio} 100 148"/>`;
+    })
+    .join('');
   const corpo = `<svg class="corpo-svg" viewBox="0 0 200 250" role="img" aria-label="Meridianos">
+    <defs><radialGradient id="aura-corpo"><stop offset="0" stop-color="#3fb7d9" stop-opacity=".45"/><stop offset="1" stop-color="#3fb7d9" stop-opacity="0"/></radialGradient></defs>
+    ${s.reino ? `<ellipse class="aura-corpo" cx="100" cy="135" rx="${70 + s.reino * 6}" ry="${100 + s.reino * 6}" fill="url(#aura-corpo)" opacity="${Math.min(1, 0.35 + s.reino * 0.15).toFixed(2)}"/>` : ''}
     <circle cx="100" cy="40" r="24" fill="#e7dcc6" stroke="#15121a" stroke-width="3"/>
     <path d="M64 72 Q100 62 136 72 L142 170 Q100 182 58 170 Z" fill="#e7dcc6" stroke="#15121a" stroke-width="3"/>
     <path d="M64 76 L30 150 M136 76 L172 160 M78 172 L80 238 M122 172 L120 238" stroke="#15121a" stroke-width="12" stroke-linecap="round"/>
     <path d="M64 76 L30 150 M136 76 L172 160 M78 172 L80 238 M122 172 L120 238" stroke="#e7dcc6" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="100" cy="148" r="${8 + s.reino * 2}" fill="${s.reino ? '#3fb7d9' : 'none'}" opacity=".35"/>
+    ${fios}
+    <circle class="nucleo" cx="100" cy="148" r="${8 + s.reino * 2}" fill="${s.reino ? '#3fb7d9' : 'none'}" opacity=".35"/>
     ${s.meridianos
       .map((m, i) => {
         const [x, y] = POS_MERIDIANO[i];
         const cor = m === 1 ? '#3fb7d9' : m === 2 ? '#7b3fa0' : '#9a9088';
-        return `<g class="canal" data-canal="${i}"><circle cx="${x}" cy="${y}" r="14" fill="transparent"/><circle cx="${x}" cy="${y}" r="${m ? 8 : 7}" fill="${cor}" stroke="#15121a" stroke-width="2.5"/>${m === 1 ? `<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="#3fb7d9" stroke-width="2" opacity=".6"/>` : ''}</g>`;
+        return `<g class="canal" data-canal="${i}"><circle cx="${x}" cy="${y}" r="14" fill="transparent"/><circle cx="${x}" cy="${y}" r="${m ? 8 : 7}" fill="${cor}" stroke="#15121a" stroke-width="2.5"/>${m === 1 ? `<circle class="pulso" style="animation-delay:${(i * 0.23) % 1.8}s" cx="${x}" cy="${y}" r="12" fill="none" stroke="#3fb7d9" stroke-width="2" opacity=".6"/>` : ''}</g>`;
       })
       .join('')}
   </svg>`;
@@ -132,7 +164,7 @@ function cultivo(ctx: Ctx): string {
   };
   return `
     <div class="quadro corte"><h3>Reino ${s.reino} de 5</h3><h2>${esc(reino.nome)}</h2><p>${esc(reino.frase)}</p>
-      ${barra('Qi', s.qi, qiMax(s), 'qi')}</div>
+      ${barra('Qi', s.qi, qiMax(s), 'qi', 'cult-qi')}</div>
     <div class="quadro"><h3>Meridianos · ${meridianosAbertos(s)} de 12</h3>${corpo}
       <div class="legenda"><span><i style="background:#9a9088"></i>fechado</span><span><i style="background:#3fb7d9"></i>aberto</span><span><i style="background:#7b3fa0"></i>corrompido</span></div>
       <p class="dica" style="text-align:center">Toque num canal fechado para abri-lo: ${custoMeridiano(s)} de Qi, ${pct(chanceMeridiano(s))} de chance, 2 semanas.</p>
@@ -193,7 +225,7 @@ function mundo(ctx: Ctx): string {
   const s = ctx.estado!;
   const m = s.mundo;
   const seitas = Object.entries(m.seitas)
-    .map(([id, e]) => `<p style="margin:6px 0 2px">${esc(NOME_SEITA[id].replace(/^(a|o|os) /, ''))}${e.destruida ? ' · <b>caiu</b>' : ''}</p>${e.destruida ? '' : barra('Poder', e.poder, 100, id === 'lua-afogada' ? 'corr' : 'qi')}`)
+    .map(([id, e]) => `<p style="margin:6px 0 2px">${esc(NOME_SEITA[id].replace(/^(a|o|os) /, ''))}${e.destruida ? ' · <b>caiu</b>' : ''}</p>${e.destruida ? '' : barra('Poder', e.poder, 100, id === 'lua-afogada' ? 'corr' : 'qi', `seita:${id}`)}`)
     .join('');
   const rivais = RIVAIS.map((mr) => {
     const r = m.rivais.find((x) => x.id === mr.id)!;
@@ -212,14 +244,19 @@ function mundo(ctx: Ctx): string {
 
 function diario(ctx: Ctx): string {
   const s = ctx.estado!;
-  return `<div class="quadro"><h3>Diário de ${esc(s.nome)}</h3>${s.diario.length ? `<ul class="diario">${s.diario.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '<p class="dica">Nada aconteceu ainda.</p>'}</div>
+  return `<div class="quadro"><h3>Diário de ${esc(s.nome)}</h3>${s.diario.length ? `<ol class="diario">${s.diario
+          .map((d) => {
+            const i = d.indexOf(' — ');
+            return i > 0 ? `<li><small>${esc(d.slice(0, i))}</small>${esc(d.slice(i + 3))}</li>` : `<li>${esc(d)}</li>`;
+          })
+          .join('')}</ol>` : '<p class="dica">Nada aconteceu ainda.</p>'}</div>
     <div class="quadro"><h3>Marcas da vida</h3><p class="dica">${s.vitorias} vitórias em combate · ${s.eventosVistos.length} acontecimentos vividos</p>${eixosConduta(s)}</div>`;
 }
 
 export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void {
   const s = ctx.estado!;
   ctx.palco?.definirModo(ctx.aba === 'cultivo' ? 'cultivo' : 'jogo');
-  ctx.palco?.definirRegiao(REGIOES[s.regiao]);
+  ctx.palco?.definirRegiao(REGIOES[s.regiao], estacao(s));
   ctx.palco?.definirJogador(trilhaDe(s), s.reino, TRILHAS[trilhaDe(s)].cor);
   som.musica(s.regiao);
   const conteudo = { jornada, cultivo, lacos, diario }[ctx.aba](ctx);
@@ -228,8 +265,8 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
     <div class="com-abas">
       <header class="hud">
         <div class="linha"><span class="nome">${esc(s.nome)}</span><span class="reino">${esc(REINOS[s.reino].nome)}</span><button class="menu" data-acao="menu">Menu</button></div>
-        <div class="sub"><span>${idade(s)} anos · ${s.prata} de prata${s.seita ? ` · ${esc(seitaDe(s.seita)!.nome)}` : ''}</span><span>${esc(dataTexto(s))}</span></div>
-        <div class="barras">${barra('Saúde', s.saude, s.saudeMax, '')}${barra('Qi', s.qi, qiMax(s), 'qi')}${barra('Corr.', s.corrupcao, 100, 'corr')}</div>
+        <div class="sub"><span>${idade(s)} anos · ${s.prata} de prata${s.seita ? ` · ${esc(seitaDe(s.seita)!.nome)}` : ''}</span><span class="data est-${ESTACAO_CLASSE[estacao(s)] ?? ''}">${esc(dataTexto(s))}</span></div>
+        <div class="barras">${barra('Saúde', s.saude, s.saudeMax, '')}${barra('Qi', s.qi, qiMax(s), 'qi', 'hud-qi')}${barra('Corr.', s.corrupcao, 100, 'corr')}</div>
       </header>
       <div class="rolavel"><section class="tela desliza">${conteudo}</section></div>
       <nav class="abas">${(Object.keys(NOME_ABA) as Ctx['aba'][])

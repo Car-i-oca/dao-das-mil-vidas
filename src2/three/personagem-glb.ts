@@ -127,9 +127,14 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
   let mixer: THREE.AnimationMixer | null = null;
   let acoes: Partial<Record<Acao, THREE.AnimationAction>> = {};
   let atual: THREE.AnimationAction | null = null;
+  // Clarão branco no corpo ao levar golpe (os materiais são só deste personagem, então piscar não afeta os outros).
+  const materiais: THREE.MeshToonMaterial[] = [];
+  let clarao = 0;
+  const CLARAO = 0.22;
 
   const tocar = (nova: Acao, duracao?: number) => {
     acao = nova;
+    if (nova === 'dano') clarao = CLARAO;
     if (!mixer) {
       pendente = nova;
       return;
@@ -165,6 +170,7 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
       // as feras ganham a cor do modelo do jogo (lobo roxo, cobra do arrozal...) misturada à cor original
       const cor = receita.medida === 'maior' ? velho.color.clone().lerp(new THREE.Color(a.roupa), 0.6) : velho.color;
       malha.material = new THREE.MeshToonMaterial({ map: velho.map ?? null, color: cor, gradientMap: rampa, vertexColors: !!malha.geometry.attributes.color });
+      materiais.push(malha.material as THREE.MeshToonMaterial);
       if (malha.isSkinnedMesh && o.visible) {
         const esp = { value: 0.018 };
         const t = new THREE.SkinnedMesh(geometriaSuave(malha.geometry), tintaPele(esp));
@@ -216,6 +222,11 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
     },
     atualizar(dt) {
       mixer?.update(dt);
+      if (clarao > 0) {
+        clarao = Math.max(0, clarao - dt);
+        const k = (clarao / CLARAO) * 0.85;
+        for (const m of materiais) m.emissive.setRGB(k, k, k * 0.9);
+      }
       if (voltarEm > 0) {
         voltarEm -= dt;
         if (voltarEm <= 0) tocar('parado');

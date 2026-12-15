@@ -25,6 +25,8 @@ export interface VidaPassada {
   seita: string | null;
   /** Alcunha com que a vida terminou ("Mão Aberta do Baixio"). */
   alcunha?: string;
+  /** Origem da vida, para o sorteio da próxima não repetir. Vidas antigas não têm. */
+  origem?: string;
 }
 
 export interface Legado {
@@ -35,6 +37,8 @@ export interface Legado {
   tutorialVisto: boolean;
   musica: boolean;
   efeitos: boolean;
+  /** Sorte do próximo nascimento: fica presa até a vida começar, para voltar ao título não sortear de novo. */
+  sementeNascimento?: number;
 }
 
 export interface Conquista {
@@ -84,10 +88,22 @@ export function lerLegado(texto: string | null): Legado {
       tutorialVisto: o.tutorialVisto === true,
       musica: o.musica !== false && base.musica,
       efeitos: o.efeitos !== false && base.efeitos,
+      ...(Number.isInteger(o.sementeNascimento) ? { sementeNascimento: (o.sementeNascimento as number) >>> 0 } : {}),
     };
   } catch {
     return legadoVazio();
   }
+}
+
+/** Semente do próximo nascimento. Sorteia uma só vez e guarda até {@link gastarSementeNascimento}. */
+export function sementeNascimento(l: Legado, nova: () => number): number {
+  if (typeof l.sementeNascimento !== 'number') l.sementeNascimento = nova() >>> 0;
+  return l.sementeNascimento;
+}
+
+/** A vida começou: o próximo nascimento terá outra sorte. */
+export function gastarSementeNascimento(l: Legado): void {
+  delete l.sementeNascimento;
 }
 
 /** Páginas do codex que a vida atual destrancou (chamada durante o jogo e no fim). */
@@ -115,6 +131,7 @@ export function registrarVida(l: Legado, s: Estado): string[] {
     vitorias: s.vitorias,
     seita: s.seita ?? (s.marcas.find((m) => m.startsWith('membro-'))?.slice(7) ?? null),
     alcunha: nomeDaAlcunha(s) ?? undefined,
+    origem: s.origem,
   });
   if (l.vidas.length > 50) l.vidas.length = 50;
   atualizarCodex(l, s);
