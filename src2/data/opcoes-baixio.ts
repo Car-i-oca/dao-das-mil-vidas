@@ -155,7 +155,7 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
     selo: 'Passo Leve',
     quando: talento('passo-leve'),
     opcao: {
-      texto: 'Lutar descalço, na beirada da palafita',
+      texto: 'Lutar de pés descalços, na beirada da palafita',
       efeito(s) {
         if (!teste(s, ['fluxo', 'corpo'], 9)) {
           reputacao(s, 'baixio', 2);
