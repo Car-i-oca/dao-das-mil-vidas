@@ -37,6 +37,9 @@ const ICONE_ACAO: Record<string, string> = {
   descansar: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   seita: '<path d="M3 5h18M5 9h14M7 5v15M17 5v15"/>',
 };
+/** Cor da data no cabeçalho, conforme a estação. */
+const ESTACAO_CLASSE: Record<string, string> = { Primavera: 'primavera', Verão: 'verao', Outono: 'outono', Inverno: 'inverno' };
+
 const ic = (nome: string) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE_ACAO[nome]}</svg>`;
 const NOME_ABA: Record<Ctx['aba'], string> = { jornada: 'Jornada', cultivo: 'Cultivo', lacos: 'Mundo', diario: 'Diário' };
 
@@ -262,7 +265,7 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
     <div class="com-abas">
       <header class="hud">
         <div class="linha"><span class="nome">${esc(s.nome)}</span><span class="reino">${esc(REINOS[s.reino].nome)}</span><button class="menu" data-acao="menu">Menu</button></div>
-        <div class="sub"><span>${idade(s)} anos · ${s.prata} de prata${s.seita ? ` · ${esc(seitaDe(s.seita)!.nome)}` : ''}</span><span>${esc(dataTexto(s))}</span></div>
+        <div class="sub"><span>${idade(s)} anos · ${s.prata} de prata${s.seita ? ` · ${esc(seitaDe(s.seita)!.nome)}` : ''}</span><span class="data est-${ESTACAO_CLASSE[estacao(s)] ?? ''}">${esc(dataTexto(s))}</span></div>
         <div class="barras">${barra('Saúde', s.saude, s.saudeMax, '')}${barra('Qi', s.qi, qiMax(s), 'qi', 'hud-qi')}${barra('Corr.', s.corrupcao, 100, 'corr')}</div>
       </header>
       <div class="rolavel"><section class="tela desliza">${conteudo}</section></div>
