@@ -193,7 +193,7 @@ function mundo(ctx: Ctx): string {
   const s = ctx.estado!;
   const m = s.mundo;
   const seitas = Object.entries(m.seitas)
-    .map(([id, e]) => `<p style="margin:6px 0 2px">${esc(NOME_SEITA[id].replace(/^(a|o|os) /, ''))}${e.destruida ? ' · <b>caiu</b>' : ''}</p>${e.destruida ? '' : barra('Poder', e.poder, 100, id === 'lua-afogada' ? 'corr' : 'qi')}`)
+    .map(([id, e]) => `<p style="margin:6px 0 2px">${esc(NOME_SEITA[id].replace(/^(a|o|os) /, ''))}${e.destruida ? ' · <b>caiu</b>' : ''}</p>${e.destruida ? '' : barra('Poder', e.poder, 100, id === 'lua-afogada' ? 'corr' : 'qi', `seita:${id}`)}`)
     .join('');
   const rivais = RIVAIS.map((mr) => {
     const r = m.rivais.find((x) => x.id === mr.id)!;
@@ -212,7 +212,12 @@ function mundo(ctx: Ctx): string {
 
 function diario(ctx: Ctx): string {
   const s = ctx.estado!;
-  return `<div class="quadro"><h3>Diário de ${esc(s.nome)}</h3>${s.diario.length ? `<ul class="diario">${s.diario.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : '<p class="dica">Nada aconteceu ainda.</p>'}</div>
+  return `<div class="quadro"><h3>Diário de ${esc(s.nome)}</h3>${s.diario.length ? `<ol class="diario">${s.diario
+          .map((d) => {
+            const i = d.indexOf(' — ');
+            return i > 0 ? `<li><small>${esc(d.slice(0, i))}</small>${esc(d.slice(i + 3))}</li>` : `<li>${esc(d)}</li>`;
+          })
+          .join('')}</ol>` : '<p class="dica">Nada aconteceu ainda.</p>'}</div>
     <div class="quadro"><h3>Marcas da vida</h3><p class="dica">${s.vitorias} vitórias em combate · ${s.eventosVistos.length} acontecimentos vividos</p>${eixosConduta(s)}</div>`;
 }
 

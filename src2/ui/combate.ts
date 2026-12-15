@@ -71,7 +71,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
     <div class="sobre">
       <div class="luta-topo">
         <div class="nome"><span>${esc(e.nome)}</span><span class="dica">Reino ${e.reino}${estado(e) ? ` · ${estado(e)}` : ''}</span></div>
-        <div class="luta-barras">${barra('Vida', e.vida, e.vidaMax, '')}${barra('Qi', e.qi, e.qiMax, 'qi')}${barra('Post.', e.postura, e.posturaMax, 'postura')}</div>
+        <div class="luta-barras">${barra('Vida', e.vida, e.vidaMax, '', 'i-vida')}${barra('Qi', e.qi, e.qiMax, 'qi', 'i-qi')}${barra('Post.', e.postura, e.posturaMax, 'postura', 'i-post')}</div>
         ${
           fim
             ? ''
@@ -84,7 +84,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         ${dica ? `<div class="intencao" style="margin:0 0 6px">${esc(dica.texto)}</div>` : ''}
         <div class="registro">${c.log.slice(-3).map((l) => `<div>${esc(l)}</div>`).join('')}</div>
         <div class="nome"><span>${esc(j.nome)}</span><span class="dica">${estado(j) || `Turno ${c.turno}`}</span></div>
-        <div class="luta-barras">${barra('Vida', j.vida, j.vidaMax, '')}${barra('Qi', j.qi, j.qiMax, 'qi')}${barra('Post.', j.postura, j.posturaMax, 'postura')}</div>
+        <div class="luta-barras">${barra('Vida', j.vida, j.vidaMax, '', 'j-vida')}${barra('Qi', j.qi, j.qiMax, 'qi', 'j-qi')}${barra('Post.', j.postura, j.posturaMax, 'postura', 'j-post')}</div>
         <div style="height:8px"></div>
         ${
           fim

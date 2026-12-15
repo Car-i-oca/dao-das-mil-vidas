@@ -3,7 +3,7 @@ import { REINOS } from '../core/cultivo';
 import { CODEX } from '../data/codex';
 import { finalPorId } from '../data/finais';
 import { TRILHAS, type TrilhaId } from '../data/tecnicas';
-import { esc, type Ctx } from './comum';
+import { barra, esc, type Ctx } from './comum';
 
 type AbaLegado = 'linhagem' | 'codex' | 'conquistas';
 
@@ -21,7 +21,7 @@ export function telaLegado(ctx: Ctx, app: HTMLElement, voltar: () => void, aba: 
       : '<p class="dica">Nenhuma vida terminou ainda. Quando a primeira acabar, ela entra aqui, e a próxima pode herdar algo dela.</p>';
   } else if (aba === 'codex') {
     const cats = [...new Set(CODEX.map((c) => c.categoria))];
-    corpo = `<p class="dica">${l.codex.length} de ${CODEX.length} páginas.</p>${cats
+    corpo = `${barra('Páginas', l.codex.length, CODEX.length, 'postura')}${cats
       .map(
         (cat) => `<h3 style="margin-top:12px">${cat}</h3>${CODEX.filter((c) => c.categoria === cat)
           .map((c) => (l.codex.includes(c.id) ? `<div class="tecnica"><b>${esc(c.titulo)}</b><span></span><p>${esc(c.texto)}</p></div>` : `<div class="tecnica travada"><b>???</b><span></span><p>${esc(c.pista)}</p></div>`))

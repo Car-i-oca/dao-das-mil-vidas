@@ -23,9 +23,35 @@ export function esc(t: string): string {
   return t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-export function barra(rotulo: string, v: number, max: number, classe: string): string {
+// Última largura de cada barra: a tela é redesenhada inteira, então a barra nasce no valor antigo e anda até o novo.
+const larguras = new Map<string, number>();
+let animarAgendado = false;
+function animarBarras(): void {
+  if (animarAgendado) return;
+  animarAgendado = true;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      animarAgendado = false;
+      document.querySelectorAll<HTMLElement>('.barra [data-alvo]').forEach((el) => {
+        el.style.width = `${el.dataset.alvo}%`;
+        delete el.dataset.alvo;
+      });
+    }),
+  );
+}
+
+/** Barra de valor. A parte perdida fica clara por um instante antes de sumir, como nos jogos de luta. */
+export function barra(rotulo: string, v: number, max: number, classe: string, chave = `${classe}:${rotulo}`): string {
   const pct = Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100));
-  return `<div class="barra ${classe}"><i style="width:${pct}%"></i><span>${esc(rotulo)} ${Math.round(v)}/${Math.round(max)}</span></div>`;
+  const antes = larguras.get(chave);
+  larguras.set(chave, pct);
+  const mudou = antes !== undefined && Math.abs(antes - pct) > 0.1;
+  if (mudou) animarBarras();
+  const ini = mudou ? antes : pct;
+  const caiu = mudou && pct < antes;
+  const rastro = `<b style="width:${ini}%"${caiu ? ` data-alvo="${pct}"` : ''}></b>`;
+  const cheio = `<i style="width:${caiu ? pct : ini}%"${mudou && !caiu ? ` data-alvo="${pct}"` : ''}></i>`;
+  return `<div class="barra ${classe}${caiu ? ' perdeu' : ''}${mudou && !caiu ? ' ganhou' : ''}">${rastro}${cheio}<span>${esc(rotulo)} ${Math.round(v)}/${Math.round(max)}</span></div>`;
 }
 
 /** Aviso curto que aparece e some (resultado de ação). */
@@ -33,6 +59,12 @@ export function aviso(texto: string, tipo: 'normal' | 'bom' | 'ruim' = 'normal')
   const el = document.createElement('div');
   el.className = `aviso ${tipo}`;
   el.textContent = texto;
+  // Fica logo abaixo do cabeçalho (sem cobrir nome e barras) e empilha se já houver outro aviso na tela.
+  const hud = document.querySelector('.hud, .luta-topo')?.getBoundingClientRect();
+  let topo = hud ? hud.bottom + 8 : 8;
+  document.querySelectorAll<HTMLElement>('.aviso:not(.sai)').forEach((o) => (topo = Math.max(topo, o.getBoundingClientRect().bottom + 6)));
+  if (topo > window.innerHeight * 0.6) topo = hud ? hud.bottom + 8 : 8;
+  el.style.top = `${Math.round(topo)}px`;
   document.body.appendChild(el);
   setTimeout(() => el.classList.add('sai'), 2600);
   setTimeout(() => el.remove(), 3100);
