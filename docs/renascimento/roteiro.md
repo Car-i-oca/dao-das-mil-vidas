@@ -101,7 +101,7 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Rostos diferentes para os NPCs e os rivais (SVG)
 - [x] Reino 4 como fase da vida: 5 anos antes do Vazio; bônus do Lago só até o reino 3
 - [x] Prints da alcunha, dos rostos e das opções extras nos 4 tamanhos (2026-12-15, pelo GitHub Actions: 0 problemas, 0 erros)
-- [x] Cenas para quem é de fora (2026-12-15, branch `feat/melhorias-15-12`): 48 cenas e voltas em 11 regiões, mais 2 para os discípulos da Lâmina Serena em Ohak e 2 para os monges da Lamparina Fria, mais 1 em Ohak e 1 na Lamparina para quem é de fora no fim do dia, 31 opções extras por origem, talento e defeito; nenhuma região abaixo de 5 cenas livres
+- [x] Cenas para quem é de fora (2026-12-15, branch `feat/melhorias-15-12`): 48 cenas e voltas em 11 regiões, mais 2 para os discípulos da Lâmina Serena em Ohak e 2 para os monges da Lamparina Fria, mais 2 em Ohak, 2 na Lamparina e 1 na Estepe para quem é de fora no fim do dia, 31 opções extras por origem, talento e defeito; nenhuma região abaixo de 7 cenas livres para quem é de fora
 - [x] Gênero do jogador: varredura do jogo inteiro, 45 frases neutras
 - [ ] Equilibrar as seitas: no bot, Lamparina Fria chega ao reino 4 em cerca de 62% das vidas, a Lâmina Serena em 33%, o Sétimo Vento entre 5% e 19% e a Lua Afogada em 3% a 4%, com morte perto dos 48, presa no reino 3 pelos meridianos podres e morta nas Margens (`TRACOS=1`)
 - [ ] Decidir se os defeitos devem pesar mais na cultivação: no bot, Meridiano Torto, Fama de Ladrão e Estrela Torta ficam perto da média, e a Febre Herdada derruba o reino 4 para 25% a 33%
