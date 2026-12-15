@@ -23,6 +23,7 @@ import { CONDUTA_DAS_MARCAS } from '../src2/data/conduta-marcas';
 import { ALCUNHAS } from '../src2/data/conduta';
 import { alcunhaMerecida, atualizarAlcunha, nomeDaAlcunha, perfilConduta } from '../src2/core/conduta';
 import { eventoPorId } from '../src2/core/eventos';
+import { AFINIDADE, ANULA, PISO, sortearNascimento } from '../src2/core/sorteio';
 
 let n = 0;
 function teste(nome: string, f: () => void): void {
@@ -843,6 +844,32 @@ teste('cena da agenda adiada por falta de opção volta no ano seguinte', () => 
   } finally {
     ev.opcoes = originais;
   }
+});
+
+teste('nascer por sorteio segue as três regras', () => {
+  const vezes: Record<string, number> = {};
+  for (let i = 0; i < 2000; i++) {
+    const anterior = ORIGENS[i % ORIGENS.length].id;
+    const t = sortearNascimento(i * 7919, anterior);
+    assert.notEqual(t.origem, anterior, 'a origem não pode repetir a da vida anterior');
+    assert.equal(new Set(t.talentos).size, 3, 'três talentos diferentes');
+    for (const id of t.talentos) assert.ok(!(ANULA[t.defeito] ?? []).includes(id), `${id} anula ${t.defeito}`);
+    if (PISO[t.defeito]) assert.ok(t.talentos.includes(PISO[t.defeito]), `${t.defeito} sem o talento do piso`);
+    assert.equal(validarEscolhas({ nome: 'A', origem: t.origem, talentos: t.talentos.slice(0, 2), defeito: t.defeito, semente: i }), null);
+    if (t.origem === 'boticario') for (const id of t.talentos) vezes[id] = (vezes[id] ?? 0) + 1;
+  }
+  const favorito = Object.keys(AFINIDADE.boticario)[0];
+  const comum = (vezes['passo-leve'] ?? 0) + 1;
+  assert.ok((vezes[favorito] ?? 0) > comum * 1.8, `a origem devia puxar ${favorito}`);
+  assert.deepEqual(sortearNascimento(99), sortearNascimento(99), 'mesma semente, mesmo nascimento');
+});
+
+teste('a vida registrada guarda a origem para o próximo sorteio', () => {
+  const l = legadoVazio();
+  const s = criarPersonagem({ ...base, origem: 'mercador' });
+  registrarVida(l, s);
+  assert.equal(l.vidas[0].origem, 'mercador');
+  for (let i = 0; i < 50; i++) assert.notEqual(sortearNascimento(i, l.vidas[0].origem).origem, 'mercador');
 });
 
 console.log(`\n${n} testes passaram.`);

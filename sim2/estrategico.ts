@@ -5,6 +5,7 @@
  * Rodar: npx tsx sim2/estrategico.ts 200
  */
 import { criarPersonagem, type Estado } from '../src2/core/estado';
+import { sortearNascimento } from '../src2/core/sorteio';
 import { eventoAberto, resolverEvento, sortearEvento } from '../src2/core/eventos';
 import { concluirCombate, custoQi, fugir, turno } from '../src2/core/combate';
 import { chanceRompimento, custoMeridiano, escolherTecnica, podeRomper } from '../src2/core/cultivo';
@@ -178,8 +179,12 @@ function viver(s: Estado): void {
 }
 
 for (let i = 0; i < vidas; i++) {
-  const talentos = [...TALENTOS].sort(() => aleatorio(r) - 0.5).slice(0, 2).map((t) => t.id);
-  const s = criarPersonagem({ nome: `E${i}`, origem: escolher(r, ORIGENS).id, talentos, defeito: escolher(r, DEFEITOS).id, semente: 1000 + i });
+  // Com SORTEIO=1, nasce como na tela de criação "pela sorte" e fica com os dois primeiros dos três talentos.
+  const sorte = process.env.SORTEIO ? sortearNascimento(1000 + i, ORIGENS[i % ORIGENS.length].id) : null;
+  const talentos = sorte ? sorte.talentos.slice(0, 2) : [...TALENTOS].sort(() => aleatorio(r) - 0.5).slice(0, 2).map((t) => t.id);
+  const origem = sorte ? sorte.origem : escolher(r, ORIGENS).id;
+  const defeito = sorte ? sorte.defeito : escolher(r, DEFEITOS).id;
+  const s = criarPersonagem({ nome: `E${i}`, origem, talentos, defeito, semente: 1000 + i });
   viver(s);
   const f = s.final ?? (s.reino < 2 ? 'anônimo' : 'morte comum');
   finais.set(f, (finais.get(f) ?? 0) + 1);

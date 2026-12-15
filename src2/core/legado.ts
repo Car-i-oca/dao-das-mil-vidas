@@ -25,6 +25,8 @@ export interface VidaPassada {
   seita: string | null;
   /** Alcunha com que a vida terminou ("Mão Aberta do Baixio"). */
   alcunha?: string;
+  /** Origem da vida, para o sorteio da próxima não repetir. Vidas antigas não têm. */
+  origem?: string;
 }
 
 export interface Legado {
@@ -115,6 +117,7 @@ export function registrarVida(l: Legado, s: Estado): string[] {
     vitorias: s.vitorias,
     seita: s.seita ?? (s.marcas.find((m) => m.startsWith('membro-'))?.slice(7) ?? null),
     alcunha: nomeDaAlcunha(s) ?? undefined,
+    origem: s.origem,
   });
   if (l.vidas.length > 50) l.vidas.length = 50;
   atualizarCodex(l, s);
