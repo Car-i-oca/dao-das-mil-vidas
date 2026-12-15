@@ -117,6 +117,20 @@ const verificar = () => {
       await p.waitForTimeout(400);
       await shot('31-eco-' + i + '-resultado');
     }
+    if (saves.alcunha) {
+      await carregar(saves.alcunha);
+      await p.click('[data-aba="lacos"]');
+      await shot('32-alcunha-lacos');
+      await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+      await shot('32b-lacos-rostos');
+      await p.click('[data-aba="diario"]');
+      await shot('32c-diario-eixos');
+    }
+    for (let i = 0; saves['extra' + i]; i++) {
+      await carregar(saves['extra' + i]);
+      await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+      await shot('33-opcoes-extras-' + i);
+    }
     await carregar(saves.leito);
     await shot('19-leito');
     await p.click('[data-opcao="2"]');
