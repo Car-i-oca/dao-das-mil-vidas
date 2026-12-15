@@ -44,7 +44,7 @@ export class Particulas {
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(this.cor, 3));
     // Brilho redondo (miolo quente e halo suave) no lugar do ponto quadrado padrão.
-    const mat = new THREE.PointsMaterial({ size: 0.24, map: brilho(), vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+    const mat = new THREE.PointsMaterial({ size: 0.2, map: brilho(), vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
     this.pontos = new THREE.Points(geo, mat);
     this.pontos.frustumCulled = false;
   }
