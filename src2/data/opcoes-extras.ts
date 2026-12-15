@@ -16,5 +16,6 @@ export interface OpcaoExtra {
 import { EXTRAS_TRACOS } from './opcoes-tracos';
 import { EXTRAS_ORIGENS } from './opcoes-origens';
 import { EXTRAS_ALCUNHA } from './opcoes-alcunha';
+import { EXTRAS_BAIXIO } from './opcoes-baixio';
 
-export const OPCOES_EXTRAS: OpcaoExtra[] = [...EXTRAS_ALCUNHA, ...EXTRAS_TRACOS, ...EXTRAS_ORIGENS];
+export const OPCOES_EXTRAS: OpcaoExtra[] = [...EXTRAS_ALCUNHA, ...EXTRAS_TRACOS, ...EXTRAS_ORIGENS, ...EXTRAS_BAIXIO];

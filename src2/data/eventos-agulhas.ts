@@ -191,6 +191,8 @@ export const EVENTOS_AGULHAS: Evento[] = [
           s.prata -= 20;
           reputacao(s, 'lamparina', 3);
           reputacao(s, 'agulhas', 1);
+          marcar(s, 'mandou-os-ki-a-lamparina');
+          s.agenda.push({ ano: ano(s) + 3, id: 'agulhas-carta-dos-ki' });
           return 'Você paga um carroceiro para levar os Ki ao mosteiro, três semanas de estrada. Bong-su beija a sua mão e você não sabe onde pôr a outra. Ok-ran enfia duas agulhas no menino para a viagem e manda tirar só no portão.';
         },
       },
@@ -200,6 +202,7 @@ export const EVENTOS_AGULHAS: Evento[] = [
           if (teste(s, ['fluxo', 'mente'], 12)) {
             atributo(s, 'fluxo', 0.8);
             reputacao(s, 'agulhas', 3);
+            s.agenda.push({ ano: ano(s) + 5, id: 'agulhas-ha-neul' });
             return 'Você corre dois dedos pelo braço do menino e para onde o Qi engrossa. Ok-ran acerta a agulha ali na primeira. A febre cede antes do meio-dia, e ela olha para as suas mãos como quem mede uma ferramenta.';
           }
           ferir(s, 4);
@@ -681,6 +684,36 @@ export const EVENTOS_AGULHAS: Evento[] = [
           atributo(s, 'presenca', 0.8);
           reputacao(s, 'lamparina', 2);
           return '"Você fez o certo, e eu odiei você por um inverno inteiro", ele diz. Vocês dividem uma tigela de arroz no cais, e ele conta que agora a gota de Fenda é medida na frente de todos os monges, não mais no porão.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'agulhas-carta-dos-ki',
+    regiao: 'qualquer',
+    soAgenda: true,
+    titulo: 'Uma carta da Lamparina Fria',
+    texto: () =>
+      'Um monge de passagem entrega um papel dobrado em quatro, com letra de quem aprendeu a escrever tarde: "Aqui é Ki Bong-su, do barco de arroz. Os monges drenaram o menino no inverno. Ha-neul ficou para ser noviço e já acende as lamparinas do pátio. Não tenho como pagar a viagem, mas a casa dos Ki, no cais das agulheiras, é sua quando quiser."',
+    opcoes: [
+      {
+        texto: 'Guardar a carta e responder com uma linha',
+        efeito(s) {
+          atributo(s, 'presenca', 0.3);
+          reputacao(s, 'agulhas', 2);
+          reputacao(s, 'lamparina', 2);
+          return 'Você escreve só: "Que ele acenda bem." O monge leva a resposta de volta ao planalto. Na próxima vez que você passa pelo cais das agulheiras, a mulher de Bong-su deixa um prato de arroz na sua frente sem dizer nada. (Presença +0,3.)';
+        },
+      },
+      {
+        texto: 'Mandar junto 10 de prata para o noviço',
+        disponivel: (s) => s.prata >= 10,
+        exige: '10 de prata.',
+        efeito(s) {
+          s.prata -= 10;
+          reputacao(s, 'lamparina', 4);
+          marcar(s, 'pagou-o-noviciado-de-ha-neul');
+          return 'O monge conta as moedas, embrulha num pano e promete entregar ao abade, não ao menino, que gastaria em doce. Um ano depois, a Lamparina Fria manda de volta uma vela de sebo com o seu nome escrito na base, com letra de criança.';
         },
       },
     ],

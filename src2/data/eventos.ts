@@ -15,6 +15,7 @@ import { EVENTOS_CHEOLSAN } from './eventos-cheolsan';
 import { EVENTOS_AGULHAS } from './eventos-agulhas';
 import { EVENTOS_ECOS_3 } from './eventos-ecos-3';
 import { EVENTOS_ECOS_4 } from './eventos-ecos-4';
+import { EVENTOS_BAIXIO } from './eventos-baixio';
 import { unicoDoFebril } from './eco-febril';
 
 export interface Opcao {
@@ -954,6 +955,6 @@ const EVENTOS_BASE: Evento[] = [
 ];
 
 /** Todos os eventos fixos: o núcleo (este arquivo) e os lotes por região e arco. */
-export const EVENTOS: Evento[] = [...EVENTOS_BASE, ...EVENTOS_LAMPARINA, ...EVENTOS_MARGENS, ...EVENTOS_LAMINA_LUA, ...EVENTOS_VENTO_CIDADE, ...EVENTOS_VOLTAS, ...EVENTOS_ECOS.map(unicoDoFebril), ...EVENTOS_ECOS_MARCAS.map(unicoDoFebril), ...EVENTOS_SEOHA, ...EVENTOS_CHEOLSAN, ...EVENTOS_AGULHAS, ...EVENTOS_ECOS_3, ...EVENTOS_ECOS_4];
+export const EVENTOS: Evento[] = [...EVENTOS_BASE, ...EVENTOS_LAMPARINA, ...EVENTOS_MARGENS, ...EVENTOS_LAMINA_LUA, ...EVENTOS_VENTO_CIDADE, ...EVENTOS_VOLTAS, ...EVENTOS_ECOS.map(unicoDoFebril), ...EVENTOS_ECOS_MARCAS.map(unicoDoFebril), ...EVENTOS_SEOHA, ...EVENTOS_CHEOLSAN, ...EVENTOS_AGULHAS, ...EVENTOS_ECOS_3, ...EVENTOS_ECOS_4, ...EVENTOS_BAIXIO];
 
 export const eventoPorId = (id: string) => EVENTOS.find((e) => e.id === id);

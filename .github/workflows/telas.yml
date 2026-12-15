@@ -42,6 +42,15 @@ jobs:
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 2
           node tools/e2e2/telas.cjs prints http://localhost:8765 dist/e2e-saves.json | tee prints/relatorio.txt
+      - name: Amostra dos prints no log (360×640, JPEG em base64)
+        if: always()
+        run: |
+          for f in prints/360x640-*.png; do
+            convert "$f" -quality 62 /tmp/amostra.jpg
+            echo "PRINT_INICIO $(basename "$f" .png)"
+            base64 -w0 /tmp/amostra.jpg; echo
+            echo "PRINT_FIM"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

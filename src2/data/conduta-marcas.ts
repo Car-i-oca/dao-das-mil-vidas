@@ -5,6 +5,25 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Baixio, lote 2 (2026-12-15)
+  'comeu-a-garca': { caminho: -1 }, // torceu o pescoço da garça tingida pela Fenda e comeu
+  'vendeu-as-penas-roxas': { piedade: -1 }, // arrancou as penas da garça ferida para vender
+  'fechou-o-dique': { piedade: 1 }, // carregou sacas a noite inteira para fechar a rachadura
+  'vendeu-as-sacas-do-dique': { palavra: -2 }, // vendeu às escondidas a areia do dique
+  'confessou-as-sacas': { palavra: 2 }, // contou na frente de todos que vendeu a areia e pagou o arroz
+  'culpou-o-barqueiro': { palavra: -2 }, // pôs a culpa do dique num barqueiro que não volta
+  'pagou-pela-viuva-na': { piedade: 2 }, // pagou o imposto da viúva Na para salvar a leitoa
+  'enfrentou-o-cobrador': { piedade: 1 }, // segurou a corda e fez o cobrador desistir
+  'deixou-levarem-a-leitoa': { piedade: -1 }, // viu levarem a leitoa da viúva e seguiu caminho
+  'entregou-eun-ho-a-lamina': { palavra: -2 }, // vendeu à Lâmina o nome de Eun-ho, que espiava o treino
+  'enterrou-o-afogado': { piedade: 1 }, // enterrou o afogado roxo com o frasco junto
+  'bebeu-o-frasco-do-afogado': { caminho: -2 }, // bebeu o frasco dos Mok tirado de um morto
+  'levou-o-frasco-a-gong': { caminho: 1 }, // levou o frasco à Gong, que o quebrou
+  'roubou-na-festa': { palavra: -2 }, // tirou das bolsas na festa das lanternas
+  'mandou-os-ki-a-lamparina': { piedade: 1 }, // pagou a viagem do menino febril até o mosteiro
+  'pagou-o-noviciado-de-ha-neul': { piedade: 1 }, // mandou prata ao noviço Ha-neul na Lamparina
+  'reparou-as-palafitas': { palavra: 1 }, // pagou a areia vendida com dois meses de trabalho, sem confessar
+  'ensinou-o-filho-da-viuva': { piedade: 1 }, // ensinou o filho da viúva Na a ficar de pé num barco
   'abateu-a-divida': { piedade: 1 }, // pagou 25 de prata da dívida de Gi-tae sem ele pedir
   'abrigou-a-peregrina': { piedade: 1 }, // deu a própria esteira à fugitiva do Culto
   'abriu-a-caixa-de-harin': { palavra: -1 }, // abriu a caixa lacrada de Harin numa estalagem
