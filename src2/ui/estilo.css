@@ -177,7 +177,7 @@ button:disabled { cursor: default; }
 .cinema.falha .velocidade { filter: hue-rotate(-140deg) saturate(3); }
 
 /* Avisos */
-.aviso { position: fixed; left: 50%; top: calc(var(--hud-h, 120px) + 10px); transform: translateX(-50%); z-index: 40; max-width: min(440px, calc(100vw - 32px)); background: var(--papel); border: 3px solid var(--tinta); box-shadow: var(--sombra); padding: 8px 12px; font-size: 14px; font-weight: 600; animation: entrar .25s ease-out; transition: opacity .4s, transform .4s; overflow-wrap: anywhere; }
+.aviso { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); pointer-events: none; transform: translateX(-50%); z-index: 40; max-width: min(440px, calc(100vw - 32px)); background: var(--papel); border: 3px solid var(--tinta); box-shadow: var(--sombra); padding: 8px 12px; font-size: 14px; font-weight: 600; animation: entrar .25s ease-out; transition: opacity .4s, transform .4s; overflow-wrap: anywhere; }
 .aviso.bom { border-left: 8px solid var(--qi); }
 .aviso.ruim { border-left: 8px solid var(--sangue); }
 .aviso.sai { opacity: 0; transform: translateX(-50%) translateY(-10px); }
