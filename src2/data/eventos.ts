@@ -21,6 +21,7 @@ import { EVENTOS_BAMBUZAL } from './eventos-bambuzal';
 import { EVENTOS_OHAK_CAIS } from './eventos-ohak-cais';
 import { EVENTOS_LAMPARINA_2 } from './eventos-lamparina-2';
 import { EVENTOS_CIDADES } from './eventos-cidades';
+import { EVENTOS_CHEOLSAN_AGULHAS } from './eventos-cheolsan-agulhas';
 import { unicoDoFebril } from './eco-febril';
 
 export interface Opcao {
@@ -960,6 +961,6 @@ const EVENTOS_BASE: Evento[] = [
 ];
 
 /** Todos os eventos fixos: o núcleo (este arquivo) e os lotes por região e arco. */
-export const EVENTOS: Evento[] = [...EVENTOS_BASE, ...EVENTOS_LAMPARINA, ...EVENTOS_MARGENS, ...EVENTOS_LAMINA_LUA, ...EVENTOS_VENTO_CIDADE, ...EVENTOS_VOLTAS, ...EVENTOS_ECOS.map(unicoDoFebril), ...EVENTOS_ECOS_MARCAS.map(unicoDoFebril), ...EVENTOS_SEOHA, ...EVENTOS_CHEOLSAN, ...EVENTOS_AGULHAS, ...EVENTOS_ECOS_3, ...EVENTOS_ECOS_4, ...EVENTOS_BAIXIO, ...EVENTOS_ESTEPE, ...EVENTOS_BAMBUZAL, ...EVENTOS_OHAK_CAIS, ...EVENTOS_LAMPARINA_2, ...EVENTOS_CIDADES];
+export const EVENTOS: Evento[] = [...EVENTOS_BASE, ...EVENTOS_LAMPARINA, ...EVENTOS_MARGENS, ...EVENTOS_LAMINA_LUA, ...EVENTOS_VENTO_CIDADE, ...EVENTOS_VOLTAS, ...EVENTOS_ECOS.map(unicoDoFebril), ...EVENTOS_ECOS_MARCAS.map(unicoDoFebril), ...EVENTOS_SEOHA, ...EVENTOS_CHEOLSAN, ...EVENTOS_AGULHAS, ...EVENTOS_ECOS_3, ...EVENTOS_ECOS_4, ...EVENTOS_BAIXIO, ...EVENTOS_ESTEPE, ...EVENTOS_BAMBUZAL, ...EVENTOS_OHAK_CAIS, ...EVENTOS_LAMPARINA_2, ...EVENTOS_CIDADES, ...EVENTOS_CHEOLSAN_AGULHAS];
 
 export const eventoPorId = (id: string) => EVENTOS.find((e) => e.id === id);

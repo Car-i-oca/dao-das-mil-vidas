@@ -5,6 +5,14 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Cheolsan e Agulhas, lote 2 (2026-12-15)
+  'esvaziou-a-galeria-doze': { piedade: 2 }, // tirou os mineiros da galeria de ar podre contra a ordem do capataz
+  'tapou-a-fenda-da-doze': { caminho: 1 }, // desceu no ar podre e tapou a fenda com barro
+  'trocou-os-vales-de-dong-chul': { piedade: 1 }, // pagou o valor cheio pelos vales do britador de filha doente
+  'cobrou-os-vales-dos-mok': { palavra: 1 }, // fez os Mok pagarem em prata os vales de madeira de um mineiro
+  'ficou-no-ar-podre': { piedade: -1 }, // ficou na galeria de ar podre para receber o turno dos que subiram
+  'enfrentou-mu-gyeom': { palavra: 1 }, // passou pelos capangas do escrivão para pôr o britador de volta no armazém
+  'deu-qi-a-mal-sun': { piedade: 2 }, // deu o próprio Qi para fechar o ponto de memória da barqueira
   // Yeonseong, Seoha e Ohak, lote 3 (2026-12-15)
   'escreveu-as-cartas-da-praca': { piedade: 1 }, // escreveu um dia de cartas na banca do escrevedor de mão quebrada
   'vendeu-as-cartas-aos-mok': { palavra: -2 }, // leu as cartas da fila do escrevedor e vendeu o que valia aos Mok
