@@ -83,6 +83,23 @@ export function criarPalco(alvo: HTMLElement): Palco {
   for (let i = 0; i < pos.count; i++) pos.setY(i, alturaTerreno(pos.getX(i), pos.getZ(i)));
   const plano = geo.toNonIndexed();
   plano.computeVertexNormals();
+  // Cada triângulo ganha um tom um pouco diferente (retalhos de capim), mais claro no alto e mais escuro na beira da Fenda.
+  // É um multiplicador: a cor da região continua vindo do material.
+  {
+    const p = plano.attributes.position as THREE.BufferAttribute;
+    const tons = new Float32Array(p.count * 3);
+    for (let f = 0; f < p.count; f += 3) {
+      const cx = (p.getX(f) + p.getX(f + 1) + p.getX(f + 2)) / 3;
+      const cy = (p.getY(f) + p.getY(f + 1) + p.getY(f + 2)) / 3;
+      const cz = (p.getZ(f) + p.getZ(f + 1) + p.getZ(f + 2)) / 3;
+      const h = Math.sin(cx * 12.9898 + cz * 78.233) * 43758.5453;
+      const acaso = h - Math.floor(h);
+      const k = Math.min(1.12, Math.max(0.72, 0.9 + acaso * 0.12 + Math.min(0.08, Math.max(-0.18, cy * 0.04))));
+      for (let v = 0; v < 3; v++) tons.set([k, k * (0.98 + acaso * 0.04), k * 0.97], (f + v) * 3);
+    }
+    plano.setAttribute('color', new THREE.BufferAttribute(tons, 3));
+    matTerra.vertexColors = true;
+  }
   cena.add(new THREE.Mesh(plano, matTerra));
 
   // A Fenda
