@@ -13,11 +13,11 @@ export function telaLegado(ctx: Ctx, app: HTMLElement, voltar: () => void, aba: 
   let corpo = '';
   if (aba === 'linhagem') {
     corpo = l.vidas.length
-      ? l.vidas
+      ? `<ol class="linhagem">${l.vidas
           .map(
-            (v, i) => `<div class="npc"><div><b>${esc(v.nome)}</b>${v.alcunha ? `<div class="dica">${esc(v.alcunha)}</div>` : ''}<div class="dica">${v.idade} anos · ${esc(REINOS[v.reino].nome)} · ${esc(TRILHAS[v.trilha as TrilhaId]?.nome ?? '')}</div></div><span class="humor">${i === 0 ? 'Última vida' : `Ano ${v.anoMorte}`}</span><p class="dica" style="grid-column:1/-1;margin:0">${v.final ? `Final: ${esc(finalPorId(v.final)?.titulo ?? v.final)}` : `Morreu ${esc(v.causa === 'combate' ? 'em combate' : v.causa === 'velhice' ? 'de velhice' : v.causa === 'febre' ? 'de febre de Qi' : v.causa === 'rompimento' ? 'num rompimento' : 'de ferimentos')}`} · ${v.vitorias} vitórias</p></div>`,
+            (v, i) => `<li><div class="npc"><div><b>${esc(v.nome)}</b>${v.alcunha ? `<div class="dica">${esc(v.alcunha)}</div>` : ''}<div class="dica">${v.idade} anos · ${esc(REINOS[v.reino].nome)} · ${esc(TRILHAS[v.trilha as TrilhaId]?.nome ?? '')}</div></div><span class="humor">${i === 0 ? 'Última vida' : `Ano ${v.anoMorte}`}</span><p class="dica" style="grid-column:1/-1;margin:0">${v.final ? `Final: ${esc(finalPorId(v.final)?.titulo ?? v.final)}` : `Morreu ${esc(v.causa === 'combate' ? 'em combate' : v.causa === 'velhice' ? 'de velhice' : v.causa === 'febre' ? 'de febre de Qi' : v.causa === 'rompimento' ? 'num rompimento' : 'de ferimentos')}`} · ${v.vitorias} vitórias</p></div></li>`,
           )
-          .join('')
+          .join('')}</ol>`
       : '<p class="dica">Nenhuma vida terminou ainda. Quando a primeira acabar, ela entra aqui, e a próxima pode herdar algo dela.</p>';
   } else if (aba === 'codex') {
     const cats = [...new Set(CODEX.map((c) => c.categoria))];
@@ -29,7 +29,7 @@ export function telaLegado(ctx: Ctx, app: HTMLElement, voltar: () => void, aba: 
       )
       .join('')}`;
   } else {
-    corpo = `<p class="dica">${l.conquistas.length} de ${CONQUISTAS.length}.</p>${CONQUISTAS.map(
+    corpo = `${barra('Conquistas', l.conquistas.length, CONQUISTAS.length, 'qi')}${CONQUISTAS.map(
       (c) => `<div class="tecnica ${l.conquistas.includes(c.id) ? '' : 'travada'}"><b>${l.conquistas.includes(c.id) ? '★ ' : ''}${esc(c.titulo)}</b><span></span><p>${esc(c.texto)}</p></div>`,
     ).join('')}`;
   }

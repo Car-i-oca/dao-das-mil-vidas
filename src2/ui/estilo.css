@@ -169,6 +169,12 @@ button:disabled { cursor: default; }
 .diario li { position: relative; margin-bottom: 10px; line-height: 1.4; }
 .diario li::before { content: ''; position: absolute; left: -17px; top: 5px; width: 8px; height: 8px; background: var(--papel); border: 2px solid var(--sangue); transform: rotate(45deg); }
 .diario li:first-child::before { background: var(--sangue); }
+/* Linhagem: as vidas ligadas por um fio, a mais recente em cima, marcada */
+.linhagem { list-style: none; padding: 0 0 0 20px; margin: 0; position: relative; }
+.linhagem::before { content: ''; position: absolute; left: 7px; top: 14px; bottom: 14px; width: 2px; background: repeating-linear-gradient(#cdbf9f 0 6px, transparent 6px 10px); }
+.linhagem li { position: relative; }
+.linhagem li::before { content: ''; position: absolute; left: -19px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: var(--papel); border: 2px solid var(--tinta); }
+.linhagem li:first-child::before { background: var(--sangue); box-shadow: 0 0 0 3px rgba(179,38,46,.2); }
 .diario small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--sangue); }
 
 /* Sobreposições */
