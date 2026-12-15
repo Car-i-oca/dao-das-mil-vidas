@@ -5,6 +5,20 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Ohak e Cais, lote 2 (2026-12-15)
+  'vendeu-a-pagina-da-lamina': { palavra: -2 }, // copiou escondido um manual do copista e vendeu aos Mok
+  'subiu-a-agua-de-jae-man': { piedade: 1 }, // levou os baldes do aguadeiro cansado até o pátio
+  'abriu-a-trilha-dos-aguadeiros': { piedade: 1 }, // mostrou aos aguadeiros um caminho sem degraus
+  'guiou-os-peregrinos-na-neve': { piedade: 2 }, // levou uma família com criança de colo até o portão na nevasca
+  'deixou-os-peregrinos-na-neve': { piedade: -1 }, // subiu no próprio passo e deixou a família com a criança para trás
+  'ficou-com-os-carregadores': { palavra: 1 }, // ficou parado com os carregadores até o fim da greve
+  'furou-a-greve': { palavra: -1, piedade: -1 }, // carregou pelo dobro com o cais parado
+  'falou-pelos-carregadores': { piedade: 1 }, // negociou de cima do caixote pelo pagamento antigo
+  'remou-com-gu-bong': { caminho: 1 }, // remou a travessia da correnteza sem truque
+  'rachou-o-remo': { palavra: -2 }, // rachou o remo da canoa favorita por 10 de prata
+  'confessou-a-pagina': { palavra: 2 }, // contou à discípula da Lâmina que foi quem vendeu a página
+  'culpou-o-copista': { palavra: -2, piedade: -1 }, // pôs no copista a culpa da página vendida
+  'pediu-desculpas-aos-carregadores': { palavra: 1 }, // pediu desculpas ou devolveu a prata da greve
   // Bambuzal, lote 2 (2026-12-15)
   'trouxe-seon-u-da-nevoa': { piedade: 2 }, // entrou na névoa e trouxe nas costas o filho do cortador
   'provou-a-seiva': { caminho: -1 }, // provou a seiva roxa do bambu negro
