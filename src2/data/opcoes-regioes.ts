@@ -1,6 +1,7 @@
 import type { Estado } from '../core/estado';
 import { atributo, corromper, ferir, marcar, reputacao, teste } from '../core/efeitos';
 import { ano, passar } from '../core/tempo';
+import { iniciarCombate } from '../core/combate';
 import type { OpcaoExtra } from './opcoes-extras';
 
 /**
@@ -202,11 +203,11 @@ export const EXTRAS_REGIOES: OpcaoExtra[] = [
     selo: 'Pulmão Fraco',
     quando: defeito('pulmao-fraco'),
     opcao: {
-      texto: 'Gritar do fundo que o ar já pesa no seu peito',
+      texto: 'Subir tossindo, com os mineiros que conhecem a sua tosse',
       efeito(s) {
         reputacao(s, 'cheolsan', 4);
         marcar(s, 'esvaziou-a-galeria-doze');
-        return 'O seu peito fecha antes da chama ficar azul, como sempre fecha em lugar abafado, e você já está gritando quando Pung-gil ainda olha a lamparina. Os mineiros conhecem a sua tosse e sobem sem discutir. Quando a galeria estoura, já não há ninguém lá embaixo, e Dae-sik fica sem os nove vagonetes e sem ninguém para culpar.';
+        return 'O seu peito já tinha fechado minutos antes, como sempre fecha em lugar abafado. Você grita junto com Pung-gil, tossindo, e os mineiros, que já viram essa tosse virar desmaio, sobem atrás de você sem olhar para o capataz. Ninguém recebe o turno. Quando a galeria estoura, não há ninguém lá embaixo.';
       },
     },
   },
@@ -220,9 +221,9 @@ export const EXTRAS_REGIOES: OpcaoExtra[] = [
         s.prata = Math.max(0, s.prata - 2);
         passar(s, 1);
         atributo(s, 'fluxo', -0.1);
-        reputacao(s, 'agulhas', 5);
+        reputacao(s, 'agulhas', 4);
         marcar(s, 'deu-qi-a-mal-sun');
-        return 'A agulheira mal encosta a agulha e o Qi já passa, largo e sem esforço. Ela olha para você com outros olhos e diz que, com canais assim, daria para fechar o ponto de três barqueiras. Na manhã seguinte, Mal-sun chama você pelo nome sem olhar a tábua. (Fluxo −0,1.)';
+        return 'A agulheira mal encosta a agulha e o Qi já passa, largo e sem esforço. Ela para, olha a sua mão e diz que, com canais assim, daria para fechar o ponto de três barqueiras. Na outra margem, Mal-sun risca o seu nome na tábua, logo abaixo do dela. (Fluxo −0,1.)';
       },
     },
   },
@@ -231,13 +232,13 @@ export const EXTRAS_REGIOES: OpcaoExtra[] = [
     selo: 'Memória de Pedra',
     quando: talento('memoria-pedra'),
     opcao: {
-      texto: 'Pagar, decorar a tábua e lembrar os nomes por ela',
+      texto: 'Decorar a tábua e repetir os nomes para ela',
       efeito(s) {
         s.prata = Math.max(0, s.prata - 2);
         passar(s, 2);
         atributo(s, 'mente', 0.2);
-        reputacao(s, 'agulhas', 4);
-        return 'Você lê a tábua uma vez e não esquece mais. Por duas semanas, toda manhã, atravessa o lago com Mal-sun e diz para ela quem é cada passageiro antes que ele suba no barco. No fim, ela já não pergunta o seu nome, e as agulheiras passam a mandar os recém-chegados ao barco dela. (Mente +0,2.)';
+        reputacao(s, 'agulhas', 3);
+        return 'Você lê a tábua uma vez e não esquece mais. Por duas semanas, toda manhã, atravessa o lago com Mal-sun e repete os nomes da tábua, na ordem, enquanto ela rema. Ela cobra só a primeira travessia. No fim, ainda pergunta o seu nome, mas agora espera você dizer os outros. (Mente +0,2.)';
       },
     },
   },
@@ -247,13 +248,14 @@ export const EXTRAS_REGIOES: OpcaoExtra[] = [
     selo: 'Sangue Frio',
     quando: talento('sangue-frio'),
     opcao: {
-      texto: 'Abrir um frasco e beber um gole na frente dele',
+      texto: 'Beber um gole do frasco para provar o que ele carrega',
       efeito(s) {
+        passar(s, 4);
         const c = corromper(s, 4);
-        s.prata += 15;
-        reputacao(s, 'yeonseong', 4);
+        s.prata += 13;
+        reputacao(s, 'yeonseong', 3);
         marcar(s, 'entregou-o-contrabando');
-        return `O homem espera ver você cair de joelhos. Você engole, sente o roxo descer frio e devolve o frasco aberto. Ele recua dois passos, e o apito chama a guarda antes que ele chegue à corda. A capitã cheira o frasco, olha as suas veias limpas e paga 15 de prata pela prova. (Corrupção +${c}.)`;
+        return `Você tira um frasco do cesto, bebe e sente o roxo descer frio, sem tremer. O homem olha para você como se visse um fantasma e larga o cesto para correr. Você apita. A guarda pega o homem na escada da torre, e a capitã paga os 10 de prata da ronda e mais 3 pela prova que você engoliu. (Corrupção +${c}.)`;
       },
     },
   },
@@ -265,9 +267,14 @@ export const EXTRAS_REGIOES: OpcaoExtra[] = [
       texto: 'Dizer aos saqueadores que esse sino já foi vendido a você',
       efeito(s) {
         passar(s, 1);
-        reputacao(s, 'seoha', 3);
         marcar(s, 'guardou-o-sino-de-seoha');
-        return 'Eles já ouviram falar de você nas estradas e não discutem com quem rouba maior. Desmontam a roldana resmungando e vão embora antes do meio-dia. Dal-bong espera que eles sumam, olha para você de lado e pergunta quanto você quer pelo sino. Você diz que nada, e ele demora a acreditar.';
+        if (teste(s, ['presenca', 'mente'], 9)) {
+          reputacao(s, 'seoha', 3);
+          return 'Eles já ouviram falar de você nas estradas e não querem briga com ladrão de mais fama. Desmontam a roldana resmungando e vão embora antes do meio-dia. Dal-bong espera que eles sumam, olha para você de lado e pergunta quanto você quer pelo sino. Você diz que nada, e ele demora a acreditar.';
+        }
+        reputacao(s, 'seoha', 1);
+        iniciarCombate(s, 'saqueador-ruinas', undefined, 'O maior dos saqueadores ri. "Se o sino é seu, desce para buscar."');
+        return 'Você repete a mentira com a cara mais séria que tem.';
       },
     },
   },
@@ -276,13 +283,13 @@ export const EXTRAS_REGIOES: OpcaoExtra[] = [
     selo: 'Estrela Torta',
     quando: defeito('azarado'),
     opcao: {
-      texto: 'Subir com eles, levando corda e lenha para o pior',
+      texto: 'Subir com eles, com a corda e a lenha que você sempre leva',
       efeito(s) {
         passar(s, 1);
         atributo(s, 'corpo', 0.3);
         reputacao(s, 'ohak', 4);
         marcar(s, 'guiou-os-peregrinos-na-neve');
-        return 'Com a sua sorte, você já sabe que alguma coisa vai dar errado, e leva corda, lenha e um pote de banha. No degrau setecentos, a escada some debaixo de uma língua de neve que desce da encosta. A corda segura a mãe, a banha segura os dedos da menina, e a lenha dura até o portão abrir de manhã. (Corpo +0,3.)';
+        return 'Com a sua sorte, você nunca sobe essa escadaria sem corda, lenha e um pote de banha no fardo. No degrau setecentos, a escada some debaixo de uma língua de neve que desce da encosta, e é a corda que segura a mãe pela cintura. A lenha dura a noite inteira, até o portão se abrir de manhã. (Corpo +0,3.)';
       },
     },
   },
@@ -294,7 +301,7 @@ export const EXTRAS_REGIOES: OpcaoExtra[] = [
       texto: 'Ensinar Ahn a respirar como quem tem um canal torto',
       efeito(s) {
         passar(s, 1);
-        reputacao(s, 'lamparina', 4);
+        reputacao(s, 'lamparina', 3);
         marcar(s, 'segurou-ahn-na-crise');
         s.agenda.push({ ano: ano(s) + 2, id: 'lamparina-ahn-ensina' });
         return 'Você nasceu com um canal que trava no meio, e aprendeu cedo a respirar devagar, por cima do nó, até a dor passar para o outro lado. Você põe a mão dele no seu peito e respira assim, contando alto. Ahn erra a conta, recomeça e erra de novo. Perto do amanhecer, as mãos dele param de tremer.';
