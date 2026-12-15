@@ -646,8 +646,9 @@ teste('opções extras: evento existe, texto cabe e cada uma muda o estado', () 
 
 teste('opções extras só aparecem para quem tem o traço, e no máximo duas por evento', () => {
   const s = criarPersonagem({ ...base, semente: 5 });
+  const semSaida = (e: { opcoes: { texto: string }[] }) => e.opcoes.filter((o) => o.texto !== 'Deixar para outra vez');
   for (const ev of EVENTOS) {
-    const com = eventoPorId(ev.id, s)!;
+    const com = { ...eventoPorId(ev.id, s)!, opcoes: semSaida(eventoPorId(ev.id, s)!) };
     assert.ok(com.opcoes.length - ev.opcoes.length <= 2, ev.id);
     for (const o of com.opcoes.slice(ev.opcoes.length)) {
       const x = OPCOES_EXTRAS.find((e) => e.evento === ev.id && e.opcao.texto === o.texto)!;
@@ -659,7 +660,7 @@ teste('opções extras só aparecem para quem tem o traço, e no máximo duas po
     for (const seita of [null, ...SEITAS.map((x) => x.id)]) {
       const t = criarPersonagem({ ...base, semente: 6 });
       t.alcunha = a.id; t.seita = seita as typeof t.seita;
-      for (const ev of EVENTOS) assert.ok(eventoPorId(ev.id, t)!.opcoes.length - ev.opcoes.length <= 2, `${ev.id} com ${a.id}`);
+      for (const ev of EVENTOS) assert.ok(semSaida(eventoPorId(ev.id, t)!).length - ev.opcoes.length <= 2, `${ev.id} com ${a.id}`);
     }
   }
   const raposa = OPCOES_EXTRAS.find((x) => x.selo.startsWith('Palavra Firme'))!;
@@ -715,6 +716,76 @@ teste('o Vazio pede anos na Grande Circulação; save antigo sem a marca não fi
   const antigo = criarPersonagem({ ...base, semente: 12 });
   antigo.reino = 4; antigo.meridianos = antigo.meridianos.map(() => 1); antigo.marcas.push('segredo-abade'); antigo.qi = qiMax(antigo);
   assert.equal(podeRomper(antigo), null);
+});
+
+teste('nenhuma cena prende o jogador: sem opção ao alcance, aparece a saída e a cena volta depois', () => {
+  const s = criarPersonagem({ ...base, semente: 21 });
+  s.regiao = 'cais'; s.reino = 0; s.prata = 0; s.marcas.push('pista-tratado');
+  s.eventoPendente = 'mergulho-do-tratado';
+  const ev = eventoAberto(s)!;
+  const livres = ev.opcoes.map((o, i) => ((o.disponivel?.(s) ?? true) ? i : -1)).filter((i) => i >= 0);
+  assert.equal(livres.length, 1);
+  assert.ok(resolverEvento(s, livres[0]));
+  assert.ok(!s.eventosVistos.includes('mergulho-do-tratado'));
+  assert.ok(eventosPossiveis(s).some((e) => e.id === 'mergulho-do-tratado'));
+  // Varredura: em 300 estados sorteados, toda cena possível tem pelo menos uma opção ao alcance.
+  for (let k = 0; k < 300; k++) {
+    const t = criarPersonagem({ ...base, semente: 100 + k });
+    const regioes = Object.keys(REGIOES) as RegiaoId[];
+    t.regiao = regioes[k % regioes.length]; t.prata = k % 3 ? 0 : 200; t.reino = k % 6; t.saude = 1 + (k % 40);
+    for (const e of EVENTOS) {
+      if (e.regiao !== t.regiao && e.regiao !== 'qualquer') continue;
+      const c = eventoPorId(e.id, t)!;
+      assert.ok(c.opcoes.some((o) => o.disponivel?.(t) ?? true), `${e.id} sem saída`);
+    }
+  }
+});
+
+teste('quem morre dentro de uma cena não abre luta; alcunha não muda depois da morte', () => {
+  for (let k = 0; k < 40; k++) {
+    const s = criarPersonagem({ ...base, semente: 300 + k });
+    s.regiao = 'cheolsan'; s.saude = 1; s.eventoPendente = 'cheolsan-a-ultima-lamina';
+    const ev = eventoAberto(s);
+    if (!ev) continue;
+    ev.opcoes.forEach((o, i) => {
+      const t = desserializar(serializar(s))!;
+      t.saude = 1; t.eventoPendente = 'cheolsan-a-ultima-lamina';
+      if (!(o.disponivel?.(t) ?? true)) return;
+      const antes = t.alcunha;
+      resolverEvento(t, i);
+      if (!t.vivo) { assert.equal(t.combate, null); assert.equal(t.alcunha, antes); }
+    });
+  }
+});
+
+teste('a alcunha não troca por um passo em falso, mas troca quando outro eixo passa à frente', () => {
+  const s = criarPersonagem({ ...base, semente: 31 });
+  const peso = (eixo: 'palavra' | 'piedade' | 'caminho', sinal: number) =>
+    Object.entries(CONDUTA_DAS_MARCAS).filter(([, v]) => Math.sign(v[eixo] ?? 0) === sinal && Object.keys(v).length === 1).map(([k]) => k);
+  const piedosas = peso('piedade', 1);
+  for (const m of piedosas) { if (alcunhaMerecida(s)) break; s.marcas.push(m); }
+  atualizarAlcunha(s);
+  const primeira = s.alcunha;
+  assert.ok(primeira, 'devia ter ganho um nome de piedade');
+  // tira uma marca: o eixo cai um pouco abaixo do limiar e o nome fica
+  const p0 = perfilConduta(s).piedade;
+  const tirada = s.marcas.filter((m) => piedosas.includes(m)).pop()!;
+  s.marcas = s.marcas.filter((m) => m !== tirada);
+  if (perfilConduta(s).piedade >= p0 - 2) { atualizarAlcunha(s); assert.equal(s.alcunha, primeira); }
+  // outro eixo bem à frente: troca
+  for (const m of peso('palavra', 1)) { s.marcas.push(m); if (perfilConduta(s).palavra >= perfilConduta(s).piedade + 3) break; }
+  atualizarAlcunha(s);
+  if (perfilConduta(s).palavra >= perfilConduta(s).piedade + 2) assert.notEqual(s.alcunha, primeira);
+});
+
+teste('save v5 com marcas ganha a alcunha merecida em silêncio', () => {
+  const s = criarPersonagem({ ...base, semente: 41 });
+  for (const [m, v] of Object.entries(CONDUTA_DAS_MARCAS)) if ((v.piedade ?? 0) > 0) s.marcas.push(m);
+  const o = JSON.parse(serializar(s));
+  o.versao = 5; delete o.alcunha;
+  const r = desserializar(JSON.stringify(o))!;
+  assert.ok(r.alcunha, 'devia carregar com nome');
+  assert.equal(r.diario.length, s.diario.length);
 });
 
 console.log(`\n${n} testes passaram.`);

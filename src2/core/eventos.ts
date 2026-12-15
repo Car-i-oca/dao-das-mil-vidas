@@ -97,7 +97,24 @@ export function eventoPorId(id: string, s?: Estado): Evento | undefined {
   if (!ev || !s) return ev;
   // Opções abertas por talento, defeito, origem, caminho ou alcunha (no máximo 2 por evento).
   const extras = OPCOES_EXTRAS.filter((x) => x.evento === id && x.quando(s)).slice(0, 2);
-  return extras.length ? { ...ev, opcoes: [...ev.opcoes, ...extras.map((x) => ({ ...x.opcao, selo: x.selo }))] } : ev;
+  const comp = extras.length ? { ...ev, opcoes: [...ev.opcoes, ...extras.map((x) => ({ ...x.opcao, selo: x.selo }))] } : ev;
+  // Uma cena nunca prende o jogador: sem nenhuma opção ao alcance, ela fica para outra vez.
+  if (s && !comp.opcoes.some((o) => o.disponivel?.(s) ?? true)) {
+    return {
+      ...comp,
+      opcoes: [
+        ...comp.opcoes,
+        {
+          texto: 'Deixar para outra vez',
+          efeito(s2) {
+            s2.eventosVistos = s2.eventosVistos.filter((x) => x !== id);
+            return 'Por enquanto não há o que você possa fazer aqui. Você guarda o caminho de cabeça para voltar quando puder.';
+          },
+        },
+      ],
+    };
+  }
+  return comp;
 }
 
 /**
@@ -158,8 +175,10 @@ export function resolverEvento(s: Estado, indice: number): string | null {
     s.vivo = false;
     if (!s.causa) s.causa = 'ferimentos';
   }
+  // quem morreu dentro da cena não entra numa luta aberta pelo mesmo efeito
+  if (!s.vivo) s.combate = null;
   s.diario.unshift(`${dataTexto(s)} — ${ev.titulo}: ${texto}`);
   if (s.diario.length > 40) s.diario.length = 40;
-  atualizarAlcunha(s);
+  if (s.vivo) atualizarAlcunha(s);
   return texto;
 }

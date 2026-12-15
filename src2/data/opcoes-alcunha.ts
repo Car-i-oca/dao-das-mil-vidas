@@ -267,7 +267,8 @@ export const EXTRAS_ALCUNHA: OpcaoExtra[] = [
       efeito(s) {
         afeicao(s, 'harin', 2);
         marcar(s, 'ajudou-harin');
-        return 'Os dois homens de preto param tão de repente que um pisa no pé do outro. O mais alto vê quem está no caminho e puxa o outro pela manga para trás das barracas de peixe. Ha-rin agradece de três barracas de distância, com uma inclinação curta, e não chega mais perto. "Ajuda que assusta também é ajuda", diz, alto o bastante. "Mas eu conto os dedos depois."';
+        if (s.origem === 'mercador') marcar(s, 'divida-perdoada');
+        return `Os dois homens de preto param tão de repente que um pisa no pé do outro. O mais alto vê quem está no caminho e puxa o outro pela manga para trás das barracas de peixe. Ha-rin agradece de três barracas de distância, com uma inclinação curta, e não chega mais perto. "Ajuda que assusta também é ajuda", diz, alto o bastante. "Mas eu conto os dedos depois."${s.origem === 'mercador' ? ' Uma semana depois, chega um bilhete assinado só com um M: a dívida da sua família foi "esquecida".' : ''}`;
       },
     },
   },
