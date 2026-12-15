@@ -460,6 +460,10 @@ export function criarPalco(alvo: HTMLElement): Palco {
       inimigo.grupo.position.set(xI, alturaTerreno(xI, LUGAR_I.z), LUGAR_I.z);
       inimigo.grupo.rotation.y = -Math.PI / 2;
       cena.add(inimigo.grupo);
+      // o inimigo chega num redemoinho de poeira e um anel no chão
+      const pe = inimigo.grupo.position.clone().setY(inimigo.grupo.position.y + 0.05);
+      ondas.disparar(pe, 0xff6a4a, 2.4 + arenaExtra, 0.7, true);
+      fx.estouro(pe.clone().setY(pe.y + 0.3), 0x8a7a5a, 30, 2.2);
       jogador.grupo.position.set(LUGAR_J.x, alturaTerreno(LUGAR_J.x, LUGAR_J.z), LUGAR_J.z);
       jogador.grupo.rotation.y = Math.PI / 2;
       jogador.fazer('parado');
@@ -480,6 +484,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
           } else {
             const pesado = g.tipo === 'finalizador' || g.tipo === 'quebra';
             atacante.fazer(pesado ? 'pesado' : 'golpe');
+            if (pesado) fx.estouro(atacante.grupo.position.clone().setY(atacante.grupo.position.y + 0.15), 0x9a8a6a, 14, 1.4);
             daqui(pesado ? 0.45 : 0.25, () => {
               if (!g.acerto) {
                 defensor.fazer('esquiva');
@@ -506,9 +511,18 @@ export function criarPalco(alvo: HTMLElement): Palco {
     arenaFim(vencedor) {
       if (vencedor === 'jogador') {
         inimigo?.fazer('queda');
-        daqui(0.5, () => jogador.fazer('vitoria'));
+        // poeira onde o inimigo cai; a vitória sobe em brilho dourado
+        daqui(0.35, () => {
+          if (inimigo) fx.estouro(inimigo.grupo.position.clone().setY(inimigo.grupo.position.y + 0.2), 0x9a8a6a, 26, 2);
+        });
+        daqui(0.5, () => {
+          jogador.fazer('vitoria');
+          ondas.disparar(jogador.grupo.position.clone().setY(jogador.grupo.position.y + 0.05), 0xe8be5a, 3, 0.9, true);
+          for (let i = 0; i < 5; i++) daqui(i * 0.18, () => fx.aura(peitoMundo(jogador), 0xe8be5a, 8, 0.6));
+        });
       } else if (vencedor === 'inimigo') {
         jogador.fazer('queda');
+        daqui(0.35, () => fx.estouro(jogador.grupo.position.clone().setY(jogador.grupo.position.y + 0.2), 0x9a8a6a, 26, 2));
       } else {
         jogador.fazer('andar', 1);
       }
