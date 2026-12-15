@@ -197,14 +197,14 @@ button:disabled { cursor: default; }
 .impacto { position: absolute; inset: 0; z-index: 29; pointer-events: none; background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.55), rgba(255,255,255,0) 45%), repeating-conic-gradient(from 0deg at 50% 42%, rgba(255,255,255,0) 0deg 5deg, rgba(255,255,255,.22) 5deg 6deg); animation: impacto .42s ease-out forwards; }
 @keyframes impacto { from { opacity: 1; transform: scale(.9); } to { opacity: 0; transform: scale(1.15); } }
 /* Cada tipo de técnica tem a sua cor na borda, para achar a certa de relance. */
-.golpes .botao[data-tipo] { border-left-width: 8px; }
-.golpes .botao[data-tipo="golpe"] { border-left-color: var(--sangue); }
-.golpes .botao[data-tipo="finalizador"] { border-left-color: #7a0f16; }
-.golpes .botao[data-tipo="quebra"] { border-left-color: var(--ouro); }
-.golpes .botao[data-tipo="guarda"] { border-left-color: #3b64c4; }
-.golpes .botao[data-tipo="esquiva"] { border-left-color: #3f9e6a; }
-.golpes .botao[data-tipo="foco"] { border-left-color: var(--qi); }
-.golpes .botao[data-tipo="abertura"] { border-left-color: var(--roxo); }
+.golpes .botao[data-tipo], .intencao[data-tipo] { border-left-width: 8px; }
+.golpes .botao[data-tipo="golpe"], .intencao[data-tipo="golpe"] { border-left-color: var(--sangue); }
+.golpes .botao[data-tipo="finalizador"], .intencao[data-tipo="finalizador"] { border-left-color: #7a0f16; }
+.golpes .botao[data-tipo="quebra"], .intencao[data-tipo="quebra"] { border-left-color: var(--ouro); }
+.golpes .botao[data-tipo="guarda"], .intencao[data-tipo="guarda"] { border-left-color: #3b64c4; }
+.golpes .botao[data-tipo="esquiva"], .intencao[data-tipo="esquiva"] { border-left-color: #3f9e6a; }
+.golpes .botao[data-tipo="foco"], .intencao[data-tipo="foco"] { border-left-color: var(--qi); }
+.golpes .botao[data-tipo="abertura"], .intencao[data-tipo="abertura"] { border-left-color: var(--roxo); }
 @keyframes subir { from { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.15); } to { opacity: 0; transform: translateY(-50px) scale(1); } }
 
 /* Rompimento: barras de cinema e linhas de velocidade */

@@ -79,7 +79,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
           fim
             ? ''
             : c.intencaoVista
-              ? `<div class="intencao">Você lê o movimento: <b>${esc(intencao.nome)}</b> (${nomeTipo(intencao.tipo)})</div>`
+              ? `<div class="intencao" data-tipo="${intencao.tipo}">Você lê o movimento: <b>${esc(intencao.nome)}</b> (${nomeTipo(intencao.tipo)})</div>`
               : '<div class="intencao oculta">Você não consegue ler o próximo movimento.</div>'
         }
       </div>
