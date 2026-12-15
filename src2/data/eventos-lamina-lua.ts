@@ -121,7 +121,7 @@ export const EVENTOS_LAMINA_LUA: Evento[] = [
         },
       },
       {
-        texto: 'Ficar quieto e anotar quem se oferece',
+        texto: 'Ficar em silêncio e anotar quem se oferece',
         efeito(s) {
           marcar(s, 'anotou-os-voluntarios');
           atributo(s, 'mente', 1);

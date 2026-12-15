@@ -19,7 +19,7 @@ export const EVENTOS_LAMPARINA: Evento[] = [
       'No salão alto do mosteiro arde uma lamparina de bronze que, dizem os monges, não apaga desde que o mosteiro foi fundado, nos anos da febre. Cabe a você a vigília da madrugada. Lá pelas tantas, você nota que a chama não sobe reta: ela se inclina para o norte, na direção do abismo, como um cachorro que ouve o dono chamar.',
     opcoes: [
       {
-        texto: 'Ficar sentado até o amanhecer, olhando só a chama',
+        texto: 'Ficar diante dela até o amanhecer, olhando só a chama',
         efeito(s) {
           marcar(s, 'chama-inclinada');
           atributo(s, 'mente', 1);

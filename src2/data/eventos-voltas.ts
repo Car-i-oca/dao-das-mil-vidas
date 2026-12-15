@@ -17,7 +17,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
       'Um caçador desce a trilha das Margens com más notícias: o mercador que comprou o ovo da ruína morreu numa noite de gritos, e uma coisa de escamas roxas anda rondando a ponte de corda, farejando alguém. Ele aponta para você com o queixo.',
     opcoes: [
       {
-        texto: 'Esperar a criatura na ruína e enfrentá-la sozinho',
+        texto: 'Esperar a criatura na ruína e enfrentá-la sem ajuda',
         efeito(s) {
           iniciarCombate(s, 'besta-fenda', Math.max(1, s.reino), 'A criatura sai do escuro já crescida, de escamas roxas e olhos de brasa. Ela fareja o ar uma vez e vem direto até você, sem hesitar.');
           return 'Você escolhe um trecho de pedra firme, planta os pés e espera. O caçador volta para a trilha, de propósito, deixando a briga para quem a causou.';
