@@ -1,5 +1,5 @@
 import type { Estado } from '../core/estado';
-import { atributo, marcar, reputacao, teste } from '../core/efeitos';
+import { atributo, ferir, marcar, reputacao, teste } from '../core/efeitos';
 import { estacao, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
 import type { Evento } from './eventos';
@@ -7,6 +7,7 @@ import type { Evento } from './eventos';
 /**
  * Bambuzal, Estepe e Seoha, lote 2 (2026-12-15): mais uma cena livre em cada região, para quem é de fora.
  * A noviça no cesto de brotos, o professor de letras dos clãs e o sino do mercado de Seoha.
+ * Depois, na mesma tarde: o sal dos cavalos, na Estepe, fora do inverno.
  */
 const idade = (s: Estado) => 15 + Math.floor(s.semana / 48);
 
@@ -92,6 +93,55 @@ export const EVENTOS_BAMBUZAL_ESTEPE_SEOHA: Evento[] = [
           reputacao(s, 'estepe', -2);
           s.prata += 6;
           return 'Ele vai calado o caminho todo, com a tábua amarrada nas costas. Na porta de Yeonseong, paga a sua companhia com seis de prata e diz que vai procurar trabalho na banca de algum escrevedor da praça.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'estepe-o-sal-dos-cavalos',
+    regiao: 'estepe',
+    titulo: 'O sal dos cavalos',
+    condicao: (s) => estacao(s) !== 'Inverno' && s.seita !== 'setimo-vento',
+    texto: () =>
+      'Os cavalos de uma família de pastores lambem as estacas da tenda, o couro das selas e até a mão de quem chega. A pedra de sal que pendia do mastro acabou na primavera, e o mascate que vendia sal não passou este ano. A avó Ham Geum-rye explica, sem pressa, que cavalo sem sal fica fraco das pernas em poucas semanas. O neto dela, Gu-hwan, quer ir sozinho ao leito seco do lago, a dois dias de cavalo, onde o sal brota do chão. Ela não deixa.',
+    opcoes: [
+      {
+        texto: 'Ir com Gu-hwan ao leito seco do lago',
+        efeito(s) {
+          passar(s, 2);
+          if (teste(s, ['corpo', 'fluxo'], 11)) {
+            reputacao(s, 'estepe', 3);
+            atributo(s, 'corpo', 0.4);
+            marcar(s, 'trouxe-o-sal-de-geum-rye');
+            return 'O leito do lago é branco até onde a vista alcança e queima os olhos ao meio-dia. Vocês cortam o sal em placas com a machadinha, de madrugada, antes de o sol esquentar a crosta. Na volta, os cavalos sentem o cheiro do sal ainda longe do acampamento e vêm ao encontro de vocês sem que ninguém chame. (Corpo +0,4.)';
+          }
+          ferir(s, 3);
+          return 'No segundo dia, a crosta cede debaixo do seu pé e a lama salgada entra numa ferida velha. Gu-hwan puxa você para fora e traz o sal sozinho no próprio cavalo. A avó agradece aos dois e serve o chá primeiro ao neto.';
+        },
+      },
+      {
+        texto: 'Comprar sal para eles na próxima feira',
+        disponivel: (s) => s.prata >= 5,
+        exige: '5 de prata.',
+        efeito(s) {
+          s.prata -= 5;
+          passar(s, 1);
+          reputacao(s, 'estepe', 2);
+          marcar(s, 'trouxe-o-sal-de-geum-rye');
+          return 'Na feira da divisa, o sal de Yeonseong custa o dobro do ano passado, e o vendedor jura que a culpa é das chuvas. Você volta com dois sacos. Geum-rye pendura um no mastro e guarda o outro debaixo da cama, sem dizer para quê.';
+        },
+      },
+      {
+        texto: 'Ferver a água salobra do poço velho até sobrar sal no fundo da panela',
+        efeito(s) {
+          passar(s, 1);
+          if (teste(s, ['mente', 'fluxo'], 11)) {
+            reputacao(s, 'estepe', 3);
+            atributo(s, 'mente', 0.4);
+            marcar(s, 'ensinou-a-ferver-o-sal');
+            return 'O poço velho foi abandonado porque a água amargava. Você passa dois dias limpando o poço e a panela grande, e depois deixa o fogo de esterco queimando a noite inteira debaixo da panela grande, e de manhã há uma crosta cinzenta no fundo. Os cavalos a lambem como se fosse mel. Geum-rye manda o neto aprender a manter o fogo baixo. (Mente +0,4.)';
+          }
+          return 'A água ferve a noite toda e deixa no fundo uma lama escura e amarga que os cavalos cheiram e recusam. Gu-hwan não diz nada, mas no dia seguinte começa a preparar o cavalo para o lago.';
         },
       },
     ],

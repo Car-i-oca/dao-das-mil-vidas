@@ -5,6 +5,9 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Estepe, quem chega de fora
+  'trouxe-o-sal-de-geum-rye': { piedade: 1 }, // buscou ou comprou sal para os cavalos de uma família de pastores
+  'ensinou-a-ferver-o-sal': { piedade: 1 }, // tirou sal do poço salobro e deixou o jeito com o neto
   // Lamparina Fria, quem chega de fora
   'arrancou-a-pagina-de-yeong-su': { palavra: -1, piedade: 1 }, // tirou do livro dos curados o nome de um tropeiro
   'pediu-curado-no-livro': { piedade: 1 }, // pediu que o livro dissesse também quem saiu curado
