@@ -5,6 +5,22 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Yeonseong, Seoha e Ohak, lote 3 (2026-12-15)
+  'escreveu-as-cartas-da-praca': { piedade: 1 }, // escreveu um dia de cartas na banca do escrevedor de mão quebrada
+  'vendeu-as-cartas-aos-mok': { palavra: -2 }, // leu as cartas da fila do escrevedor e vendeu o que valia aos Mok
+  'entregou-o-contrabando': { palavra: 1 }, // recusou a prata e apitou para o contrabandista de Qi selvagem na muralha
+  'aceitou-a-prata-da-muralha': { palavra: -2 }, // olhou para o outro lado na ronda e deixou passar os frascos
+  'enganou-o-contrabandista': { palavra: -1 }, // pegou a prata do contrabandista e apitou assim mesmo
+  'devolveu-a-espada-penhorada': { palavra: 1 }, // comprou da casa de penhores a espada de um mestre e devolveu a Ohak
+  'levou-as-cartas-de-seoha': { piedade: 2 }, // levou as cartas do ano da febre do correio de Seoha para Yeonseong
+  'abriu-as-cartas-de-seoha': { piedade: -1 }, // abriu as cartas dos mortos de Seoha atrás de dinheiro
+  'trouxe-tinta-para-bong-ae': { piedade: 1 }, // carregou terra para a pintora dos rostos das portas de Seoha
+  'tirou-bong-ae-de-seoha': { piedade: 1 }, // convenceu a pintora a sair da poeira de Seoha
+  'salvou-o-pinheiro-marcado': { caminho: 1 }, // impediu o corte do pinheiro com os talhos de um mestre antigo
+  'cortou-o-pinheiro-marcado': { caminho: -1 }, // ajudou a derrubar o pinheiro de treino para vender a madeira
+  'contou-a-capita': { palavra: 1 }, // contou à capitã da ronda quem pagou pela corda na muralha
+  'pagou-os-febris-do-portao': { piedade: 1 }, // deu a prata do contrabando para a casa dos febris
+  'mentiu-a-capita': { palavra: -1 }, // negou a corda na muralha e foi desmentido pela lanterna
   // Lamparina, lote 2 (2026-12-15)
   'segurou-ahn-na-crise': { piedade: 2 }, // levou o ex-cultista ao lago gelado e segurou as mãos dele na água até a crise passar
   'deu-a-jarra-a-ahn': { caminho: -1 }, // abriu a jarra de Qi selvagem escondida para o ex-cultista em crise
