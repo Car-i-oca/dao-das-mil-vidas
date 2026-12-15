@@ -156,6 +156,12 @@ export function criarPalco(alvo: HTMLElement): Palco {
   };
   cena.add(jogador.grupo);
   colocarMeditando();
+  // Círculo de Qi no chão enquanto o cultivador medita: cresce com o reino e respira devagar.
+  const matCirculo = new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const circulo = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), matCirculo);
+  circulo.rotation.x = -Math.PI / 2;
+  circulo.renderOrder = 2;
+  cena.add(circulo);
   const sombraJ = criarSombra();
   const sombraI = criarSombra();
   sombraI.visible = false;
@@ -255,6 +261,17 @@ export function criarPalco(alvo: HTMLElement): Palco {
     jogador.atualizar(dt);
     inimigo?.atualizar(dt);
     assentar(sombraJ, jogador);
+    {
+      const g = jogador.grupo.position;
+      const mostra = modo !== 'arena' && reinoJogador > 0 && jogador.acao === 'meditar';
+      const alvoOp = mostra ? 0.35 + Math.sin(t * 1.6) * 0.12 : 0;
+      matCirculo.opacity += (alvoOp - matCirculo.opacity) * Math.min(1, dt * 3);
+      matCirculo.color.setHex(corJogador);
+      circulo.visible = matCirculo.opacity > 0.01;
+      circulo.position.set(g.x, alturaTerreno(g.x, g.z) + 0.06, g.z);
+      circulo.scale.setScalar(0.9 + reinoJogador * 0.22 + Math.sin(t * 1.6) * 0.05);
+      circulo.rotation.z += dt * 0.3;
+    }
     if (inimigo) assentar(sombraI, inimigo);
     sombraI.visible = !!inimigo;
     auraT += dt;

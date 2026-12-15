@@ -289,3 +289,11 @@ button:disabled { cursor: default; }
 .evento-rosto .balao::before { content: ''; position: absolute; left: -13px; top: 18px; border: 8px solid transparent; border-right: 12px solid var(--tinta); border-left: 0; }
 .evento-rosto .balao::after { content: ''; position: absolute; left: -8px; top: 21px; border: 5px solid transparent; border-right: 9px solid #fff; border-left: 0; }
 .hud .reino { box-shadow: 0 0 8px rgba(63,183,217,.45); }
+/* Cena: as escolhas entram uma depois da outra, logo depois do texto */
+.sobre .opcoes > .botao { animation: opcao-entra .3s ease-out backwards; }
+@keyframes opcao-entra { from { opacity: 0; transform: translateY(10px); } }
+.sobre .opcoes > .botao:nth-child(1) { animation-delay: .12s; }
+.sobre .opcoes > .botao:nth-child(2) { animation-delay: .19s; }
+.sobre .opcoes > .botao:nth-child(3) { animation-delay: .26s; }
+.sobre .opcoes > .botao:nth-child(4) { animation-delay: .33s; }
+.sobre .opcoes > .botao:nth-child(n+5) { animation-delay: .4s; }

@@ -59,14 +59,27 @@ export function aviso(texto: string, tipo: 'normal' | 'bom' | 'ruim' = 'normal')
   const el = document.createElement('div');
   el.className = `aviso ${tipo}`;
   el.textContent = texto;
-  // Fica logo abaixo do cabeçalho (sem cobrir nome e barras) e empilha se já houver outro aviso na tela.
-  const hud = document.querySelector('.hud, .luta-topo')?.getBoundingClientRect();
-  let topo = hud ? hud.bottom + 8 : 8;
-  // offsetHeight ignora a escala da animação de entrada, que encolhe o aviso anterior por um instante.
-  document.querySelectorAll<HTMLElement>('.aviso:not(.sai)').forEach((o) => (topo = Math.max(topo, parseFloat(o.style.top || '0') + o.offsetHeight + 6)));
-  if (topo > window.innerHeight * 0.6) topo = hud ? hud.bottom + 8 : 8;
-  el.style.top = `${Math.round(topo)}px`;
-  document.body.appendChild(el);
+  // Posiciona depois do próximo desenho: o aviso costuma nascer logo antes de a tela trocar (para uma cena, por exemplo).
+  requestAnimationFrame(() => {
+    // Numa cena aberta, o texto da história está em cima: o aviso vai para baixo e empilha para cima.
+    // Nas outras telas, fica logo abaixo do cabeçalho, sem cobrir nome e barras, e empilha para baixo.
+    const outros = [...document.querySelectorAll<HTMLElement>('.aviso:not(.sai)')];
+    if (document.querySelector('.sobre.escuro')) {
+      let baixo = 12;
+      for (const o of outros) if (o.dataset.baixo) baixo = Math.max(baixo, Number(o.dataset.baixo) + o.offsetHeight + 6);
+      el.dataset.baixo = String(baixo);
+      el.style.top = 'auto';
+      el.style.bottom = `calc(env(safe-area-inset-bottom, 0px) + ${Math.round(baixo)}px)`;
+    } else {
+      const hud = document.querySelector('.hud, .luta-topo')?.getBoundingClientRect();
+      let topo = hud ? hud.bottom + 8 : 8;
+      // offsetHeight ignora a escala da animação de entrada, que encolhe o aviso anterior por um instante.
+      for (const o of outros) if (!o.dataset.baixo) topo = Math.max(topo, parseFloat(o.style.top) + o.offsetHeight + 6);
+      if (topo > window.innerHeight * 0.6) topo = hud ? hud.bottom + 8 : 8;
+      el.style.top = `${Math.round(topo)}px`;
+    }
+    document.body.appendChild(el);
+  });
   setTimeout(() => el.classList.add('sai'), 2600);
   setTimeout(() => el.remove(), 3100);
 }
