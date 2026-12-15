@@ -1,6 +1,6 @@
 import type { Estado } from '../core/estado';
 import { afeicao, atributo, ferir, lembrar, marcar, reputacao, tem, teste } from '../core/efeitos';
-import { ano, passar } from '../core/tempo';
+import { ano, estacao, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
 import type { Evento } from './eventos';
 
@@ -20,7 +20,7 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
     titulo: 'O copista da biblioteca',
     condicao: (s) => s.seita !== 'lamina-serena',
     texto: () =>
-      'Num pavilhão de pedra abaixo do portão, o copista Hwang Do-gyeom passa a vida copiando os manuais da Lâmina Serena, porque o papel velho esfarela. Ele tem a vista cansada e as mãos manchadas de tinta. "Preciso de alguém que moa a tinta e não faça perguntas. Pago em comida e no que você conseguir ler por cima do meu ombro."',
+      'Num pavilhão de pedra abaixo do portão, o copista Noh Do-gyeom passa a vida copiando os manuais da Lâmina Serena, porque o papel velho esfarela. Ele tem a vista cansada e as mãos manchadas de tinta. "Preciso de alguém que moa a tinta e não faça perguntas. Pago em comida e no que você conseguir ler por cima do meu ombro."',
     opcoes: [
       {
         texto: 'Moer tinta para ele por um mês',
@@ -33,7 +33,7 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
         },
       },
       {
-        texto: 'Copiar uma página escondido para vender em Yeonseong',
+        texto: 'Copiar uma página às escondidas para vender em Yeonseong',
         efeito(s) {
           passar(s, 4);
           if (teste(s, ['mente', 'presenca'], 10)) {
@@ -44,15 +44,15 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
             return 'À noite, com a lamparina do copista, você copia a página da respiração antes do corte. Um agente dos Mok paga 30 de prata na casa de chá e guarda o papel dentro do forro da manga. Do-gyeom nunca percebe. (Mente +0,4.)';
           }
           reputacao(s, 'ohak', -5);
-          marcar(s, 'vendeu-a-pagina-da-lamina');
-          return 'Do-gyeom acorda no meio da noite para beber água e encontra você com o pincel dele na mão e o manual aberto. Ele não grita. Só pega o papel ainda molhado, rasga em quatro e aponta a escadaria. Antes do meio-dia, o portão inteiro sabe.';
+          marcar(s, 'tentou-copiar-a-lamina');
+          return 'Do-gyeom acorda no meio da noite para beber água e encontra você com o pincel dele na mão e o manual aberto. Sem levantar a voz, ele pega o papel ainda molhado, rasga em quatro e aponta a escadaria. Antes do meio-dia, o portão inteiro sabe.';
         },
       },
       {
         texto: 'Recusar e seguir escadaria acima',
         efeito(s) {
           atributo(s, 'presenca', 0.2);
-          return 'Do-gyeom dá de ombros e volta ao pincel. Na metade da escadaria você olha para trás e vê a lamparina dele acesa no pavilhão, a única luz da encosta, como se não tivesse hora para apagar.';
+          return 'Do-gyeom dá de ombros e volta ao pincel. Na metade da escadaria você olha para trás e vê a lamparina dele acesa no pavilhão, a única luz da encosta.';
         },
       },
     ],
@@ -60,9 +60,10 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
   {
     id: 'ohak-o-aguadeiro',
     regiao: 'ohak',
+    condicao: (s) => s.seita !== 'lamina-serena',
     titulo: 'O aguadeiro dos mil degraus',
     texto: () =>
-      'Toda água que a Lâmina Serena bebe sobe os mil degraus em baldes, no ombro de aguadeiros contratados em Yeonseong. Na curva do degrau seiscentos, um deles, um homem grisalho chamado Pi Jae-man, está sentado com as pernas tremendo e os dois baldes no chão. Se a água não chegar ao pátio antes do sino, ele perde o pagamento da semana.',
+      'Toda água que a Lâmina Serena bebe sobe os mil degraus em baldes, no ombro de aguadeiros contratados em Yeonseong. Na curva do degrau seiscentos, um deles, um homem grisalho chamado Hyeon Jae-man, está sentado com as pernas tremendo e os dois baldes no chão. Se a água não chegar ao pátio antes do sino, ele perde o pagamento da semana.',
     opcoes: [
       {
         texto: 'Levar os baldes dele até o pátio',
@@ -72,7 +73,7 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
             atributo(s, 'corpo', 0.6);
             reputacao(s, 'ohak', 2);
             marcar(s, 'subiu-a-agua-de-jae-man');
-            return 'Quatrocentos degraus com um balde em cada mão, sem derramar mais que um palmo. Você chega ao pátio junto com o sino. O discípulo que recebe a água nem olha para o seu rosto. Jae-man chega meia hora depois e divide com você o bolinho de arroz do almoço. (Corpo +0,6.)';
+            return 'Quatrocentos degraus com um balde em cada mão, quase sem derramar água. Você chega ao pátio junto com o sino. O discípulo que recebe a água nem olha para o seu rosto. Jae-man chega meia hora depois e divide com você o bolinho de arroz do almoço. (Corpo +0,6.)';
           }
           ferir(s, 3);
           marcar(s, 'subiu-a-agua-de-jae-man');
@@ -90,14 +91,14 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
             return 'Do alto dá para ver: um caminho de cabras corta pelo pinheiral e sai atrás da cozinha da seita, sem um degrau. Jae-man chega antes do sino. Na semana seguinte, os outros aguadeiros já sobem por ali. (Mente +0,4.)';
           }
           ferir(s, 2);
-          return 'O caminho de cabras some numa pedreira solta, e vocês voltam pelo mesmo lado, com as canelas arranhadas. Jae-man perde a semana. Não diz nada, mas não aceita mais nenhuma ideia sua no caminho de volta.';
+          return 'O caminho de cabras some numa pedreira solta, e vocês voltam pelo mesmo caminho, com as canelas arranhadas. Jae-man perde a semana e desce o resto da encosta calado, alguns passos à frente.';
         },
       },
       {
         texto: 'Passar por ele e seguir subindo',
         efeito(s) {
           atributo(s, 'corpo', 0.2);
-          return 'Você passa por ele no degrau seiscentos. Do pátio, mais tarde, ouve o sino e vê Jae-man chegar com os dois baldes, quando já não adianta. O discípulo da cozinha anota alguma coisa num caderno.';
+          return 'Você passa por ele no degrau seiscentos. Do pátio, mais tarde, ouve o sino e vê Jae-man chegar com os dois baldes, quando já não adianta. O discípulo da cozinha desconta a semana dele num caderno.';
         },
       },
     ],
@@ -105,9 +106,10 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
   {
     id: 'ohak-a-neve-fora-de-tempo',
     regiao: 'ohak',
+    condicao: (s) => s.seita !== 'lamina-serena' && estacao(s) === 'Outono',
     titulo: 'A neve fora de tempo',
     texto: () =>
-      'Neva em pleno outono. No meio da escadaria, uma família de peregrinos que subia para pedir a bênção da seita, pai, mãe e uma menina de colo, está encolhida debaixo de um pinheiro. A neve já cobre os degraus, e o pai pergunta, batendo os dentes, se é mais perto subir ou descer.',
+      'Neva em pleno outono. No meio da escadaria, uma família de peregrinos (pai, mãe e uma menina de colo) que subia para pedir a bênção da seita está encolhida debaixo de um pinheiro. A neve já cobre os degraus, e o pai pergunta, batendo os dentes, se é mais perto subir ou descer.',
     opcoes: [
       {
         texto: 'Guiar a família escadaria acima até o portão',
@@ -130,14 +132,14 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
           passar(s, 2);
           atributo(s, 'mente', 0.3);
           reputacao(s, 'yeonseong', 2);
-          return 'Descer é mais longo e mais seguro. Lá embaixo a neve vira chuva, e a família chega a Yeonseong molhada, mas inteira. O pai promete voltar a Ohak na primavera. A menina, que dormiu o caminho todo, não vai lembrar de nada disso. (Mente +0,3.)';
+          return 'Descer é mais longo e mais seguro. Lá embaixo a neve vira chuva, e a família chega a Yeonseong molhada, mas inteira. O pai promete voltar a Ohak na primavera. A menina dormiu o caminho todo. (Mente +0,3.)';
         },
       },
       {
         texto: 'Dizer que é mais perto subir e seguir na frente',
         efeito(s) {
           marcar(s, 'deixou-os-peregrinos-na-neve');
-          return 'Você sobe no seu passo. Na neve, com uma criança no colo, o passo da família é outro, e na terceira curva você já não os vê. No portão, conta ao guarda que há gente na escadaria. Ele manda dois discípulos descerem, devagar, sem pressa nenhuma.';
+          return 'Você sobe no seu passo. Na neve, com uma criança no colo, o passo da família é outro, e na terceira curva você já não os vê. No portão, conta ao guarda que há gente na escadaria. Ele manda dois discípulos descerem com uma lanterna.';
         },
       },
     ],
@@ -158,7 +160,7 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
           reputacao(s, 'cais', 5);
           reputacao(s, 'yeonseong', -2);
           marcar(s, 'ficou-com-os-carregadores');
-          return 'Duas semanas de cais parado, comendo o que a Irmandade divide. No décimo terceiro dia, o arroz das barcaças custa mais do que o aumento, e o capataz volta ao caixote com o preço antigo. Ninguém comemora alto. No dia seguinte, todo mundo carrega.';
+          return 'Duas semanas de cais parado, comendo o que a Irmandade divide. No décimo terceiro dia, o arroz das barcaças custa mais do que o corte no pagamento, e o capataz volta ao caixote com o preço antigo. Ninguém comemora alto. No dia seguinte, todo mundo carrega.';
         },
       },
       {
@@ -169,7 +171,7 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
           reputacao(s, 'cais', -6);
           marcar(s, 'furou-a-greve');
           s.agenda.push({ ano: ano(s) + 1, id: 'cais-a-conta-da-greve' });
-          return 'Você e mais três carregam uma barcaça inteira até a noite. O capataz paga 16 de prata, contando alto para todos ouvirem. Quando você passa pela fila dos carregadores, ninguém diz nada, e um deles cospe perto do seu pé. (Corpo +0,3.)';
+          return 'Você e mais três carregam uma barcaça inteira até a noite. O capataz paga 16 de prata, moeda por moeda, na frente da fila. Quando você passa pela fila dos carregadores, ninguém diz nada, e um deles cospe perto do seu pé. (Corpo +0,3.)';
         },
       },
       {
@@ -180,10 +182,11 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
             afeicao(s, 'pyo', 3);
             lembrar(s, 'pyo', 'falou pelos carregadores quando o cais parou');
             marcar(s, 'falou-pelos-carregadores');
-            return 'Você faz a conta em voz alta: quanto apodrece por dia nas doze barcaças e quanto custa o aumento. O capataz faz a mesma conta e não gosta do resultado. O pagamento volta ao antigo antes do anoitecer. De longe, o velho Pyo acena com o queixo.';
+            return 'Você faz a conta em voz alta: quanto apodrece por dia nas doze barcaças e quanto o corte economiza. O capataz faz a mesma conta e não gosta do resultado. O pagamento volta ao antigo antes do anoitecer. De longe, o velho Pyo faz um sinal com o queixo.';
           }
+          passar(s, 2);
           reputacao(s, 'cais', 1);
-          return 'O capataz deixa você falar até o fim e depois pergunta, com a voz alta, de qual barcaça você é dono. A fila ri, e não do capataz. A greve dura mais duas semanas, sem você no caixote.';
+          return 'O capataz deixa você falar até o fim e depois pergunta, com a voz alta, qual das barcaças é sua. A fila inteira ri. A greve dura mais duas semanas, sem você no caixote.';
         },
       },
     ],
@@ -193,14 +196,14 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
     regiao: 'cais',
     titulo: 'A velha das redes',
     texto: () =>
-      'Na ponta do cais, a velha Ma Sun-deok remenda redes que ninguém mais usa: desde que o rio foi desviado, não há peixe que preste nesta água. Ela tem quase noventa anos e lembra do rio no leito antigo. "Eu tinha sete anos. A água corria para o outro lado, e era verde."',
+      'Na ponta do cais, a velha Chu Sun-deok remenda redes que ninguém mais usa: desde que fecharam a última represa do desvio, não há peixe que preste nesta água. Ela tem quase noventa anos e lembra do leito velho ainda molhado. "Eu tinha sete anos. Ainda corria um fio de água verde do outro lado."',
     opcoes: [
       {
         texto: 'Remendar redes com ela uma tarde e ouvir',
         efeito(s) {
           passar(s, 1);
           atributo(s, 'mente', 0.6);
-          return 'Ela ensina o nó de pescador com uma mão só e, enquanto isso, conta: a noite em que o rio parou de correr, os barcos virados no barro, os monges da Lamparina descendo para enterrar os peixes. "Os mais velhos diziam que dois mestres tinham brigado no céu. Eu só lembro do cheiro." (Mente +0,6.)';
+          return 'Ela ensina o nó de pescador com uma mão só e, enquanto isso, conta: o dia em que fecharam a última represa, os barcos virados no barro, os remadores enterrando peixe em valas. "A minha avó dizia, que ouviu da avó dela, que o rio caiu do céu porque dois mestres brigaram lá em cima. Eu só lembro do cheiro." (Mente +0,6.)';
         },
       },
       {
@@ -211,14 +214,14 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
           s.prata -= 10;
           atributo(s, 'mente', 0.8);
           reputacao(s, 'cais', 1);
-          return 'Um pano velho, bordado pela mãe dela: o rio antigo, com as curvas e os vaus de antes. Você reconhece a curva onde hoje fica o Cais, só que o rio passava do outro lado, e as Margens não existiam. Ela dobra o pano com cuidado antes de entregar. (Mente +0,8.)';
+          return 'Um pano velho, bordado pela mãe dela: o rio antigo, com as curvas e os vaus de antes. Você reconhece a curva onde hoje fica o Cais, só que o rio passava do outro lado. Ela dobra o pano com cuidado antes de entregar. (Mente +0,8.)';
         },
       },
       {
         texto: 'Perguntar se ela conhece o velho Pyo',
         efeito(s) {
           afeicao(s, 'pyo', 2);
-          lembrar(s, 'pyo', 'ouviu de Ma Sun-deok como ele era menino');
+          lembrar(s, 'pyo', 'ouviu de Chu Sun-deok como ele era menino');
           return 'Ela ri sem dentes. "Dal-su? Ele roubava peixe da minha mãe com essa cara de santo." Conta que Pyo foi o último menino a atravessar o rio antigo a nado. Na próxima vez que você vê o velho Pyo, ele já sabe que vocês conversaram.';
         },
       },
@@ -230,20 +233,20 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
     titulo: 'A travessia da correnteza',
     condicao: (s) => idade(s) >= 16,
     texto: () =>
-      'Uma vez por ano, os remadores apostam corrida de canoa de uma margem à outra, atravessando a correnteza do canal de desvio, a única água que ainda corre forte no Cais. Falta um remador na canoa do grupo de Gu-bong, um rapaz de dentes separados. As apostas já correm, e um homem de chapéu de palha oferece 10 de prata a quem quebrar um remo da canoa favorita.',
+      'Uma vez por ano, os remadores apostam corrida de canoa de uma margem à outra, atravessando a correnteza do canal de desvio, a única água que ainda corre forte no Cais. Falta um remador na canoa do grupo de Man-bok, um rapaz de dentes separados. As apostas já correm, e um homem de chapéu de palha oferece 10 de prata a quem quebrar um remo da canoa favorita.',
     opcoes: [
       {
-        texto: 'Remar na canoa de Gu-bong',
+        texto: 'Remar na canoa de Man-bok',
         efeito(s) {
           if (teste(s, ['corpo', 'fluxo'], 12)) {
             s.prata += 10;
             reputacao(s, 'cais', 5);
             marcar(s, 'remou-com-gu-bong');
-            return 'Vocês saem atrás, pegam a correnteza por dentro, como Gu-bong manda, e encostam na outra margem meio barco à frente. O prêmio é dividido em cinco: 10 de prata para cada. Gu-bong passa a cumprimentar você de longe, com a mão aberta.';
+            return 'Vocês saem atrás, pegam a correnteza por dentro, como Man-bok manda, e encostam na outra margem meio barco à frente. O prêmio é dividido em cinco: 10 de prata para cada. Man-bok passa a cumprimentar você de longe, com a mão aberta.';
           }
           ferir(s, 3);
           reputacao(s, 'cais', 2);
-          return 'No meio da correnteza o seu remo bate no de Gu-bong e a canoa gira. Vocês chegam por último, encharcados. No cais, os remadores riem e ajudam a puxar a canoa. Gu-bong diz que no ano que vem você vai na proa.';
+          return 'No meio da correnteza o seu remo bate no de Man-bok e a canoa gira. Vocês chegam por último, encharcados. No cais, os remadores riem e ajudam a puxar a canoa. Man-bok diz que você rema torto, mas rema.';
         },
       },
       {
@@ -257,20 +260,20 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
           reputacao(s, 'cais', -6);
           marcar(s, 'rachou-o-remo');
           iniciarCombate(s, 'brigao-do-cais', undefined, 'O dono da canoa favorita pega você com a faca encostada no remo e não espera explicação.');
-          return 'Você ainda está junto às canoas quando alguém grita o seu nome.';
+          return 'Você ainda está junto às canoas, com a faca na mão.';
         },
       },
       {
-        texto: 'Apostar na canoa de Gu-bong (5 de prata)',
+        texto: 'Apostar na canoa de Man-bok (5 de prata)',
         disponivel: (s) => s.prata >= 5,
         exige: '5 de prata.',
         efeito(s) {
           s.prata -= 5;
           if (teste(s, ['mente'], 11)) {
             s.prata += 15;
-            return 'Você olhou os remadores antes: os da canoa favorita remam com força, e os de Gu-bong remam juntos. Na correnteza, juntos ganha de força por meio barco. Você recolhe 15 de prata e paga uma rodada de vinho de arroz para a canoa vencedora.';
+            return 'Você olhou os remadores antes: os da canoa favorita remam com força, e os de Man-bok, com um primo dele no lugar vago, remam no mesmo tempo. Na correnteza, a canoa de Man-bok passa a favorita por meio barco. Você recolhe 15 de prata.';
           }
-          return 'A canoa de Gu-bong perde por dois barcos. O homem das apostas recolhe as suas 5 moedas sem levantar os olhos e anota alguma coisa numa tábua.';
+          return 'A canoa de Man-bok perde por dois barcos. O homem das apostas recolhe as suas 5 moedas e já grita as apostas do ano seguinte.';
         },
       },
     ],
@@ -283,14 +286,14 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
     titulo: 'A página no mercado',
     condicao: (s) => tem(s, 'vendeu-a-pagina-da-lamina'),
     texto: () =>
-      'No mercado de Yeonseong, um vendedor de livros oferece aos gritos "a respiração secreta da Lâmina Serena", copiada em papel barato, a duas pratas a folha. Ao lado da banca, uma discípula de túnica cinza compra todas as cópias, uma por uma, e pergunta ao vendedor de onde veio a primeira. O vendedor aponta para você.',
+      'No mercado de Yeonseong, um vendedor de livros oferece aos gritos "a respiração secreta da Lâmina Serena", copiada em papel barato, a dois de prata a folha. Uma discípula de túnica cinza compra todas as cópias e pergunta de onde veio a primeira. O vendedor diz que comprou de um homem dos Mok. O homem dos Mok, sentado na casa de chá ao lado, aponta para você com a xícara.',
     opcoes: [
       {
         texto: 'Contar a verdade à discípula',
         efeito(s) {
           reputacao(s, 'ohak', -4);
           marcar(s, 'confessou-a-pagina');
-          return 'Você conta tudo: o copista, a lamparina, o agente dos Mok. A discípula escuta sem mudar o rosto e diz que Hwang Do-gyeom foi tirado da biblioteca no inverno, por desconfiança. Ela sobe para Ohak no mesmo dia. Um mês depois, você ouve que o copista voltou ao pavilhão.';
+          return 'Você conta tudo: o copista, a lamparina, o agente dos Mok. A discípula escuta sem mudar o rosto e diz que Noh Do-gyeom foi tirado da biblioteca no inverno, por desconfiança. Ela sobe para Ohak no mesmo dia. Um mês depois, você ouve que o copista voltou ao pavilhão.';
         },
       },
       {
@@ -298,7 +301,7 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
         efeito(s) {
           if (teste(s, ['presenca'], 11)) {
             marcar(s, 'culpou-o-copista');
-            return 'A discípula anota o nome Hwang Do-gyeom num papel e agradece com uma inclinação curta. Você nunca mais ouve falar do copista. Na próxima vez que passa pelo pavilhão de pedra, a lamparina está apagada e a porta, trancada por fora.';
+            return 'A discípula anota o nome Noh Do-gyeom num papel e agradece com uma inclinação curta. Você nunca mais ouve falar do copista. Dizem em Yeonseong que o pavilhão de pedra está fechado.';
           }
           reputacao(s, 'ohak', -8);
           marcar(s, 'culpou-o-copista');
@@ -310,7 +313,7 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
         efeito(s) {
           reputacao(s, 'ohak', -3);
           reputacao(s, 'yeonseong', -1);
-          return 'Você some entre os varais de couro antes que ela chegue à banca. Mas ela viu o seu rosto, e na Lâmina Serena os rostos são guardados com cuidado. Pelo resto do ano, os guardas do portão de Ohak pedem o seu nome duas vezes.';
+          return 'Você some entre os varais de couro antes que ela chegue à banca. Ela não corre atrás. Só guarda as cópias na manga e fica olhando a rua dos curtumes por um bom tempo.';
         },
       },
     ],
@@ -322,14 +325,14 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
     titulo: 'A trilha dos aguadeiros',
     condicao: (s) => tem(s, 'abriu-a-trilha-dos-aguadeiros'),
     texto: () =>
-      'A trilha do pinheiral virou caminho: os aguadeiros sobem por ali em metade do tempo, e o preço da água da seita caiu. Mas a trilha sai atrás da cozinha, por onde ninguém vigia, e o mestre da cozinha descobriu quem a mostrou primeiro. Ele manda chamar você. Jae-man espera na porta, de chapéu na mão.',
+      'A trilha do pinheiral virou caminho: os aguadeiros sobem por ali em metade do tempo, e o preço da água da seita caiu. Mas a trilha sai atrás da cozinha, por onde ninguém vigia, e o mestre da cozinha descobriu quem a mostrou primeiro. Ele manda chamar você. Jae-man espera na porta, torcendo o chapéu.',
     opcoes: [
       {
         texto: 'Defender a trilha diante do mestre da cozinha',
         efeito(s) {
           if (teste(s, ['presenca', 'mente'], 11)) {
             reputacao(s, 'ohak', 4);
-            return 'Você mostra a conta: metade do tempo, menos baldes perdidos, água mais barata. O mestre da cozinha escuta, coça a barba e manda pôr um discípulo de guarda no fim da trilha. A trilha fica. Jae-man sai sorrindo, com o chapéu ainda na mão.';
+            return 'Você mostra a conta: metade do tempo, menos baldes perdidos, água mais barata. O mestre da cozinha escuta, coça a barba e manda pôr um discípulo de guarda no fim da trilha. A trilha fica. Jae-man sai sorrindo.';
           }
           reputacao(s, 'ohak', -2);
           return 'O mestre da cozinha escuta até a metade e manda fechar a trilha com pedras. Os aguadeiros voltam aos mil degraus. Jae-man não reclama, mas, quando você o vê na escadaria, ele desvia o olhar.';
@@ -340,7 +343,7 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
         efeito(s) {
           passar(s, 2);
           atributo(s, 'mente', 0.4);
-          reputacao(s, 'ohak', 6);
+          reputacao(s, 'ohak', 3);
           return 'Duas semanas mostrando aos discípulos de onde a trilha pode ser vista e onde um vigia sozinho cobre tudo. O mestre da cozinha não agradece, mas passa a servir a sua tigela antes das outras. (Mente +0,4.)';
         },
       },
@@ -353,14 +356,14 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
     titulo: 'A conta da greve',
     condicao: (s) => tem(s, 'furou-a-greve'),
     texto: () =>
-      'Você precisa atravessar o rio, e nenhum remador do Cais aceita levar você. Nem por três vezes o preço. Na ponta do cais, um carregador que estava na fila naquele dia, Bae Mu-gil, encosta na pilastra e diz alto, para todos ouvirem: "Quem carrega pelo dobro, rema pelo dobro também."',
+      'Você precisa atravessar o rio, e nenhum remador do Cais aceita levar você. Nem por três vezes o preço. Na ponta do cais, um carregador que estava na fila naquele dia, Cha Deok-pal, encosta na pilastra e diz, de modo que o cais inteiro escute: "Quem carrega pelo dobro, rema pelo dobro também."',
     opcoes: [
       {
         texto: 'Pedir desculpas em voz alta, na frente da fila',
         efeito(s) {
           reputacao(s, 'cais', 4);
           marcar(s, 'pediu-desculpas-aos-carregadores');
-          return 'Você fala na frente de todos, sem enfeite: que carregou pelo dobro porque precisava, e que não devia. Mu-gil olha um tempo e depois vira para a fila. "Alguém leva?" Um remador velho levanta a mão sem dizer nada.';
+          return 'Você fala na frente de todos, sem enfeite: que carregou pelo dobro porque precisava, e que não devia. Deok-pal olha um tempo e depois vira para a fila. "Alguém leva?" Um remador velho levanta a mão sem dizer nada.';
         },
       },
       {
@@ -371,15 +374,15 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
           s.prata -= 16;
           reputacao(s, 'cais', 6);
           marcar(s, 'pediu-desculpas-aos-carregadores');
-          return 'Você deixa 16 de prata no pote da Irmandade, onde cai o dinheiro dos carregadores feridos. Mu-gil conta as moedas, uma por uma, e guarda o pote. Naquela tarde, você atravessa o rio sem pagar.';
+          return 'Você deixa 16 de prata no pote da Irmandade, onde cai o dinheiro dos carregadores feridos. Deok-pal conta as moedas e guarda o pote. Naquela tarde, você atravessa o rio sem pagar.';
         },
       },
       {
-        texto: 'Encarar Mu-gil',
+        texto: 'Encarar Deok-pal',
         efeito(s) {
           reputacao(s, 'cais', -2);
-          iniciarCombate(s, 'brigao-do-cais', undefined, 'Bae Mu-gil desencosta da pilastra e enrola as mangas. A fila abre uma roda.');
-          return 'No Cais, quem não pede desculpa resolve no braço.';
+          iniciarCombate(s, 'brigao-do-cais', undefined, 'Cha Deok-pal desencosta da pilastra e enrola as mangas. A fila abre uma roda.');
+          return 'Deok-pal cospe na mão antes de fechar o punho.';
         },
       },
     ],

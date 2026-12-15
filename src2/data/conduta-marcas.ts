@@ -7,6 +7,7 @@ import type { PesoConduta } from './conduta';
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
   // Ohak e Cais, lote 2 (2026-12-15)
   'vendeu-a-pagina-da-lamina': { palavra: -2 }, // copiou escondido um manual do copista e vendeu aos Mok
+  'tentou-copiar-a-lamina': { palavra: -1 }, // foi pego copiando escondido o manual do copista
   'subiu-a-agua-de-jae-man': { piedade: 1 }, // levou os baldes do aguadeiro cansado até o pátio
   'abriu-a-trilha-dos-aguadeiros': { piedade: 1 }, // mostrou aos aguadeiros um caminho sem degraus
   'guiou-os-peregrinos-na-neve': { piedade: 2 }, // levou uma família com criança de colo até o portão na nevasca
