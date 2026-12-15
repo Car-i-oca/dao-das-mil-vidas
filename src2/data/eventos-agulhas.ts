@@ -160,7 +160,7 @@ export const EVENTOS_AGULHAS: Evento[] = [
         efeito(s) {
           reputacao(s, 'agulhas', 4);
           afeicao(s, 'ye-rin', 2);
-          iniciarCombate(s, 'agulheira-renegada', undefined, 'Do Chae-yeon amarra as mangas e prende três agulhas entre os dedos. "Elas quebraram as minhas. Estas eu comprei dos Mok."');
+          iniciarCombate(s, 'agulheira-renegada', Math.max(2, s.reino), 'Do Chae-yeon amarra as mangas e prende três agulhas entre os dedos. "Elas quebraram as minhas. Estas eu comprei dos Mok."');
           return 'Você estende a mão para o caderno. Chae-yeon recua um passo, a trouxa cai na lama, e as agulheiras na margem param de remar para olhar.';
         },
       },

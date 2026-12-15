@@ -179,7 +179,7 @@ console.log('Vitórias por diferença de reino (inimigo − jogador):');
 for (const [d, e] of [...lutasPorDif].sort((a, b) => a[0] - b[0])) if (e.n) console.log(`  ${d >= 0 ? '+' : ''}${d}: ${((e.v / e.n) * 100).toFixed(0)}% de ${e.n} lutas`);
 console.log(`Finais: ${[...finais].map(([k, v]) => `${k} ${v}`).join(', ')}`);
 console.log(`Causas: ${[...causas].map(([k, v]) => `${k} ${v}`).join(', ')}`);
-console.log('Vitórias por inimigo (mesmo reino e acima, por modelo):');
+console.log('Vitórias por inimigo (todas as lutas, por modelo):');
 for (const [k, e] of [...porModelo].sort((a, b) => b[1].n - a[1].n)) console.log(`  ${k}: ${((e.v / e.n) * 100).toFixed(0)}% de ${e.n}`);
 console.log(`Idade média na morte: ${med(idadesMorte)} anos · saúde média ao vencer uma luta: ${vitoriasLuta ? ((saudeFimLuta / vitoriasLuta) * 100).toFixed(0) : '-'}%`);
 console.log(`Prata média no fim: ${(prataFinal / vidas).toFixed(0)}`);

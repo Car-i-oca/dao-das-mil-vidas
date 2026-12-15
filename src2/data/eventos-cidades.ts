@@ -75,7 +75,7 @@ export const EVENTOS_CIDADES: Evento[] = [
           s.prata += 10;
           marcar(s, 'entregou-o-contrabando');
           reputacao(s, 'yeonseong', 3);
-          iniciarCombate(s, 'capanga-mok', undefined, 'O homem de verde-escuro chuta a lanterna da sua mão antes que o apito termine de soar.');
+          iniciarCombate(s, 'capanga-mok', Math.max(1, s.reino), 'O homem de verde-escuro chuta a lanterna da sua mão antes que o apito termine de soar.');
           return 'Você leva o apito à boca.';
         },
       },
@@ -101,7 +101,7 @@ export const EVENTOS_CIDADES: Evento[] = [
           }
           s.prata += 10;
           marcar(s, 'enganou-o-contrabandista');
-          iniciarCombate(s, 'capanga-mok', undefined, 'O homem de verde-escuro vê a sua mão ir ao apito, agarra o seu pulso e toma a prata de volta.');
+          iniciarCombate(s, 'capanga-mok', Math.max(1, s.reino), 'O homem de verde-escuro vê a sua mão ir ao apito, agarra o seu pulso e toma a prata de volta.');
           return 'Você ainda tem as moedas na mão quando ele entende.';
         },
       },

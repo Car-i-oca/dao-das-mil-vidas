@@ -28,7 +28,7 @@ export const EVENTOS_BAMBUZAL_ESTEPE_SEOHA: Evento[] = [
             return 'Você passa pelos rezadores com o cesto nas costas, reclamando do peso dos brotos deste ano. Um deles ainda enfia a mão nas folhas de cima e tira um broto. Na estrada, Bun-i entrega a menina a uma carroça de arroz que desce para Yeonseong e volta para casa com o cesto vazio.';
           }
           reputacao(s, 'bambuzal', -2);
-          iniciarCombate(s, 'rezador-lua', undefined, 'O rezador enfia a mão no cesto e encontra um braço. A menina grita, e Bun-i corre para a estrada com ela.');
+          iniciarCombate(s, 'rezador-lua', Math.max(2, s.reino), 'O rezador enfia a mão no cesto e encontra um braço. A menina grita, e Bun-i corre para a estrada com ela.');
           return 'Você firma os pés na trilha, com o cesto ainda nas costas.';
         },
       },
@@ -80,7 +80,7 @@ export const EVENTOS_BAMBUZAL_ESTEPE_SEOHA: Evento[] = [
             return 'Você leva ao capitão três mães e um avô que vendeu o rebanho por um papel que não sabia ler. Ele escuta de braços cruzados. No fim, manda pôr a tábua de pé e avisa que, se alguma criança for vender cavalo em Yeonseong, o professor responde por ela. (Presença +0,4.)';
           }
           reputacao(s, 'estepe', -1);
-          iniciarCombate(s, 'batedor-vento', undefined, 'O capitão não quer ouvir gente de fora. Ele aponta para você com o queixo, e um dos batedores desce do cavalo para resolver a questão no chão.');
+          iniciarCombate(s, 'batedor-vento', Math.max(1, s.reino), 'O capitão não quer ouvir gente de fora. Ele aponta para você com o queixo, e um dos batedores desce do cavalo para resolver a questão no chão.');
           return 'Você começa a falar pelas famílias na frente da tenda do capitão. Ganhe ou perca, a tábua continua no chão.';
         },
       },
@@ -119,7 +119,7 @@ export const EVENTOS_BAMBUZAL_ESTEPE_SEOHA: Evento[] = [
         efeito(s) {
           reputacao(s, 'seoha', 3);
           marcar(s, 'guardou-o-sino-de-seoha');
-          iniciarCombate(s, 'saqueador-ruinas', undefined, 'O maior dos saqueadores larga a corda da roldana e vem com um pé de cabra na mão.');
+          iniciarCombate(s, 'saqueador-ruinas', Math.max(1, s.reino), 'O maior dos saqueadores larga a corda da roldana e vem com um pé de cabra na mão.');
           return 'Você sobe dois degraus e se senta ao lado de Dal-bong.';
         },
       },
@@ -134,7 +134,7 @@ export const EVENTOS_BAMBUZAL_ESTEPE_SEOHA: Evento[] = [
             return 'Você sobe pela escada de dentro e puxa a corda com as duas mãos. O som rola por cima das casas vazias, e os Velados do templo ao lado saem para a praça, um atrás do outro, como faziam na hora das bancas. Os saqueadores largam a roldana e vão embora. Dal-bong passa a noite no alto da torre. (Presença +0,3.)';
           }
           reputacao(s, 'seoha', 1);
-          iniciarCombate(s, 'saqueador-ruinas', undefined, 'Um saqueador sobe a escada da torre atrás de você e agarra o seu tornozelo antes que você alcance a corda.');
+          iniciarCombate(s, 'saqueador-ruinas', Math.max(1, s.reino), 'Um saqueador sobe a escada da torre atrás de você e agarra o seu tornozelo antes que você alcance a corda.');
           return 'Você corre para a escada de dentro da torre.';
         },
       },

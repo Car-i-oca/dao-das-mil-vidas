@@ -273,7 +273,7 @@ export const EXTRAS_REGIOES: OpcaoExtra[] = [
           return 'Eles já ouviram falar de você nas estradas e não querem briga com ladrão de mais fama. Desmontam a roldana resmungando e vão embora antes do meio-dia. Dal-bong espera que eles sumam, olha para você de lado e pergunta quanto você quer pelo sino. Você diz que nada, e ele demora a acreditar.';
         }
         reputacao(s, 'seoha', 1);
-        iniciarCombate(s, 'saqueador-ruinas', undefined, 'O maior dos saqueadores ri. "Se o sino é seu, desce para buscar."');
+        iniciarCombate(s, 'saqueador-ruinas', Math.max(1, s.reino), 'O maior dos saqueadores ri. "Se o sino é seu, desce para buscar."');
         return 'Você repete a mentira com a cara mais séria que tem.';
       },
     },

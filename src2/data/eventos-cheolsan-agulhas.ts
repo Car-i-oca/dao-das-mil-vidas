@@ -29,7 +29,7 @@ export const EVENTOS_CHEOLSAN_AGULHAS: Evento[] = [
             atributo(s, 'presenca', 0.5);
             return 'Você sobe por último, empurrando os mais lentos pela escada de corda, e fica na frente de Dae-sik até ele baixar o braço. Meia hora depois, uma lamparina esquecida lá embaixo acende o ar, e a galeria doze estoura num clarão que arranca as escoras da entrada. Ninguém recebe o turno. Mas ninguém morre, e Pung-gil repete isso na hora da sopa. (Presença +0,5.)';
           }
-          iniciarCombate(s, 'capataz-mina', undefined, 'Dae-sik não baixa o braço. Ele desce dois degraus da escada e agarra a sua gola.');
+          iniciarCombate(s, 'capataz-mina', Math.max(1, s.reino), 'Dae-sik não baixa o braço. Ele desce dois degraus da escada e agarra a sua gola.');
           return 'Os mineiros sobem pela escada de corda enquanto você segura o capataz no alto do poço.';
         },
       },
@@ -162,7 +162,7 @@ export const EVENTOS_CHEOLSAN_AGULHAS: Evento[] = [
         efeito(s) {
           reputacao(s, 'cheolsan', 3);
           marcar(s, 'enfrentou-mu-gyeom');
-          iniciarCombate(s, 'capanga-mok', undefined, 'O capanga da esquerda põe a mão no seu peito. O da direita já tem uma agulha entre os dedos.');
+          iniciarCombate(s, 'capanga-mok', Math.max(1, s.reino), 'O capanga da esquerda põe a mão no seu peito. O da direita já tem uma agulha entre os dedos.');
           return 'Você dá o primeiro passo para a porta do armazém.';
         },
       },
