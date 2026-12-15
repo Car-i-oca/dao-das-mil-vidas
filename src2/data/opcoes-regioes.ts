@@ -196,4 +196,49 @@ export const EXTRAS_REGIOES: OpcaoExtra[] = [
       },
     },
   },
+  // ——— Cheolsan e Lago ———
+  {
+    evento: 'cheolsan-a-lamparina-azul',
+    selo: 'Pulmão Fraco',
+    quando: defeito('pulmao-fraco'),
+    opcao: {
+      texto: 'Gritar do fundo que o ar já pesa no seu peito',
+      efeito(s) {
+        reputacao(s, 'cheolsan', 4);
+        marcar(s, 'esvaziou-a-galeria-doze');
+        return 'O seu peito fecha antes da chama ficar azul, como sempre fecha em lugar abafado, e você já está gritando quando Pung-gil ainda olha a lamparina. Os mineiros conhecem a sua tosse e sobem sem discutir. Quando a galeria estoura, já não há ninguém lá embaixo, e Dae-sik fica sem os nove vagonetes e sem ninguém para culpar.';
+      },
+    },
+  },
+  {
+    evento: 'agulhas-a-barqueira-que-esquece',
+    selo: 'Meridianos Largos',
+    quando: talento('meridianos-largos'),
+    opcao: {
+      texto: 'Pagar e deixar a agulheira tirar o Qi pelos seus canais largos',
+      efeito(s) {
+        s.prata = Math.max(0, s.prata - 2);
+        passar(s, 1);
+        atributo(s, 'fluxo', -0.1);
+        reputacao(s, 'agulhas', 5);
+        marcar(s, 'deu-qi-a-mal-sun');
+        return 'A agulheira mal encosta a agulha e o Qi já passa, largo e sem esforço. Ela olha para você com outros olhos e diz que, com canais assim, daria para fechar o ponto de três barqueiras. Na manhã seguinte, Mal-sun chama você pelo nome sem olhar a tábua. (Fluxo −0,1.)';
+      },
+    },
+  },
+  {
+    evento: 'agulhas-a-barqueira-que-esquece',
+    selo: 'Memória de Pedra',
+    quando: talento('memoria-pedra'),
+    opcao: {
+      texto: 'Pagar, decorar a tábua e lembrar os nomes por ela',
+      efeito(s) {
+        s.prata = Math.max(0, s.prata - 2);
+        passar(s, 2);
+        atributo(s, 'mente', 0.2);
+        reputacao(s, 'agulhas', 4);
+        return 'Você lê a tábua uma vez e não esquece mais. Por duas semanas, toda manhã, atravessa o lago com Mal-sun e diz para ela quem é cada passageiro antes que ele suba no barco. No fim, ela já não pergunta o seu nome, e as agulheiras passam a mandar os recém-chegados ao barco dela. (Mente +0,2.)';
+      },
+    },
+  },
 ];
