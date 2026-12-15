@@ -297,3 +297,9 @@ button:disabled { cursor: default; }
 .sobre .opcoes > .botao:nth-child(3) { animation-delay: .26s; }
 .sobre .opcoes > .botao:nth-child(4) { animation-delay: .33s; }
 .sobre .opcoes > .botao:nth-child(n+5) { animation-delay: .4s; }
+.botao .ic { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; flex: none; }
+.botao.qi .ic { color: var(--qi); }
+/* Título: sol vermelho atrás do nome, como num cartaz */
+.logo { position: relative; isolation: isolate; }
+.logo::before { content: ''; position: absolute; left: 50%; top: 42%; width: min(64vw, 280px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(179,38,46,.78) 0 58%, rgba(179,38,46,.25) 66%, rgba(179,38,46,0) 72%); z-index: -1; animation: sol-nasce 1.2s ease-out both; }
+@keyframes sol-nasce { from { opacity: 0; transform: translate(-50%, -30%) scale(.85); } }

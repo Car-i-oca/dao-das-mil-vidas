@@ -26,6 +26,18 @@ const ICONES: Record<Ctx['aba'], string> = {
   lacos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c1-4 4-6 6-6s5 2 6 6M12 20c1-4 2-6 4-6s5 2 6 6"/></svg>',
   diario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 3h12l2 2v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
 };
+/** Ícones das ações da Jornada, no mesmo traço das abas. */
+const ICONE_ACAO: Record<string, string> = {
+  corpo: '<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>',
+  meditar: '<path d="M12 20c-4 0-8-2-9-6 3 0 6 1 9 4 3-3 6-4 9-4-1 4-5 6-9 6z"/><path d="M12 17c-2-3-2-7 0-11 2 4 2 8 0 11z"/>',
+  estudar: '<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>',
+  trabalhar: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+  explorar: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  lacos: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c1-4 4-6 6-6s5 2 6 6M12 20c1-4 2-6 4-6s5 2 6 6"/>',
+  descansar: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  seita: '<path d="M3 5h18M5 9h14M7 5v15M17 5v15"/>',
+};
+const ic = (nome: string) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE_ACAO[nome]}</svg>`;
 const NOME_ABA: Record<Ctx['aba'], string> = { jornada: 'Jornada', cultivo: 'Cultivo', lacos: 'Mundo', diario: 'Diário' };
 
 const POS: Record<RegiaoId, [number, number]> = {
@@ -78,14 +90,14 @@ function jornada(ctx: Ctx): string {
     ${!fundar ? '<button class="botao primario" data-acao="fundar">Fundar a sua própria seita<small>Encerra a vida com o final do Fundador · 150 de prata</small></button>' : ''}
     <div class="atributos">${atr}</div>
     <div class="grade">
-      <button class="botao" data-treinar="corpo">Treinar o corpo<small>1 mês · Corpo</small></button>
-      <button class="botao qi" data-treinar="fluxo">Meditar<small>1 mês · Fluxo e Qi</small></button>
-      <button class="botao" data-treinar="mente">Estudar<small>1 mês · Mente</small></button>
-      <button class="botao" data-acao="trabalhar">Trabalhar<small>1 mês · prata</small></button>
-      <button class="botao" data-acao="explorar">Explorar<small class="${perigoso ? 'aviso-perigo' : ''}">${perigoso ? 'bestas letais!' : `1 mês · risco ${r.perigo}`}</small></button>
-      <button class="botao" data-acao="lacos">Criar laços<small>2 semanas · reputação ${Math.floor(s.reputacao[s.regiao] ?? 0)}</small></button>
-      <button class="botao" data-acao="descansar">Descansar<small>2 semanas</small></button>
-      ${seitaAqui && !s.seita ? `<button class="botao primario" data-acao="seita">Pedir entrada<small>${esc(seitaAqui.nome)}</small></button>` : ''}
+      <button class="botao" data-treinar="corpo">${ic('corpo')}Treinar o corpo<small>1 mês · Corpo</small></button>
+      <button class="botao qi" data-treinar="fluxo">${ic('meditar')}Meditar<small>1 mês · Fluxo e Qi</small></button>
+      <button class="botao" data-treinar="mente">${ic('estudar')}Estudar<small>1 mês · Mente</small></button>
+      <button class="botao" data-acao="trabalhar">${ic('trabalhar')}Trabalhar<small>1 mês · prata</small></button>
+      <button class="botao" data-acao="explorar">${ic('explorar')}Explorar<small class="${perigoso ? 'aviso-perigo' : ''}">${perigoso ? 'bestas letais!' : `1 mês · risco ${r.perigo}`}</small></button>
+      <button class="botao" data-acao="lacos">${ic('lacos')}Criar laços<small>2 semanas · reputação ${Math.floor(s.reputacao[s.regiao] ?? 0)}</small></button>
+      <button class="botao" data-acao="descansar">${ic('descansar')}Descansar<small>2 semanas</small></button>
+      ${seitaAqui && !s.seita ? `<button class="botao primario" data-acao="seita">${ic('seita')}Pedir entrada<small>${esc(seitaAqui.nome)}</small></button>` : ''}
     </div>
     ${
       MERCADO[s.regiao] || (s.seita && seitaDe(s.seita)?.regiao === s.regiao)
