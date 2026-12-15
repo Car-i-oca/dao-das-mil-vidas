@@ -239,7 +239,7 @@ export const EXTRAS_ALCUNHA: OpcaoExtra[] = [
           marcar(s, 'os-porretes-baixaram');
           return 'Mun Dae-sik para a dez passos. Um dos homens de porrete cochicha o seu nome e os outros três olham para o chão. "A cota volta para seis", diz o capataz, já de costas. Os mineiros comemoram a greve ganha e passam o odre de mão em mão, mas nenhum deles passa para você.';
         }
-        iniciarCombate(s, 'capataz-mina', undefined, 'Mun Dae-sik afasta os homens de porrete com o braço e tira o casaco. "Se é verdade o que contam, eu mesmo quero ver."');
+        iniciarCombate(s, 'capataz-mina', Math.max(1, s.reino), 'Mun Dae-sik afasta os homens de porrete com o braço e tira o casaco. "Se é verdade o que contam, eu mesmo quero ver."');
         return 'Três dos homens de porrete recuam ao ouvir o seu nome. Mun Dae-sik cospe na terra: se o capataz recuar na frente de sessenta mineiros, ninguém mais desce no poço por ordem dele.';
       },
     },

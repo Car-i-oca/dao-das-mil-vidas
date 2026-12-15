@@ -163,7 +163,7 @@ export const EVENTOS_CHEOLSAN: Evento[] = [
             return 'Vocês enterram o lingote no meio do entulho, e o vagonete passa pelo portão sem que ninguém olhe duas vezes. Um comprador da estrada de Yeonseong paga cinquenta na beira do rio, e Chang-ho divide meio a meio.';
           }
           reputacao(s, 'cheolsan', 2);
-          iniciarCombate(s, 'capataz-mina', undefined, 'O capataz Mun Dae-sik enfia o braço no entulho do vagonete e tira o lingote. "De quem foi a ideia?", pergunta, já tirando o casaco.');
+          iniciarCombate(s, 'capataz-mina', Math.max(1, s.reino), 'O capataz Mun Dae-sik enfia o braço no entulho do vagonete e tira o lingote. "De quem foi a ideia?", pergunta, já tirando o casaco.');
           return 'Chang-ho corre para a galeria, e você fica no portão ao lado do vagonete.';
         },
       },
@@ -195,7 +195,7 @@ export const EVENTOS_CHEOLSAN: Evento[] = [
         texto: 'Ficar na frente dos mineiros e encarar o capataz',
         efeito(s) {
           reputacao(s, 'cheolsan', 5);
-          iniciarCombate(s, 'capataz-mina', undefined, 'Mun Dae-sik aponta o porrete para o seu peito. "Você nem deve nada aqui. Sai da frente ou desce junto com eles."');
+          iniciarCombate(s, 'capataz-mina', Math.max(1, s.reino), 'Mun Dae-sik aponta o porrete para o seu peito. "Você nem deve nada aqui. Sai da frente ou desce junto com eles."');
           return 'Os quatro homens de porrete olham para o capataz, e o capataz olha para você.';
         },
       },
@@ -355,7 +355,7 @@ export const EVENTOS_CHEOLSAN: Evento[] = [
           s.agenda.push({ ano: ano(s) + 4, id: 'cheolsan-a-forja-sem-o-mestre' });
           if (tem(s, 'ferro-da-balanca')) {
             atributo(s, 'corpo', 0.5);
-            iniciarCombate(s, 'capataz-mina', undefined, 'Mun Dae-sik espera na saída da caverna com o recibo da balança. "Ferro dos Mok, lâmina dos Mok", diz, e estende a mão livre.');
+            iniciarCombate(s, 'capataz-mina', Math.max(1, s.reino), 'Mun Dae-sik espera na saída da caverna com o recibo da balança. "Ferro dos Mok, lâmina dos Mok", diz, e estende a mão livre.');
             return 'Gi-tae prende o cabo com couro novo e avisa que o recibo da balança tem o seu nome. Na boca da caverna, alguém já espera por você.';
           }
           if (tem(s, 'lamina-de-veio-roxo')) {
@@ -579,7 +579,7 @@ export const EVENTOS_CHEOLSAN: Evento[] = [
         efeito(s) {
           reputacao(s, 'estepe', 4);
           reputacao(s, 'cheolsan', -2);
-          iniciarCombate(s, 'capataz-mina', undefined, 'Mun Dae-sik vê a corda cortada no chão e sorri com a boca torta. "O Vento sempre manda alguém pagar com o braço."');
+          iniciarCombate(s, 'capataz-mina', Math.max(1, s.reino), 'Mun Dae-sik vê a corda cortada no chão e sorri com a boca torta. "O Vento sempre manda alguém pagar com o braço."');
           return 'Un-gil pula no cavalo sem sela e some na estrada da estepe antes do primeiro golpe.';
         },
       },
