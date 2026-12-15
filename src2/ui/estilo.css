@@ -226,6 +226,11 @@ button:disabled { cursor: default; }
 .cinema .letreiro { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); text-align: center; color: #fff; text-shadow: 3px 3px 0 var(--tinta), -2px -2px 0 var(--tinta); animation: carimbo .5s 2.6s cubic-bezier(.2,1.6,.4,1) both; }
 .cinema .letreiro b { display: block; font-family: var(--fonte-titulo); font-size: clamp(30px, 10vw, 52px); line-height: 1.05; }
 .cinema .letreiro span { display: block; font-size: 16px; margin-top: 8px; }
+/* Faixa de tinta atrás do letreiro, com fios dourados: o texto fica legível sobre qualquer fundo do 3D */
+.cinema .letreiro::before { content: ''; position: absolute; left: -16px; right: -16px; top: -18px; bottom: -18px; z-index: -1; background: linear-gradient(90deg, transparent, rgba(21,18,26,.82) 18%, rgba(21,18,26,.82) 82%, transparent); border-top: 2px solid rgba(232,190,90,.85); border-bottom: 2px solid rgba(232,190,90,.85); }
+.cinema .letreiro span { color: #f3e3b5; }
+.cinema .letreiro.falhou::before { border-color: rgba(220,60,70,.85); }
+.cinema .letreiro.falhou span { color: #f4c3c3; }
 @keyframes carimbo { from { opacity: 0; transform: translateY(-50%) scale(2.2) rotate(-6deg); } to { opacity: 1; transform: translateY(-50%) scale(1); } }
 .cinema.falha .velocidade { filter: hue-rotate(-140deg) saturate(3); }
 

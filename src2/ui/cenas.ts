@@ -22,7 +22,7 @@ export function cenaRompimento(ctx: Ctx, app: HTMLElement): void {
   app.innerHTML = `
     <div class="cinema ${cena.sucesso ? '' : 'falha'}">
       <div class="velocidade"></div>
-      <div class="letreiro">${cena.sucesso ? `<b>${esc(reino.nome)}</b><span>${esc(reino.frase)}</span>` : `<b>O Qi desaba</b><span>${s.vivo ? 'O rompimento falhou. O corpo paga o preço.' : 'O corpo não aguentou.'}</span>`}</div>
+      <div class="letreiro${cena.sucesso ? '' : ' falhou'}">${cena.sucesso ? `<b>${esc(reino.nome)}</b><span>${esc(reino.frase)}</span>` : `<b>O Qi desaba</b><span>${s.vivo ? 'O rompimento falhou. O corpo paga o preço.' : 'O corpo não aguentou.'}</span>`}</div>
     </div>
     <div class="sobre" style="justify-content:flex-end;padding:0 16px max(16px, env(safe-area-inset-bottom))">
       <button class="botao primario" data-acao="continuar" style="max-width:480px;margin:0 auto 14vh;opacity:0;transition:opacity .4s" disabled>Continuar</button>
