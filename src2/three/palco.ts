@@ -170,6 +170,13 @@ export function criarPalco(alvo: HTMLElement): Palco {
   circulo.rotation.x = -Math.PI / 2;
   circulo.renderOrder = 2;
   cena.add(circulo);
+  // Esteira de palha onde se medita: borda escura e miolo claro, com contorno de tinta.
+  const esteira = new THREE.Group();
+  const borda = comTinta(new THREE.CylinderGeometry(0.85, 0.88, 0.05, 24), toon(0x7a5a32), 1.04);
+  const miolo = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.06, 24), toon(0xb8955a));
+  miolo.position.y = 0.01;
+  esteira.add(borda, miolo);
+  cena.add(esteira);
   const sombraJ = criarSombra();
   const sombraI = criarSombra();
   sombraI.visible = false;
@@ -277,6 +284,8 @@ export function criarPalco(alvo: HTMLElement): Palco {
       matCirculo.opacity += (alvoOp - matCirculo.opacity) * Math.min(1, dt * 3);
       matCirculo.color.setHex(corJogador);
       circulo.visible = matCirculo.opacity > 0.01;
+      esteira.visible = modo !== 'arena' && jogador.acao === 'meditar';
+      esteira.position.set(g.x, alturaTerreno(g.x, g.z) + 0.025, g.z);
       circulo.position.set(g.x, alturaTerreno(g.x, g.z) + 0.06, g.z);
       circulo.scale.setScalar(0.9 + reinoJogador * 0.22 + Math.sin(t * 1.6) * 0.05);
       circulo.rotation.z += dt * 0.3;
