@@ -114,6 +114,8 @@ function viver(s: Estado): void {
   const seitaAlvo = s.talentos.includes('meridianos-largos') || s.talentos.includes('sangue-frio') ? 'lamparina-fria' : s.talentos.includes('ossos-ferro') ? 'lamina-serena' : s.origem === 'estepe' ? 'setimo-vento' : escolher(r, ['lamina-serena', 'lamparina-fria', 'lua-afogada']);
   let passos = 0;
   let ultimoReino = 0;
+  // De vez em quando o bot sai a passeio por uma região qualquer (sem isso, ele nunca pisava em Seoha nem em Cheolsan).
+  let passeio: RegiaoId | null = null;
   while (s.vivo && passos++ < 8000) {
     if (s.reino > ultimoReino) {
       for (let k = ultimoReino + 1; k <= s.reino; k++) idadeReino[k].push(idade(s));
@@ -141,7 +143,10 @@ function viver(s: Estado): void {
     const fechado = s.meridianos.indexOf(0);
     if (fechado >= 0 && s.qi >= custoMeridiano(s)) { acaoAbrirMeridiano(s, fechado); continue; }
     if (!s.seita && idade(s) >= 16) {
-      const alvo = SEITAS.find((x) => x.id === seitaAlvo)!;
+      const preferida = SEITAS.find((x) => x.id === seitaAlvo)!;
+      // Recusado de um jeito que treinar o corpo não resolve: tenta outra seita que aceite agora.
+      const outra = SEITAS.find((x) => x.id !== 'setimo-vento' && !x.recusa(s) && !s.mundo.seitas[x.id]?.destruida);
+      const alvo = preferida.recusa(s) && Math.floor(s.atributos.corpo) >= 9 && outra ? outra : preferida;
       // A seita pode ter sido destruída pelo mundo: aí a entrada falha e o bot segue a rotina.
       if (s.regiao === alvo.regiao && !alvo.recusa(s) && pedirEntrada(s).ok) continue;
       if (alvo.recusa(s) && Math.floor(s.atributos.corpo) < 9) { treinar(s, 'corpo'); sortearEvento(s); continue; }
@@ -154,6 +159,12 @@ function viver(s: Estado): void {
     if (s.marcas.includes('fragmento-tratado') && !s.marcas.includes('pista-tratado') && x < 0.15 && ir('cais')) continue;
     if (s.marcas.includes('metade-ryu') && !s.marcas.includes('metade-bok') && x < 0.15 && ir('yeonseong')) continue;
     if (s.reino >= 4 && s.marcas.includes('tratado-completo') && x < 0.2 && ir('margens')) continue;
+    if (!passeio && (s.seita || idade(s) >= 25) && aleatorio(r) < 0.03) passeio = escolher(r, ['baixio', 'yeonseong', 'ohak', 'lamparina', 'bambuzal', 'estepe', 'cais', 'seoha', 'cheolsan', 'agulhas'] as RegiaoId[]);
+    if (passeio) {
+      if (s.regiao === passeio) passeio = null;
+      else if (ir(passeio)) continue;
+      else passeio = null;
+    }
     if (sede && s.regiao !== sede && x < 0.3 && ir(sede)) continue;
     if (x < 0.45) treinar(s, 'fluxo');
     else if (x < 0.62) treinar(s, 'corpo');

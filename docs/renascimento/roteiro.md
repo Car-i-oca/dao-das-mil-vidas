@@ -103,6 +103,6 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Prints da alcunha, dos rostos e das opções extras nos 4 tamanhos (2026-12-15, pelo GitHub Actions: 0 problemas, 0 erros)
 - [x] Cenas para quem é de fora (2026-12-15, branch `feat/melhorias-15-12`): 48 cenas e voltas em 11 regiões, mais 2 para os discípulos da Lâmina Serena em Ohak, 31 opções extras por origem, talento e defeito; nenhuma região abaixo de 5 cenas livres
 - [x] Gênero do jogador: varredura do jogo inteiro, 45 frases neutras
-- [ ] Equilibrar as seitas: no bot, Lamparina Fria chega ao reino 4 em 76% das vidas e a Lua Afogada em 16% (`TRACOS=1`)
-- [ ] Decidir se os defeitos devem pesar mais na cultivação: no bot, Meridiano Torto, Fama de Ladrão e Estrela Torta ficam perto da média, e a Febre Herdada derruba o reino 4 para 23%
+- [ ] Equilibrar as seitas: no bot, Lamparina Fria chega ao reino 4 em 63% das vidas e a Lua Afogada em 4% (`TRACOS=1`)
+- [ ] Decidir se os defeitos devem pesar mais na cultivação: no bot, Meridiano Torto, Fama de Ladrão e Estrela Torta ficam perto da média, e a Febre Herdada derruba o reino 4 para 25%
 - [ ] Decidir nomes de origem e títulos com gênero ("Filho dos arrozais", "Órfão dos canais", "O Fundador", "O Anônimo", "Caçador do abismo")
