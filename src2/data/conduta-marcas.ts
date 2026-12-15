@@ -5,6 +5,11 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Lamparina, lote 2 (2026-12-15)
+  'escondeu-o-hospede': { piedade: 1, palavra: -1 }, // mentiu à Lâmina para não entregar o ex-cultista que vive no mosteiro
+  'entregou-o-hospede': { piedade: -1 }, // apontou a cela do ex-cultista à discípula da Lâmina
+  'pos-ahn-frente-a-frente': { palavra: 1 }, // chamou o ex-cultista para responder ele mesmo diante da Lâmina
+  'levou-o-iaque': { palavra: -2 }, // vendeu em Ohak o iaque do mosteiro que tinha vindo até ele na nevasca
   // Ohak e Cais, lote 2 (2026-12-15)
   'vendeu-a-pagina-da-lamina': { palavra: -2 }, // copiou escondido um manual do copista e vendeu aos Mok
   'tentou-copiar-a-lamina': { palavra: -1 }, // foi pego copiando escondido o manual do copista
