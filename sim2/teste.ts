@@ -811,4 +811,21 @@ teste('lutas de evento acompanham o reino de quem chega', () => {
   assert.equal(s.combate!.inimigo.reino, 3);
 });
 
+teste('ecos de escolhas raras continuam alcançáveis', () => {
+  const s = criarPersonagem({ ...base, semente: 53 });
+  const opcao = (id: string, trecho: string) => eventoFixo(id)!.opcoes.find((o) => o.texto.includes(trecho))!;
+  opcao('caixa-do-pyo', 'beber').efeito(s);
+  const lote = eventoFixo('seoha-eco-o-lote-do-armazem-sete')!;
+  assert.equal(lote.condicao!(s), false, 'o eco do frasco não devia vir no mesmo ano');
+  s.semana += 2 * 48;
+  assert.equal(lote.condicao!(s), true);
+  s.marcas.push('metade-ryu', 'metade-bok');
+  opcao('tratado-reunido', 'Queimar').efeito(s);
+  s.semana = Math.max(s.semana, 96);
+  assert.equal(eventoFixo('eco-lamparina-cinzas-do-tratado')!.condicao!(s), true);
+  opcao(EVENTOS.find((e) => e.opcoes.some((o) => o.texto === 'Denunciar Gong à Lâmina Serena'))!.id, 'Denunciar').efeito(s);
+  assert.ok(s.agenda.some((a) => a.id === 'gong-volta'), 'denunciar Gong devia agendar a volta dela');
+  assert.ok(eventoFixo('gong-volta'));
+});
+
 console.log(`\n${n} testes passaram.`);
