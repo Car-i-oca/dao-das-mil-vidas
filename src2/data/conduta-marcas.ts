@@ -16,6 +16,8 @@ export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
   // Estepe, quem chega de fora
   'trouxe-o-sal-de-geum-rye': { piedade: 1 }, // buscou ou comprou sal para os cavalos de uma família de pastores
   'ensinou-a-ferver-o-sal': { piedade: 1 }, // tirou sal do poço salobro e deixou o jeito com o neto
+  'aconselhou-gu-hwan-a-vender': { piedade: -1 }, // aconselhou o salineiro a vender o ano inteiro ao mercador da cidade
+  'aconselhou-gu-hwan-a-ficar': { piedade: 1 }, // ajudou o salineiro a seguir vendendo barato aos clãs
   // Lamparina Fria, quem chega de fora
   'arrancou-a-pagina-de-yeong-su': { palavra: -1, piedade: 1 }, // tirou do livro dos curados o nome de um tropeiro
   'pediu-curado-no-livro': { piedade: 1 }, // pediu que o livro dissesse também quem saiu curado

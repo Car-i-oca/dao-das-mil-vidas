@@ -1,5 +1,5 @@
 import type { Estado } from '../core/estado';
-import { atributo, ferir, marcar, reputacao, teste } from '../core/efeitos';
+import { atributo, faz, ferir, marcar, reputacao, tem, teste } from '../core/efeitos';
 import { estacao, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
 import type { Evento } from './eventos';
@@ -7,7 +7,7 @@ import type { Evento } from './eventos';
 /**
  * Bambuzal, Estepe e Seoha, lote 2 (2026-12-15): mais uma cena livre em cada região, para quem é de fora.
  * A noviça no cesto de brotos, o professor de letras dos clãs e o sino do mercado de Seoha.
- * Depois, na mesma tarde: o sal dos cavalos, na Estepe, fora do inverno.
+ * Depois, na mesma tarde: o sal dos cavalos, na Estepe, fora do inverno, e a volta dele quatro anos depois.
  */
 const idade = (s: Estado) => 15 + Math.floor(s.semana / 48);
 
@@ -142,6 +142,53 @@ export const EVENTOS_BAMBUZAL_ESTEPE_SEOHA: Evento[] = [
             return 'O poço velho foi abandonado porque a água amargava. Você passa dois dias limpando o poço e a panela grande, e depois deixa o fogo de esterco queimando a noite inteira debaixo da panela grande, e de manhã há uma crosta cinzenta no fundo. Os cavalos a lambem como se fosse mel. Geum-rye manda o neto aprender a manter o fogo baixo. (Mente +0,4.)';
           }
           return 'A água ferve a noite toda e deixa no fundo uma lama escura e amarga que os cavalos cheiram e recusam. Gu-hwan não diz nada, mas no dia seguinte começa a preparar o cavalo para o lago.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'estepe-o-sal-de-gu-hwan',
+    regiao: 'estepe',
+    titulo: 'O sal de Gu-hwan',
+    condicao: (s) => faz(s, 'trouxe-o-sal-de-geum-rye', 4) || faz(s, 'ensinou-a-ferver-o-sal', 4),
+    texto: (s) =>
+      (tem(s, 'ensinou-a-ferver-o-sal')
+        ? 'No poço velho, onde você deixou uma panela fervendo a noite inteira anos atrás, agora há seis panelas e um telheiro de feltro. '
+        : 'Na beira do leito seco do lago, aonde Gu-hwan queria ir sozinho anos atrás, há agora uma trilha batida de carroças. ') +
+      'Gu-hwan tem barba e três ajudantes, e vende sal aos clãs pela metade do preço da feira da divisa. A avó Geum-rye já não monta, mas ainda conta os sacos. Hoje chegou um mercador de Yeonseong, Gye Deok-bae, que quer comprar todo o sal do ano de uma vez, por mais prata do que Gu-hwan já viu de uma vez só. Gu-hwan pede a sua opinião antes de responder.',
+    opcoes: [
+      {
+        texto: 'Aconselhar que ele venda tudo ao mercador',
+        efeito(s) {
+          s.prata += 5;
+          reputacao(s, 'estepe', -2);
+          marcar(s, 'aconselhou-gu-hwan-a-vender');
+          return 'Gu-hwan vende e insiste em lhe dar cinco de prata pelo conselho. Com o resto, compra um rebanho. No inverno seguinte, os clãs que compravam de Gu-hwan passam a comprar de Deok-bae, pelo preço que ele quiser. Na tenda de Geum-rye, ninguém fala disso na sua frente. (Prata +5.)';
+        },
+      },
+      {
+        texto: 'Aconselhar que ele continue vendendo aos clãs',
+        efeito(s) {
+          reputacao(s, 'estepe', 3);
+          atributo(s, 'presenca', 0.3);
+          marcar(s, 'aconselhou-gu-hwan-a-ficar');
+          return 'Ele manda o mercador embora com um saco de presente, para não fazer inimigo. Deok-bae aceita o saco e diz que volta no ano que vem com um preço maior. Geum-rye serve o chá com sal a você antes do neto. (Presença +0,3.)';
+        },
+      },
+      {
+        texto: 'Ir com a caravana dele até a feira da divisa e vender lá, sem atravessador',
+        efeito(s) {
+          passar(s, 3);
+          if (teste(s, ['corpo', 'presenca'], 12)) {
+            reputacao(s, 'estepe', 2);
+            atributo(s, 'corpo', 0.3);
+            s.prata += 4;
+            marcar(s, 'aconselhou-gu-hwan-a-ficar');
+            return 'Três semanas de estrada com quatro carroças. Na feira, os vendedores de Yeonseong baixam o preço no segundo dia para não perder freguês, e o sal da estepe acaba antes do deles. Gu-hwan divide o lucro e lhe dá quatro de prata. (Corpo +0,3, prata +4.)';
+          }
+          ferir(s, 3);
+          reputacao(s, 'estepe', -1);
+          return 'Na segunda noite, uma carroça tomba num barranco e você fica embaixo da carga até os ajudantes cavarem. Gu-hwan volta com metade do sal e manda chamar Deok-bae no dia seguinte.';
         },
       },
     ],
