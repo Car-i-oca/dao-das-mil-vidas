@@ -101,6 +101,6 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Rostos diferentes para os NPCs e os rivais (SVG)
 - [x] Reino 4 como fase da vida: 5 anos antes do Vazio; bônus do Lago só até o reino 3
 - [x] Prints da alcunha, dos rostos e das opções extras nos 4 tamanhos (2026-12-15, pelo GitHub Actions: 0 problemas, 0 erros)
-- [x] Cenas para quem é de fora (2026-12-15, branch `feat/melhorias-15-12`): 48 cenas e voltas em 11 regiões, 31 opções extras por origem, talento e defeito; nenhuma região abaixo de 5 cenas livres
+- [x] Cenas para quem é de fora (2026-12-15, branch `feat/melhorias-15-12`): 48 cenas e voltas em 11 regiões, mais 2 para os discípulos da Lâmina Serena em Ohak, 31 opções extras por origem, talento e defeito; nenhuma região abaixo de 5 cenas livres
 - [x] Gênero do jogador: varredura do jogo inteiro, 45 frases neutras
 - [ ] Decidir nomes de origem e títulos com gênero ("Filho dos arrozais", "Órfão dos canais", "O Fundador", "O Anônimo", "Caçador do abismo")

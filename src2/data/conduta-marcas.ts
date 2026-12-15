@@ -5,6 +5,13 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Ohak, discípulos externos da Lâmina Serena
+  'lutou-pela-regra-com-do-hyeon': { palavra: 1 }, // parou no primeiro toque mesmo apanhando
+  'devolveu-os-golpes-de-do-hyeon': { palavra: -1 }, // quebrou a regra do toque para revidar
+  'falou-do-pulso-ao-instrutor': { piedade: 1 }, // contou do rapaz machucado
+  'guardou-a-sala-dos-manuais': { palavra: 1 }, // não deu a chave a Uk-jin
+  'abriu-a-sala-para-uk-jin': { palavra: -1 }, // trocou a chave por uma leitura
+  'vendeu-a-chave-da-sala': { palavra: -2 }, // vendeu a chave da sala dos manuais
   // Bambuzal, Estepe e Seoha, lote 2 (2026-12-15)
   'tirou-a-novica-do-bambuzal': { piedade: 2 }, // levou no cesto de brotos a noviça que fugiu da tigela
   'entregou-a-novica': { piedade: -2 }, // contou aos rezadores onde estava a noviça fugida

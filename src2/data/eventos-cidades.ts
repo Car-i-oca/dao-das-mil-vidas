@@ -187,7 +187,6 @@ export const EVENTOS_CIDADES: Evento[] = [
     id: 'ohak-o-pinheiro-marcado',
     regiao: 'ohak',
     titulo: 'O pinheiro marcado',
-    condicao: (s) => s.seita !== 'lamina-serena',
     texto: () =>
       'Fora da trilha, no pinheiral, um lenhador de Yeonseong derruba pinheiros que ninguém vigia. Ele está prestes a cortar um tronco grosso, todo riscado de golpes antigos: centenas de talhos de espada, em linhas retas, a alturas diferentes, alguns tão velhos que a casca cresceu por cima. "Madeira boa. Os riscos saem na plaina."',
     opcoes: [

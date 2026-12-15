@@ -60,7 +60,6 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
   {
     id: 'ohak-o-aguadeiro',
     regiao: 'ohak',
-    condicao: (s) => s.seita !== 'lamina-serena',
     titulo: 'O aguadeiro dos mil degraus',
     texto: () =>
       'Toda água que a Lâmina Serena bebe sobe os mil degraus em baldes, no ombro de aguadeiros contratados em Yeonseong. Na curva do degrau seiscentos, um deles, um homem grisalho chamado Hyeon Jae-man, está sentado com as pernas tremendo e os dois baldes no chão. Se a água não chegar ao pátio antes do sino, ele perde o pagamento da semana.',
