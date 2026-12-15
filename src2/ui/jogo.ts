@@ -61,12 +61,17 @@ function mapa(ctx: Ctx): string {
       svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#15121a" stroke-width="${perto ? 3 : 1.5}" stroke-dasharray="${perto ? '' : '4 4'}"/>`;
     }
   }
+  // Rosa dos ventos no canto vazio do mapa.
+  svg += '<g class="rosa" transform="translate(300 200)"><path d="M0 -14 L4 0 L0 14 L-4 0Z M-14 0 L0 -4 L14 0 L0 4Z" fill="#15121a" opacity=".55"/><path d="M0 -14 L4 0 L-4 0Z" fill="#b3262e"/><text x="0" y="-17" text-anchor="middle">N</text></g>';
   svg += '<path d="M96 0 L88 40 L100 80 L84 120 L98 160 L90 220" stroke="#c77dff" stroke-width="5" fill="none" opacity=".75"/>';
   for (const id of ORDEM_REGIOES) {
     const [x, y] = POS[id];
     const aqui = id === s.regiao;
     const pode = REGIOES[s.regiao].rotas[id] !== undefined;
-    svg += `<g class="no" data-ir="${pode ? id : ''}">${aqui ? `<circle class="pulso-mapa" cx="${x}" cy="${y}" r="11" fill="none" stroke="#b3262e" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="${aqui ? 11 : 8}" fill="${aqui ? '#b3262e' : pode ? '#f4ecdc' : '#c9bfa9'}" stroke="#15121a" stroke-width="3"/><text x="${x}" y="${y + (y > 180 ? -16 : 24)}" text-anchor="middle">${ROTULO[id]}</text></g>`;
+    // Nomes perto da borda crescem para dentro, para não sair do mapa.
+    const ancora = x > 270 ? 'end' : x < 40 ? 'start' : 'middle';
+    const tx = ancora === 'end' ? x + 10 : ancora === 'start' ? x - 10 : x;
+    svg += `<g class="no" data-ir="${pode ? id : ''}">${aqui ? `<circle class="pulso-mapa" cx="${x}" cy="${y}" r="11" fill="none" stroke="#b3262e" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="${aqui ? 11 : 8}" fill="${aqui ? '#b3262e' : pode ? '#f4ecdc' : '#c9bfa9'}" stroke="#15121a" stroke-width="3"/><text x="${tx}" y="${y + (y > 180 ? -16 : 24)}" text-anchor="${ancora}"${aqui || pode ? '' : ' class="longe"'}>${ROTULO[id]}</text></g>`;
   }
   return `<div class="quadro mapa"><h3>Mapa de Daeryun</h3><svg viewBox="0 0 320 220" role="img" aria-label="Mapa">${svg}</svg><p class="dica">Toque numa região ligada à sua para viajar.</p></div>`;
 }

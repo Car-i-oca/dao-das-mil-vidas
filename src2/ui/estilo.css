@@ -120,6 +120,9 @@ button:disabled { cursor: default; }
 .mapa svg { width: 100%; height: auto; display: block; }
 .mapa .no { cursor: pointer; }
 .mapa text { font-size: 11px; font-weight: 700; fill: var(--texto); paint-order: stroke; stroke: var(--papel); stroke-width: 3px; }
+.mapa text.longe { fill: #7d7362; font-weight: 600; }
+.mapa .rosa text { font-size: 9px; }
+.mapa svg { background: radial-gradient(ellipse at 50% 45%, rgba(255,250,235,.7), rgba(205,191,159,.35) 75%); border-radius: 4px; }
 
 /* Acontecimento e evento */
 .acontecimento { border-left: 6px solid var(--sangue); }
