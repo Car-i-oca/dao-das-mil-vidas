@@ -134,14 +134,16 @@ function viver(s: Estado): void {
     if (loja.includes('manual') && s.prata >= 120 && comprar(s, 'manual').ok) continue;
     if (loja.includes('pilula') && s.prata >= 150 && s.corrupcao < 30 && aleatorio(r) < 0.3) { comprar(s, 'pilula'); continue; }
     if (s.prata >= 300 && doarSeita(s).ok) continue;
-    if (s.corrupcao > 45) { if (!ir('lamparina')) acaoPurificar(s); continue; }
+    // Sem os 15 de prata do óleo, trabalha para juntar (antes o bot ficava parado na porta do mosteiro).
+    if (s.corrupcao > 45) { if (!ir('lamparina') && !acaoPurificar(s).ok) trabalhar(s); continue; }
     if (!podeRomper(s) && chanceRompimento(s) >= (s.reino >= 3 ? 0.4 : 0.3)) { acaoRomper(s); continue; }
     if (!podeFundar(s) && s.reino >= 4 && idade(s) > 70) { fundarSeita(s); continue; }
     const fechado = s.meridianos.indexOf(0);
     if (fechado >= 0 && s.qi >= custoMeridiano(s)) { acaoAbrirMeridiano(s, fechado); continue; }
     if (!s.seita && idade(s) >= 16) {
       const alvo = SEITAS.find((x) => x.id === seitaAlvo)!;
-      if (s.regiao === alvo.regiao && !alvo.recusa(s)) { pedirEntrada(s); continue; }
+      // A seita pode ter sido destruída pelo mundo: aí a entrada falha e o bot segue a rotina.
+      if (s.regiao === alvo.regiao && !alvo.recusa(s) && pedirEntrada(s).ok) continue;
       if (alvo.recusa(s) && Math.floor(s.atributos.corpo) < 9) { treinar(s, 'corpo'); sortearEvento(s); continue; }
       if (ir(alvo.regiao)) continue;
     }
