@@ -162,7 +162,7 @@ button:disabled { cursor: default; }
 .npc .medidor i { position: absolute; top: 0; bottom: 0; left: 50%; background: var(--qi); }
 .npc .medidor i.neg { background: var(--sangue); }
 .diario { font-size: 13px; list-style: none; padding: 0 0 0 18px; margin: 0; position: relative; }
-.diario::before { content: ''; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; background: var(--papel-2); }
+.diario::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: #cdbf9f; }
 .diario li { position: relative; margin-bottom: 10px; line-height: 1.4; }
 .diario li::before { content: ''; position: absolute; left: -17px; top: 5px; width: 8px; height: 8px; background: var(--papel); border: 2px solid var(--sangue); transform: rotate(45deg); }
 .diario li:first-child::before { background: var(--sangue); }
@@ -190,6 +190,19 @@ button:disabled { cursor: default; }
 .numero { position: absolute; z-index: 30; font-family: var(--fonte-titulo); font-weight: 900; font-size: 34px; color: #fff; text-shadow: 3px 3px 0 var(--tinta), -2px -2px 0 var(--tinta); pointer-events: none; animation: subir 1s ease-out forwards; }
 .numero.inimigo { color: #ffd0d0; }
 .numero.erro { font-size: 22px; color: var(--papel); }
+.numero.forte { font-size: 46px; color: var(--ouro); animation-duration: 1.2s; }
+.numero.forte.inimigo { color: #ff8a8a; }
+.impacto { position: absolute; inset: 0; z-index: 29; pointer-events: none; background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.55), rgba(255,255,255,0) 45%), repeating-conic-gradient(from 0deg at 50% 42%, rgba(255,255,255,0) 0deg 5deg, rgba(255,255,255,.22) 5deg 6deg); animation: impacto .42s ease-out forwards; }
+@keyframes impacto { from { opacity: 1; transform: scale(.9); } to { opacity: 0; transform: scale(1.15); } }
+/* Cada tipo de técnica tem a sua cor na borda, para achar a certa de relance. */
+.golpes .botao[data-tipo] { border-left-width: 8px; }
+.golpes .botao[data-tipo="golpe"] { border-left-color: var(--sangue); }
+.golpes .botao[data-tipo="finalizador"] { border-left-color: #7a0f16; }
+.golpes .botao[data-tipo="quebra"] { border-left-color: var(--ouro); }
+.golpes .botao[data-tipo="guarda"] { border-left-color: #3b64c4; }
+.golpes .botao[data-tipo="esquiva"] { border-left-color: #3f9e6a; }
+.golpes .botao[data-tipo="foco"] { border-left-color: var(--qi); }
+.golpes .botao[data-tipo="abertura"] { border-left-color: var(--roxo); }
 @keyframes subir { from { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; transform: translateY(0) scale(1.15); } to { opacity: 0; transform: translateY(-50px) scale(1); } }
 
 /* Rompimento: barras de cinema e linhas de velocidade */
@@ -255,3 +268,11 @@ button:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Fim da luta: carimbo grande que aparece e some sozinho */
+.carimbo-fim { position: absolute; inset: 0; z-index: 28; display: flex; align-items: center; justify-content: center; pointer-events: none; animation: carimbo-some 2.2s ease-in forwards; }
+.carimbo-fim b { font-family: var(--fonte-titulo); font-size: clamp(40px, 14vw, 72px); color: #fff; padding: 4px 22px; background: var(--sangue); border: 4px solid var(--tinta); box-shadow: 6px 6px 0 var(--tinta); transform: rotate(-6deg); animation: carimbo-bate .45s cubic-bezier(.2,1.8,.4,1) both; }
+.carimbo-fim.vitoria b { background: var(--ouro); color: var(--tinta); }
+.carimbo-fim.fuga b { background: var(--tinta-2); }
+@keyframes carimbo-bate { from { opacity: 0; transform: rotate(-6deg) scale(2.6); } }
+@keyframes carimbo-some { 0%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }

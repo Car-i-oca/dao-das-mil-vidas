@@ -70,7 +70,7 @@ export function criarCeu(direcaoSol: THREE.Vector3): Ceu {
       m.position.set((k - partes / 2) * 2.1, ((k * 5) % 3) * 0.35, ((k * 3) % 2) * 0.8);
       n.add(m);
     }
-    n.position.set(-60 + i * 19, 15 + (i % 3) * 3.5, -30 - (i % 4) * 7);
+    n.position.set(-60 + i * 19, 10 + (i % 3) * 2.6, -24 - (i % 4) * 6);
     n.userData.vel = 0.45 + (i % 3) * 0.2;
     grupo.add(n);
     nuvens.push(n);
@@ -100,8 +100,8 @@ export function criarSombra(): THREE.Mesh {
     c.width = c.height = 64;
     const g = c.getContext('2d')!;
     const r = g.createRadialGradient(32, 32, 4, 32, 32, 31);
-    r.addColorStop(0, 'rgba(21,18,26,0.55)');
-    r.addColorStop(0.6, 'rgba(21,18,26,0.28)');
+    r.addColorStop(0, 'rgba(21,18,26,0.62)');
+    r.addColorStop(0.6, 'rgba(21,18,26,0.32)');
     r.addColorStop(1, 'rgba(21,18,26,0)');
     g.fillStyle = r;
     g.fillRect(0, 0, 64, 64);

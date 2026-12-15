@@ -30,8 +30,9 @@ function numero(app: HTMLElement, texto: string, lado: 'jogador' | 'inimigo', cl
   const el = document.createElement('div');
   el.className = `numero ${lado === 'inimigo' ? '' : 'inimigo'} ${classe}`;
   el.textContent = texto;
-  el.style.left = lado === 'jogador' ? '58%' : '18%';
-  el.style.top = '40%';
+  // Um pouco de desvio para golpes seguidos não caírem um em cima do outro.
+  el.style.left = `${(lado === 'jogador' ? 58 : 18) + (Math.random() - 0.5) * 10}%`;
+  el.style.top = `${38 + (Math.random() - 0.5) * 8}%`;
   app.appendChild(el);
   setTimeout(() => el.remove(), 1100);
 }
@@ -67,7 +68,9 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         : c.intencaoVista && intencao.tipo === 'guarda'
           ? { id: melhor(['quebra', 'foco', 'abertura']), texto: `${e.nome} vai se defender: quebras atravessam a guarda; também é hora de respirar.` }
           : null;
+  const carimbo = fim && !animando ? `<div class="carimbo-fim ${fim}"><b>${fim === 'vitoria' ? 'Vitória' : fim === 'fuga' ? 'Fuga' : 'Derrota'}</b></div>` : '';
   app.innerHTML = `
+    ${carimbo}
     <div class="sobre">
       <div class="luta-topo">
         <div class="nome"><span>${esc(e.nome)}</span><span class="dica">Reino ${e.reino}${estado(e) ? ` · ${estado(e)}` : ''}</span></div>
@@ -92,7 +95,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
             : `<div class="golpes">${minhas
                 .map((t) => {
                   const custo = custoQi(j, t);
-                  return `<button class="botao${dica?.id === t.id ? ' destaque' : ''}" data-tec="${t.id}" ${custo > j.qi || animando ? 'disabled' : ''}>${esc(t.nome)}<small>${nomeTipo(t.tipo)} · ${custo} Qi</small></button>`;
+                  return `<button class="botao${dica?.id === t.id ? ' destaque' : ''}" data-tec="${t.id}" data-tipo="${t.tipo}" ${custo > j.qi || animando ? 'disabled' : ''}>${esc(t.nome)}<small>${nomeTipo(t.tipo)} · ${custo} Qi</small></button>`;
                 })
                 .join('')}<button class="botao fugir" data-acao="fugir" ${animando ? 'disabled' : ''}>Fugir<small>${c.letal ? 'besta letal' : 'perde a luta'}</small></button></div>`
         }
@@ -115,8 +118,14 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         som.efeito(!g.acerto ? 'esquiva' : pesado ? 'pesado' : 'golpe');
         if (!g.acerto) numero(app, 'Errou!', g.lado === 'jogador' ? 'inimigo' : 'jogador', 'erro');
         else {
-          numero(app, String(g.dano), g.lado === 'jogador' ? 'jogador' : 'inimigo');
+          numero(app, String(g.dano), g.lado === 'jogador' ? 'jogador' : 'inimigo', pesado ? 'forte' : '');
           tremer(pesado);
+          if (pesado) {
+            const clarao = document.createElement('div');
+            clarao.className = 'impacto';
+            app.appendChild(clarao);
+            setTimeout(() => clarao.remove(), 450);
+          }
           if (ctx.legado.efeitos && g.lado === 'inimigo') navigator.vibrate?.(pesado ? 80 : 30);
         }
       }, (atraso + (pesado ? 0.45 : 0.25)) * 1000);

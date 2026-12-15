@@ -62,7 +62,8 @@ export function aviso(texto: string, tipo: 'normal' | 'bom' | 'ruim' = 'normal')
   // Fica logo abaixo do cabeçalho (sem cobrir nome e barras) e empilha se já houver outro aviso na tela.
   const hud = document.querySelector('.hud, .luta-topo')?.getBoundingClientRect();
   let topo = hud ? hud.bottom + 8 : 8;
-  document.querySelectorAll<HTMLElement>('.aviso:not(.sai)').forEach((o) => (topo = Math.max(topo, o.getBoundingClientRect().bottom + 6)));
+  // offsetHeight ignora a escala da animação de entrada, que encolhe o aviso anterior por um instante.
+  document.querySelectorAll<HTMLElement>('.aviso:not(.sai)').forEach((o) => (topo = Math.max(topo, parseFloat(o.style.top || '0') + o.offsetHeight + 6)));
   if (topo > window.innerHeight * 0.6) topo = hud ? hud.bottom + 8 : 8;
   el.style.top = `${Math.round(topo)}px`;
   document.body.appendChild(el);
