@@ -177,7 +177,7 @@ button:disabled { cursor: default; }
 .diario li { position: relative; margin-bottom: 10px; line-height: 1.4; }
 .diario li::before { content: ''; position: absolute; left: -17px; top: 5px; width: 8px; height: 8px; background: var(--papel); border: 2px solid var(--sangue); transform: rotate(45deg); }
 .diario li:first-child::before { background: var(--sangue); }
-/* Linhagem: as vidas ligadas por um fio, a mais recente em cima, marcada */
+/* Linhagem: as vidas ligadas por um fio, com a mais recente em cima e marcada */
 .linhagem { list-style: none; padding: 0 0 0 20px; margin: 0; position: relative; }
 .linhagem::before { content: ''; position: absolute; left: 7px; top: 14px; bottom: 14px; width: 2px; background: repeating-linear-gradient(#cdbf9f 0 6px, transparent 6px 10px); }
 .linhagem li { position: relative; }
@@ -283,7 +283,7 @@ button:disabled { cursor: default; }
 .evento-rosto { display: flex; gap: 10px; align-items: flex-start; }
 .evento-rosto .rosto { width: 64px; height: 64px; flex: none; }
 .evento-rosto .balao { flex: 1; min-width: 0; }
-/* Cena sem rosto: capitular em vermelho, como nos livros de capítulo */
+/* Cena sem rosto: capitular em vermelho, como nos livros antigos */
 .evento > .balao p::first-letter { font-family: var(--fonte-titulo); font-size: 2.7em; float: left; line-height: .82; margin: 5px 6px 0 0; color: var(--sangue); }
 
 /* Foco visível no teclado e menos movimento para quem pede */
