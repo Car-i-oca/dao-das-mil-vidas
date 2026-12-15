@@ -44,13 +44,19 @@ jobs:
           node tools/e2e2/telas.cjs prints http://localhost:8765 dist/e2e-saves.json | tee prints/relatorio.txt
       - name: Amostra dos prints no log (360×640, JPEG em base64)
         if: always()
+        continue-on-error: true
         run: |
-          for f in prints/360x640-*.png; do
-            convert "$f" -quality 62 /tmp/amostra.jpg
-            echo "PRINT_INICIO $(basename "$f" .png)"
-            base64 -w0 /tmp/amostra.jpg; echo
-            echo "PRINT_FIM"
-          done
+          python3 -m pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob('prints/360x640-*.png')):
+              buf = io.BytesIO()
+              Image.open(f).convert('RGB').save(buf, 'JPEG', quality=60)
+              print('PRINT_INICIO', os.path.basename(f)[:-4])
+              print(base64.b64encode(buf.getvalue()).decode())
+              print('PRINT_FIM')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
