@@ -8,6 +8,7 @@ import type { Evento } from './eventos';
  * e quem subia de fora via três. Três cenas novas e uma volta, nenhuma repetindo o fugitivo caçado pela Lâmina. A sala do vapor é o jeito de quem não é
  * monge tratar a corrupção, que é o que o mosteiro faz pelo mundo (mundo.md).
  * Toda marca nova pesa na conduta (conduta-marcas.ts) ou é lida pela volta deste arquivo.
+ * Depois, na mesma tarde: a carta ditada de um febril do Cais.
  */
 
 const forasteiro = (s: Estado) => s.seita !== 'lamparina-fria';
@@ -208,6 +209,44 @@ export const EVENTOS_LAMPARINA_2: Evento[] = [
         efeito(s) {
           marcar(s, 'deixou-o-livro-dos-curados');
           return 'Yeong-su concorda com a cabeça, como quem já esperava a resposta. Na manhã seguinte, ele está na fila dos que pedem trabalho na cozinha do mosteiro, para passar o inverno sem descer.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'lamparina-a-carta-ditada',
+    regiao: 'lamparina',
+    titulo: 'A carta ditada',
+    condicao: (s) => forasteiro(s),
+    texto: () =>
+      'Na ala dos febris, um carroceiro do Cais chamado Nam Gyu-cheol pede a quem sabe escrever que ponha no papel uma carta para a filha, Hye-ji. Ele não sabe escrever, e as mãos dele tremem demais para segurar o pincel. Está no mosteiro há dois invernos, e a febre ainda sobe todas as noites. Quer que a carta diga que já está curado e que desce na primavera. A filha juntou dinheiro para a viagem de volta dele e só manda se souber que ele vai descer.',
+    opcoes: [
+      {
+        texto: 'Escrever a carta como ele dita',
+        efeito(s) {
+          reputacao(s, 'lamparina', 1);
+          marcar(s, 'escreveu-a-carta-de-gyu-cheol');
+          return 'Ele dita devagar e repete duas vezes a parte da primavera. No fim, pede que você leia em voz alta e fecha os olhos para ouvir. Um tropeiro leva a carta serra abaixo, por Ohak. Nos dias seguintes, Gyu-cheol fica mais calmo do que os monges o tinham visto em dois invernos.';
+        },
+      },
+      {
+        texto: 'Convencê-lo a contar a verdade à filha',
+        efeito(s) {
+          if (teste(s, ['presenca', 'mente'], 11)) {
+            reputacao(s, 'lamparina', 2);
+            atributo(s, 'presenca', 0.3);
+            marcar(s, 'escreveu-a-verdade-a-hye-ji');
+            return 'Você explica que a filha vai gastar o dinheiro na viagem do mesmo jeito, e à toa. Ele demora a responder. Depois dita outra carta: que a febre é teimosa, que os monges são bons, e que ela guarde o dinheiro para subir ela mesma no verão. (Presença +0,3.)';
+          }
+          marcar(s, 'escreveu-a-carta-de-gyu-cheol');
+          return 'Ele vira o rosto para a parede assim que você começa a explicar. Você escreve a carta como ele quer, e ele nem pede para ouvir.';
+        },
+      },
+      {
+        texto: 'Recusar e pedir a um monge que escreva',
+        efeito(s) {
+          marcar(s, 'deixou-a-carta-ao-monge');
+          return 'O monge que vem escrever é o mesmo que troca as compressas de Gyu-cheol toda noite. Você não fica para saber o que a carta diz.';
         },
       },
     ],

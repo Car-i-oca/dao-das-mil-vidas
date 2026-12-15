@@ -5,6 +5,10 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Lamparina Fria, a carta ditada
+  'escreveu-a-carta-de-gyu-cheol': { piedade: 1 }, // escreveu que o febril estava curado, como ele pediu
+  'escreveu-a-verdade-a-hye-ji': { palavra: 1 }, // convenceu o febril a contar a verdade à filha
+  'deixou-a-carta-ao-monge': { palavra: 1 }, // não quis pôr no papel uma cura que não houve
   // Ohak, a forja do primeiro degrau
   'separou-as-espadas-de-mi-ok': { palavra: 1 }, // testou as espadas uma a uma para provar o que a ferreira dizia
   'falou-pelo-lote-de-mi-ok': { palavra: 1 }, // levou a palavra da ferreira ao intendente da seita
