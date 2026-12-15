@@ -196,6 +196,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
   const olhar = new THREE.Vector3().copy(camAlvo);
   let tremor = 0;
   let rompendo = 0;
+  let frente = 0;
   let corRompe = 0xffffff;
   let falhaRompe = false;
   const fila: { em: number; f: () => void }[] = [];
@@ -297,12 +298,13 @@ export function criarPalco(alvo: HTMLElement): Palco {
       auraT = 0;
       if (reinoJogador > 0) fx.aura(peitoMundo(jogador), corJogador, reinoJogador, 0.5);
     }
+    if (frente > 0) frente -= dt;
     if (rompendo > 0) {
       rompendo -= dt;
       const p = jogador.grupo.position.clone();
       fx.espiralar(p, falhaRompe && rompendo < 1.5 ? 0xff3355 : corRompe, 6);
       flash.position.copy(p).add(new THREE.Vector3(0, 2, 0));
-      flash.intensity = rompendo > 0.6 ? 8 + Math.sin(t * 20) * 4 : rompendo * 12;
+      flash.intensity = rompendo > 0.6 ? 4 + Math.sin(t * 20) * 2 : rompendo * 6; // mais fraca: de frente, a luz forte apagava o rosto
       if (rompendo <= 0) flash.intensity = 0;
     } else if (flash.intensity > 0) flash.intensity = Math.max(0, flash.intensity - dt * 30);
     fx.atualizar(dt);
@@ -320,7 +322,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
       camAlvo.set(1, 0.6, 2);
     } else if (modo === 'cultivo') {
       const g = jogador.grupo.position;
-      if (rompendo > 0) {
+      if (frente > 0) {
         // No rompimento a câmera gira para a frente de quem medita e se afasta: rosto, coluna de luz e céu no mesmo quadro.
         const ang = -1.15 + Math.sin(t * 0.4) * 0.08;
         camPos.set(g.x + Math.sin(ang) * 6.2, g.y + 2.2, g.z + Math.cos(ang) * 6.2);
@@ -428,6 +430,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
       colocarMeditando();
       jogador.fazer('rompimento');
       rompendo = 3.2;
+      frente = 6.5; // a câmera fica de frente também enquanto o letreiro aparece
       corRompe = cor;
       falhaRompe = !sucesso;
       tremor = 1.2;
