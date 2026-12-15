@@ -144,7 +144,7 @@ function cultivo(ctx: Ctx): string {
   };
   return `
     <div class="quadro corte"><h3>Reino ${s.reino} de 5</h3><h2>${esc(reino.nome)}</h2><p>${esc(reino.frase)}</p>
-      ${barra('Qi', s.qi, qiMax(s), 'qi')}</div>
+      ${barra('Qi', s.qi, qiMax(s), 'qi', 'cult-qi')}</div>
     <div class="quadro"><h3>Meridianos · ${meridianosAbertos(s)} de 12</h3>${corpo}
       <div class="legenda"><span><i style="background:#9a9088"></i>fechado</span><span><i style="background:#3fb7d9"></i>aberto</span><span><i style="background:#7b3fa0"></i>corrompido</span></div>
       <p class="dica" style="text-align:center">Toque num canal fechado para abri-lo: ${custoMeridiano(s)} de Qi, ${pct(chanceMeridiano(s))} de chance, 2 semanas.</p>
@@ -246,7 +246,7 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
       <header class="hud">
         <div class="linha"><span class="nome">${esc(s.nome)}</span><span class="reino">${esc(REINOS[s.reino].nome)}</span><button class="menu" data-acao="menu">Menu</button></div>
         <div class="sub"><span>${idade(s)} anos · ${s.prata} de prata${s.seita ? ` · ${esc(seitaDe(s.seita)!.nome)}` : ''}</span><span>${esc(dataTexto(s))}</span></div>
-        <div class="barras">${barra('Saúde', s.saude, s.saudeMax, '')}${barra('Qi', s.qi, qiMax(s), 'qi')}${barra('Corr.', s.corrupcao, 100, 'corr')}</div>
+        <div class="barras">${barra('Saúde', s.saude, s.saudeMax, '')}${barra('Qi', s.qi, qiMax(s), 'qi', 'hud-qi')}${barra('Corr.', s.corrupcao, 100, 'corr')}</div>
       </header>
       <div class="rolavel"><section class="tela desliza">${conteudo}</section></div>
       <nav class="abas">${(Object.keys(NOME_ABA) as Ctx['aba'][])

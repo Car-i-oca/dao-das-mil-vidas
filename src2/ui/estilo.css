@@ -103,6 +103,7 @@ button:disabled { cursor: default; }
 .aba:active svg { transform: scale(.85); }
 .aba.ativa { opacity: 1; color: #fff; }
 .aba.ativa svg { transform: translateY(-2px) scale(1.1); filter: drop-shadow(0 0 6px rgba(63,183,217,.55)); }
+.aba.ativa:active svg { transform: scale(.9); }
 .aba.ativa::after { content: ''; position: absolute; top: 0; left: 20%; right: 20%; height: 4px; background: var(--sangue); animation: aba-risco .25s ease-out; }
 @keyframes aba-risco { from { transform: scaleX(0); } }
 .aba .ponto { animation: pulsar-ponto 1.6s ease-in-out infinite; }
@@ -269,6 +270,8 @@ button:disabled { cursor: default; }
 .rolavel { scrollbar-width: thin; scrollbar-color: var(--tinta-2) transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  /* Número de dano e carimbo terminam invisíveis: sem animação, ficam parados até sumirem pelo código. */
+  .numero, .carimbo-fim, .carimbo-fim b { animation: none !important; }
 }
 
 /* Fim da luta: carimbo grande que aparece e some sozinho */

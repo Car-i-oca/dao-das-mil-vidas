@@ -161,7 +161,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
   };
   cena.add(jogador.grupo);
   colocarMeditando();
-  // Círculo de Qi no chão enquanto o cultivador medita: cresce com o reino e respira devagar.
+  // Círculo de Qi no chão durante a meditação: cresce com o reino e respira devagar.
   const matCirculo = new THREE.MeshBasicMaterial({ color: 0x7fe0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   const circulo = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), matCirculo);
   circulo.rotation.x = -Math.PI / 2;

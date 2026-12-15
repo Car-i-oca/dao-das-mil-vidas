@@ -72,16 +72,20 @@ export function aviso(texto: string, tipo: 'normal' | 'bom' | 'ruim' = 'normal')
       el.style.bottom = `calc(env(safe-area-inset-bottom, 0px) + ${Math.round(baixo)}px)`;
     } else {
       const hud = document.querySelector('.hud, .luta-topo')?.getBoundingClientRect();
-      let topo = hud ? hud.bottom + 8 : 8;
+      document.body.appendChild(el);
+      // Sem cabeçalho, a base é o topo do CSS, que já respeita o entalhe da tela.
+      const base = hud ? hud.bottom + 8 : parseFloat(getComputedStyle(el).top) || 8;
+      let topo = base;
       // offsetHeight ignora a escala da animação de entrada, que encolhe o aviso anterior por um instante.
       for (const o of outros) if (!o.dataset.baixo) topo = Math.max(topo, parseFloat(o.style.top) + o.offsetHeight + 6);
-      if (topo > window.innerHeight * 0.6) topo = hud ? hud.bottom + 8 : 8;
+      if (topo > window.innerHeight * 0.6) topo = base;
       el.style.top = `${Math.round(topo)}px`;
     }
-    document.body.appendChild(el);
+    if (!el.isConnected) document.body.appendChild(el);
+    // Os tempos contam daqui: com o app em segundo plano o quadro atrasa, e o aviso não pode ficar preso na tela.
+    setTimeout(() => el.classList.add('sai'), 2600);
+    setTimeout(() => el.remove(), 3100);
   });
-  setTimeout(() => el.classList.add('sai'), 2600);
-  setTimeout(() => el.remove(), 3100);
 }
 
 export function tremer(forte = false): void {

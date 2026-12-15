@@ -101,6 +101,9 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         }
       </div>
     </div>`;
+  // O carimbo some pela animação; o timer garante que suma também com "reduzir movimento" ligado.
+  const carimboEl = app.querySelector('.carimbo-fim');
+  if (carimboEl) setTimeout(() => carimboEl.remove(), 2300);
 
   const depois = () => {
     const golpes = c.golpes.map((g) => ({ lado: g.lado, tipo: g.tipo, acerto: g.acerto, dano: g.dano }));
