@@ -156,7 +156,8 @@ export const EVENTOS_BAIXIO: Evento[] = [
     id: 'baixio-eun-ho-no-pilar',
     regiao: 'baixio',
     titulo: 'A forma roubada',
-    condicao: (s) => idade(s) >= 16 && idade(s) <= 18 && !!s.mundo.rivais.find((r) => r.id === 'eun-ho' && r.vivo && !r.seita && r.regiao === 'baixio'),
+    // Antes de Eun-ho subir para Ohak: o rival começa a vida já marcado como da Lâmina, então a cena não pode pedir que ele esteja sem seita.
+    condicao: (s) => idade(s) <= 16 && !s.seita && !!s.mundo.rivais.find((r) => r.id === 'eun-ho' && r.vivo && r.reino === 0),
     texto: (s) =>
       `De madrugada, debaixo das palafitas, Cha Eun-ho bate com uma vara num pilar, sempre na mesma sequência de sete golpes. ${
         (s.npcs['eun-ho'] ?? 0) >= 3 ? 'Ele vê você e não para.' : 'Quando vê você, ele para com a vara no ar.'
