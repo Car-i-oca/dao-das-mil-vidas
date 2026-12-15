@@ -490,7 +490,7 @@ function encerrar(c: Combate, s: Estado, fim: NonNullable<Combate['fim']>): void
       s.saude = 1;
       corromper(s, 10);
       s.prata = 0;
-      c.log.push('Caçadores das Margens arrastam você da borda, mais morto do que vivo. Levam sua prata como pagamento, e o Qi selvagem entrou fundo nas feridas.');
+      c.log.push('Caçadores das Margens arrastam você da borda, quase sem vida. Levam sua prata como pagamento, e o Qi selvagem entrou fundo nas feridas.');
     } else {
       s.saude = 1;
       const perdida = Math.floor(s.prata / 2);

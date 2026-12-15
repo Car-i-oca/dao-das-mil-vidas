@@ -479,7 +479,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
     titulo: 'A filha do homem da colher',
     condicao: (s) => tem(s, 'deixou-o-febril') && passouTempo(s.semana),
     texto: () =>
-      'Uma moça magra sobe a trilha com uma colher de madeira entalhada na mão. "Meu pai cantava uma canção de ninar quando saiu de casa", diz. "Disseram que um viajante o viu nas Margens, andando em linha reta. Você foi o último a vê-lo?"',
+      'Uma moça magra sobe a trilha com uma colher de madeira entalhada na mão. "Meu pai cantava uma canção de ninar quando saiu de casa", diz. "Disseram que um viajante o viu nas Margens, andando em linha reta. Foi você a última pessoa a vê-lo?"',
     opcoes: [
       {
         texto: 'Contar a verdade: você o deixou seguir e ouviu o fim',

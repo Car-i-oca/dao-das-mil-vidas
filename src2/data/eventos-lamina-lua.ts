@@ -338,7 +338,7 @@ export const EVENTOS_LAMINA_LUA: Evento[] = [
     titulo: 'A noite da grande tigela',
     condicao: (s) => s.seita === 'lua-afogada',
     texto: () =>
-      'Um ano depois do sermão, a clareira está cheia: duzentos irmãos de manto escuro, tochas roxas, e a grande tigela de prata do tamanho de uma banheira, transbordando. Dok Gu-ryong estende a mão para você: "Hoje o Culto prova que o rio volta ao céu. Venha ser o primeiro a beber."',
+      'Um ano depois do sermão, a clareira está cheia: duzentos irmãos de manto escuro, tochas roxas, e a grande tigela de prata do tamanho de uma banheira, transbordando. Dok Gu-ryong estende a mão para você: "Hoje o Culto prova que o rio volta ao céu. Venha beber antes de todos."',
     opcoes: [
       {
         texto: 'Beber a grande tigela diante de todos',

@@ -6,7 +6,7 @@ import type { PesoConduta } from './conduta';
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
   // Lamparina, lote 2 (2026-12-15)
-  'segurou-ahn-na-crise': { piedade: 2 }, // passou a noite segurando o ex-cultista na crise de Qi selvagem
+  'segurou-ahn-na-crise': { piedade: 2 }, // levou o ex-cultista ao lago gelado e segurou as mãos dele na água até a crise passar
   'deu-a-jarra-a-ahn': { caminho: -1 }, // abriu a jarra de Qi selvagem escondida para o ex-cultista em crise
   'quebrou-a-jarra-de-ahn': { caminho: 1 }, // quebrou a jarra e interrompeu a vigília para chamar os monges
   'levou-o-iaque': { palavra: -2 }, // vendeu em Ohak o iaque do mosteiro que tinha vindo até ele na nevasca

@@ -22,18 +22,18 @@ export const EVENTOS_LAMPARINA_2: Evento[] = [
       'Na cela ao lado da sua mora um homem magro que varre a neve do pátio e não fala com ninguém. Os monges o chamam de Ahn. Dizem que serviu ao Culto da Lua Afogada no Bambuzal e subiu sozinho para largar o Qi selvagem. Esta noite, os monges estão na vigília do salão alto, que ninguém interrompe, e você acorda com Ahn batendo na sua porta. As veias do pescoço dele estão roxas. "Tem uma jarra debaixo da tábua solta da minha cela. Um gole e passa. Eu não consigo abrir sozinho, as mãos não param."',
     opcoes: [
       {
-        texto: 'Segurar Ahn e respirar com ele até a crise passar',
+        texto: 'Levar Ahn até o lago gelado e pôr as mãos dele na água',
         efeito(s) {
           passar(s, 1);
           marcar(s, 'segurou-ahn-na-crise');
           s.agenda.push({ ano: ano(s) + 2, id: 'lamparina-ahn-ensina' });
           if (teste(s, ['corpo', 'fluxo'], 11)) {
             reputacao(s, 'lamparina', 4);
-            return 'Você senta com as costas dele contra o seu peito e conta as respirações em voz alta, como os monges contam no pátio. Ele morde a manga até rasgar. Perto do amanhecer, o roxo desce das veias. Quando os monges voltam da vigília, encontram os dois dormindo no chão da cela.';
+            return 'Você arrasta Ahn pela neve até o lago, quebra o gelo com o calcanhar e segura os pulsos dele dentro da água. O frio puxa o Qi selvagem para as mãos, onde ele não faz mal. Ahn morde a manga até rasgar. Perto do amanhecer, as veias do pescoço voltam à cor de antes, e as mãos dele ficam roxas por uma semana.';
           }
           ferir(s, 6);
           reputacao(s, 'lamparina', 2);
-          return 'No pior da crise, ele acerta o cotovelo na sua boca e você sente o gosto do sangue. Mas não solta. Os monges voltam antes do amanhecer e terminam o que você começou, com as mãos espalmadas nas costas dele.';
+          return 'Na beira do lago, ele acerta o cotovelo na sua boca e você escorrega no gelo, com metade do corpo na água. Mesmo assim, segura os pulsos dele lá dentro. Os monges descem da vigília antes do amanhecer e terminam o que você começou, com as mãos espalmadas nas costas dele.';
         },
       },
       {

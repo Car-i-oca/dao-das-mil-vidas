@@ -23,7 +23,7 @@ export function epilogo(s: Estado): string[] {
       !eunHo.vivo
         ? `Cha Eun-ho morreu ${eunHo.causa ?? ''} antes de você. ${a >= 4 ? 'Você carregou o caixão.' : 'Ninguém contou a você onde foi enterrado.'}`
         : a >= 4
-          ? `Cha Eun-ho ${alcancou(eunHo.reino)} e falava de você como o único que chegou perto dele.`
+          ? `Cha Eun-ho ${alcancou(eunHo.reino)} e falava de você como a pessoa que chegou mais perto dele.`
           : a <= -4
             ? `Cha Eun-ho ${alcancou(eunHo.reino)} e nunca perdoou você.`
             : `Cha Eun-ho ${alcancou(eunHo.reino).replace(/,$/, '')}. Nunca soube dizer se vocês eram amigos.`,
@@ -61,7 +61,7 @@ export const FINAIS: Final[] = [
     id: 'terceiro-golpe',
     titulo: 'O Terceiro Golpe',
     texto: () =>
-      'Os dois mestres piscam ao mesmo tempo. Ryu baixa a espada, Bok fecha as mãos, e a rachadura no céu fica sem ninguém segurando. "Alguém precisa terminar o golpe", diz Ryu. "Para cima, como da primeira vez", completa Bok. Você entende o que eles querem: não matar, mas fechar. Você dá o golpe que não volta, para o céu, e o céu se costura com o seu Qi. Os dois mestres viram poeira sorrindo. Você sobe sozinho, sem metade da força, e vive o resto da vida como o único que viu o fim do Duelo do Rio.',
+      'Os dois mestres piscam ao mesmo tempo. Ryu baixa a espada, Bok fecha as mãos, e a rachadura no céu fica sem ninguém segurando. "Alguém precisa terminar o golpe", diz Ryu. "Para cima, como da primeira vez", completa Bok. Você entende o que eles querem: não matar, mas fechar. Você dá o golpe que não volta, para o céu, e o céu se costura com o seu Qi. Os dois mestres viram poeira sorrindo. Você sobe sem companhia e sem metade da força, e vive o resto da vida sendo a única pessoa que viu o fim do Duelo do Rio.',
   },
   {
     id: 'fundador',
