@@ -108,6 +108,8 @@ export function eventoPorId(id: string, s?: Estado): Evento | undefined {
           texto: 'Deixar para outra vez',
           efeito(s2) {
             s2.eventosVistos = s2.eventosVistos.filter((x) => x !== id);
+            // Cena que só vem pela agenda já saiu dela ao ser sorteada: volta no ano seguinte.
+            if (ev.soAgenda && !s2.agenda.some((a) => a.id === id)) s2.agenda.push({ ano: ano(s2) + 1, id });
             return 'Por enquanto não há o que você possa fazer aqui. Você guarda o caminho de cabeça para voltar quando puder.';
           },
         },

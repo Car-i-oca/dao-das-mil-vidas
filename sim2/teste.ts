@@ -828,4 +828,21 @@ teste('ecos de escolhas raras continuam alcançáveis', () => {
   assert.ok(eventoFixo('gong-volta'));
 });
 
+teste('cena da agenda adiada por falta de opção volta no ano seguinte', () => {
+  const s = criarPersonagem({ ...base, semente: 54 });
+  const ev = EVENTOS.find((e) => e.soAgenda)!;
+  const originais = ev.opcoes;
+  ev.opcoes = originais.map((o) => ({ ...o, disponivel: () => false }));
+  try {
+    s.eventoPendente = ev.id;
+    const aberto = eventoAberto(s)!;
+    const adiar = aberto.opcoes[aberto.opcoes.length - 1];
+    assert.equal(adiar.texto, 'Deixar para outra vez');
+    adiar.efeito(s);
+    assert.ok(s.agenda.some((a) => a.id === ev.id), 'a cena devia voltar para a agenda');
+  } finally {
+    ev.opcoes = originais;
+  }
+});
+
 console.log(`\n${n} testes passaram.`);
