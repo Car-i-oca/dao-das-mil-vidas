@@ -153,6 +153,7 @@ const verificar = () => {
     await p.click('[data-acao="voltar"]');
     await p.click('[data-acao="nova"]');
     await p.fill('.campo', 'Herdeiro');
+    await p.click('[data-tipo="modo"][data-id="livre"]');
     await p.click('[data-tipo="origem"][data-id="arrozeiro"]');
     await p.click('[data-acao="avancar"]');
     await p.click('[data-tipo="talento"][data-id="ossos-ferro"]');
