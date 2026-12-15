@@ -22,7 +22,8 @@ export interface GolpeVisual {
 }
 
 export interface Palco {
-  definirRegiao(r: Regiao): void;
+  /** Cores e clima da região; a estação puxa as cores (outono mais quente, inverno com geada). */
+  definirRegiao(r: Regiao, estacao?: string): void;
   definirModo(m: Modo): void;
   definirJogador(trilha: string, reino: number, cor: number): void;
   romper(sucesso: boolean, cor: number): void;
@@ -113,6 +114,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
   // Cenário da região
   let cenario: THREE.Group | null = null;
   let regiaoAtual: RegiaoId | null = null;
+  let climaAtual = '';
 
   // Qi ambiente subindo da Fenda
   const N = window.innerWidth < 500 ? 260 : 480;
@@ -355,14 +357,31 @@ export function criarPalco(alvo: HTMLElement): Palco {
   const daqui = (seg: number, f: () => void) => fila.push({ em: t + seg, f });
 
   return {
-    definirRegiao(r) {
+    definirRegiao(r, estacao) {
       alvoCores.ceu.setHex(r.cores.ceu);
       alvoCores.nevoa.setHex(r.cores.nevoa);
       alvoCores.terra.setHex(r.id === 'lamparina' ? 0xdfe6ea : r.cores.terra);
       alvoCores.fenda.setHex(r.cores.fenda);
+      const puxa = (c: THREE.Color, hex: number, k: number) => c.lerp(new THREE.Color(hex), k);
+      if (estacao === 'Inverno') {
+        puxa(alvoCores.ceu, 0xdbe4ec, 0.35);
+        puxa(alvoCores.nevoa, 0xd6dfe6, 0.35);
+        puxa(alvoCores.terra, 0xd5dcdf, 0.3);
+      } else if (estacao === 'Outono') {
+        puxa(alvoCores.ceu, 0xe6c9a0, 0.18);
+        puxa(alvoCores.nevoa, 0xd9b88f, 0.2);
+        puxa(alvoCores.terra, 0x9a6a36, 0.35);
+      } else if (estacao === 'Verão') {
+        puxa(alvoCores.ceu, 0x9fd2ea, 0.18);
+        puxa(alvoCores.terra, 0x4f8f3a, 0.2);
+      }
+      const chaveClima = `${r.id}:${estacao ?? ''}`;
+      if (climaAtual !== chaveClima) {
+        climaAtual = chaveClima;
+        clima.definir(r.id, estacao);
+      }
       if (regiaoAtual !== r.id) {
         regiaoAtual = r.id;
-        clima.definir(r.id);
         if (cenario) cena.remove(cenario);
         cenario = criarCenario(r.id, alturaTerreno);
         cena.add(cenario);

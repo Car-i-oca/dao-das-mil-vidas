@@ -2,7 +2,7 @@ import { sortearEvento } from '../core/eventos';
 import {
   chanceMeridiano, chanceRompimento, custoMeridiano, meridianosAbertos, MERIDIANOS, podeRomper, qiExigido, qiMax, REINOS, trilhaDe,
 } from '../core/cultivo';
-import { acaoAbrirMeridiano, acaoPurificar, acaoRomper, ano, comprar, doarSeita, MERCADO, PRECO, criarLacos, dataTexto, descansar, explorar, fundarSeita, idade, pedirEntrada, podeFundar, semanasViagem, trabalhar, treinar, viajar, type Resultado } from '../core/tempo';
+import { acaoAbrirMeridiano, acaoPurificar, acaoRomper, ano, comprar, estacao, doarSeita, MERCADO, PRECO, criarLacos, dataTexto, descansar, explorar, fundarSeita, idade, pedirEntrada, podeFundar, semanasViagem, trabalhar, treinar, viajar, type Resultado } from '../core/tempo';
 import { NOME_SEITA, noticiasDesde, resumoDe } from '../core/mundo';
 import { atualizarCodex } from '../core/legado';
 import { CODEX } from '../data/codex';
@@ -236,7 +236,7 @@ function diario(ctx: Ctx): string {
 export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void {
   const s = ctx.estado!;
   ctx.palco?.definirModo(ctx.aba === 'cultivo' ? 'cultivo' : 'jogo');
-  ctx.palco?.definirRegiao(REGIOES[s.regiao]);
+  ctx.palco?.definirRegiao(REGIOES[s.regiao], estacao(s));
   ctx.palco?.definirJogador(trilhaDe(s), s.reino, TRILHAS[trilhaDe(s)].cor);
   som.musica(s.regiao);
   const conteudo = { jornada, cultivo, lacos, diario }[ctx.aba](ctx);

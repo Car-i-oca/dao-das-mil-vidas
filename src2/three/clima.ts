@@ -5,7 +5,7 @@ import type { RegiaoId } from '../data/regioes';
  * O ar de cada região: neve no mosteiro, folhas no bambuzal, brasas nas minas,
  * vaga-lumes no baixio. Poucos pontos (barato no celular), em volta do platô.
  */
-type Tipo = 'neve' | 'folhas' | 'poeira' | 'brasas' | 'vagalumes' | 'petalas' | 'fenda' | 'nenhum';
+type Tipo = 'neve' | 'folhas' | 'outono' | 'poeira' | 'brasas' | 'vagalumes' | 'petalas' | 'fenda' | 'nenhum';
 
 const DA_REGIAO: Record<RegiaoId, Tipo> = {
   baixio: 'vagalumes',
@@ -34,6 +34,7 @@ interface Jeito {
 
 const JEITO: Record<Exclude<Tipo, 'nenhum'>, Jeito> = {
   neve: { cor: 0xffffff, tamanho: 0.16, brilha: false, vx: 0.15, vy: -0.7, balanco: 0.5, opacidade: 0.9 },
+  outono: { cor: 0xd2803a, tamanho: 0.2, brilha: false, vx: 0.7, vy: -0.6, balanco: 1.1, opacidade: 0.9 },
   folhas: { cor: 0x7da653, tamanho: 0.2, brilha: false, vx: 0.6, vy: -0.55, balanco: 1.1, opacidade: 0.9 },
   poeira: { cor: 0xc9ad7a, tamanho: 0.12, brilha: false, vx: 1.6, vy: 0.05, balanco: 0.3, opacidade: 0.55 },
   brasas: { cor: 0xff8a3a, tamanho: 0.14, brilha: true, vx: 0.2, vy: 0.9, balanco: 0.6, opacidade: 0.95 },
@@ -89,8 +90,11 @@ export class Clima {
     this.pontos.visible = false;
   }
 
-  definir(regiao: RegiaoId): void {
-    const tipo = DA_REGIAO[regiao] ?? 'nenhum';
+  definir(regiao: RegiaoId, estacao?: string): void {
+    let tipo = DA_REGIAO[regiao] ?? 'nenhum';
+    // O inverno cobre tudo de neve, menos as brasas das minas e as fagulhas da Fenda; no outono as folhas caem.
+    if (estacao === 'Inverno' && tipo !== 'brasas' && tipo !== 'fenda') tipo = 'neve';
+    else if (estacao === 'Outono' && (tipo === 'petalas' || tipo === 'folhas' || tipo === 'nenhum')) tipo = 'outono';
     if (tipo === 'nenhum') {
       this.jeito = null;
       this.pontos.visible = false;
