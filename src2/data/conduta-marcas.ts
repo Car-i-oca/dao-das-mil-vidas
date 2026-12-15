@@ -12,8 +12,6 @@ export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
   'aceitou-a-prata-da-muralha': { palavra: -2 }, // olhou para o outro lado na ronda e deixou passar os frascos
   'enganou-o-contrabandista': { palavra: -1 }, // pegou a prata do contrabandista e apitou assim mesmo
   'devolveu-a-espada-penhorada': { palavra: 1 }, // comprou da casa de penhores a espada de um mestre e devolveu a Ohak
-  'levou-as-cartas-de-seoha': { piedade: 2 }, // levou as cartas do ano da febre do correio de Seoha para Yeonseong
-  'abriu-as-cartas-de-seoha': { piedade: -1 }, // abriu as cartas dos mortos de Seoha atrás de dinheiro
   'trouxe-tinta-para-bong-ae': { piedade: 1 }, // carregou terra para a pintora dos rostos das portas de Seoha
   'tirou-bong-ae-de-seoha': { piedade: 1 }, // convenceu a pintora a sair da poeira de Seoha
   'salvou-o-pinheiro-marcado': { caminho: 1 }, // impediu o corte do pinheiro com os talhos de um mestre antigo

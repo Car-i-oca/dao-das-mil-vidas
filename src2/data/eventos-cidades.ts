@@ -1,12 +1,12 @@
 import type { Estado } from '../core/estado';
-import { atributo, ferir, marcar, reputacao, tem, teste } from '../core/efeitos';
+import { atributo, marcar, reputacao, tem, teste } from '../core/efeitos';
 import { ano, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
 import type { Evento } from './eventos';
 
 /**
  * Yeonseong, Seoha e Ohak, lote 3 (2026-12-15). Para quem não tem seita, eram as regiões com menos cenas
- * depois do lote de Ohak e Cais: Ohak 4,3, Seoha 5, Yeonseong 5,8 em média. Seis cenas e duas voltas.
+ * depois do lote de Ohak e Cais: Ohak 4,3, Seoha 5, Yeonseong 5,8 em média. Cinco cenas e uma volta.
  * Toda marca nova pesa na conduta (conduta-marcas.ts) ou é lida por uma volta deste arquivo.
  */
 
@@ -19,7 +19,7 @@ export const EVENTOS_CIDADES: Evento[] = [
     regiao: 'yeonseong',
     titulo: 'A banca do escrevedor',
     texto: () =>
-      'Na praça do mercado, o escrevedor público So Pal-bong escreve cartas para quem não sabe escrever, a três moedas a folha. Hoje ele está com a mão direita enfaixada e uma fila de doze pessoas na frente da banca. "Você sabe segurar um pincel? Eu dito o começo e o fim, que é sempre igual. O meio, quem paga é que diz."',
+      'Na praça do mercado, o escrevedor público So Pal-bong escreve cartas para quem não sabe escrever, a uma moeda de prata a folha. Hoje ele está com a mão direita enfaixada e uma fila de doze pessoas na frente da banca. "Você sabe segurar um pincel? Eu dito o começo e o fim, que é sempre igual. O meio, quem paga é que diz."',
     opcoes: [
       {
         texto: 'Escrever as cartas da fila até o fim do dia',
@@ -42,7 +42,7 @@ export const EVENTOS_CIDADES: Evento[] = [
             return 'Entre doze cartas, duas valem alguma coisa: um mercador da Estepe pedindo um empréstimo escondido e um guarda do portão leste marcando encontro com um barqueiro do Cais. A casa de chá dos Mok paga 22 de prata pelas duas e não pergunta como você soube.';
           }
           reputacao(s, 'yeonseong', -3);
-          return 'Pal-bong vê você copiando um trecho num papel à parte. Sem uma palavra, toma o pincel da sua mão com a mão boa, e a fila inteira entende o que aconteceu. No fim da tarde, a praça já sabe.';
+          return 'Pal-bong vê você copiando um trecho num papel à parte. Sem uma palavra, toma o pincel da sua mão com a mão boa, e a fila inteira entende o que aconteceu.';
         },
       },
       {
@@ -52,7 +52,7 @@ export const EVENTOS_CIDADES: Evento[] = [
           if (teste(s, ['mente', 'fluxo'], 10)) {
             atributo(s, 'fluxo', 0.4);
             reputacao(s, 'yeonseong', 3);
-            return 'Duas semanas de traço torto, papel rasgado e paciência. Na terceira, a letra dele com a esquerda é feia, mas dá para ler, e a fila volta a andar. (Fluxo +0,4.)';
+            return 'Duas semanas de traço torto e papel rasgado. No fim da segunda, a letra dele com a esquerda é feia, mas dá para ler, e a fila volta a andar. (Fluxo +0,4.)';
           }
           atributo(s, 'mente', 0.2);
           return 'A mão esquerda dele não obedece. Depois de duas semanas, Pal-bong agradece, fecha a banca e espera a direita sarar. A fila vai para o escrevedor do portão sul, que cobra o dobro.';
@@ -66,7 +66,7 @@ export const EVENTOS_CIDADES: Evento[] = [
     titulo: 'A ronda da muralha',
     condicao: (s) => idade(s) >= 16,
     texto: () =>
-      'A guarda da muralha contrata gente de fora para as rondas de inverno: uma lanterna, uma lança sem ponta e 10 de prata por um mês de noites. Na terceira noite, um homem de verde-escuro aparece no seu trecho da muralha com um cesto de frascos de Qi selvagem e uma corda. Ele põe 25 de prata no parapeito. "Você está olhando para o outro lado. Sempre esteve."',
+      'A guarda da muralha contrata gente de fora para as rondas da noite: uma lanterna, uma lança sem ponta e 10 de prata por um mês de noites. Na terceira noite, um homem de verde-escuro aparece no seu trecho da muralha com um cesto de frascos de Qi selvagem e uma corda. Ele põe 25 de prata no parapeito. "Você está olhando para o outro lado. Sempre esteve."',
     opcoes: [
       {
         texto: 'Recusar a prata e chamar a guarda',
@@ -94,14 +94,14 @@ export const EVENTOS_CIDADES: Evento[] = [
         efeito(s) {
           passar(s, 4);
           if (teste(s, ['presenca', 'fluxo'], 11)) {
-            s.prata += 35;
+            s.prata += 10;
             marcar(s, 'enganou-o-contrabandista');
-            reputacao(s, 'yeonseong', 2);
-            return 'Você guarda as 25 moedas, espera o cesto chegar na metade da corda e apita. A guarda pega o cesto, o homem foge pelos telhados e ninguém pergunta por que você demorou para apitar. No fim do mês, são 35 de prata no total.';
+            reputacao(s, 'yeonseong', 3);
+            return 'Você guarda as 25 moedas, espera o cesto chegar na metade da corda e apita. A guarda pega o cesto, o homem foge pelos telhados, e a capitã recolhe as 25 moedas como prova. No fim do mês, ficam só os 10 de prata da ronda.';
           }
           s.prata += 10;
           marcar(s, 'enganou-o-contrabandista');
-          iniciarCombate(s, 'capanga-mok', undefined, 'O homem de verde-escuro vê a sua mão ir ao apito e pega a prata de volta pelo seu pulso.');
+          iniciarCombate(s, 'capanga-mok', undefined, 'O homem de verde-escuro vê a sua mão ir ao apito, agarra o seu pulso e toma a prata de volta.');
           return 'Você ainda tem as moedas na mão quando ele entende.';
         },
       },
@@ -111,11 +111,12 @@ export const EVENTOS_CIDADES: Evento[] = [
     id: 'yeonseong-a-espada-penhorada',
     regiao: 'yeonseong',
     titulo: 'A espada da casa de penhores',
+    condicao: (s) => s.seita !== 'lamina-serena',
     texto: () =>
       'Na vitrine da casa de penhores, entre panelas e brincos, há uma espada longa de bainha cinza, com o nó de seda da Lâmina Serena ainda amarrado no cabo. O penhorista diz que um velho deixou a espada há dois anos e nunca voltou para buscar. Quer 30 de prata. Ao lado, um menino de rua olha a espada com a boca aberta.',
     opcoes: [
       {
-        texto: 'Comprar a espada e levar de volta a Ohak (30 de prata)',
+        texto: 'Comprar a espada e entregar aos discípulos da Lâmina (30 de prata)',
         disponivel: (s) => s.prata >= 30,
         exige: '30 de prata.',
         efeito(s) {
@@ -124,20 +125,7 @@ export const EVENTOS_CIDADES: Evento[] = [
           reputacao(s, 'ohak', 6);
           atributo(s, 'presenca', 0.3);
           marcar(s, 'devolveu-a-espada-penhorada');
-          return 'No portão de Ohak, o guarda reconhece o nó de seda e manda chamar um ancião. A espada era de um mestre que desceu a escadaria velho e doente, e de quem ninguém teve mais notícia. O ancião segura a bainha com as duas mãos e pergunta o seu nome para escrever no livro da seita. (Presença +0,3.)';
-        },
-      },
-      {
-        texto: 'Estudar a lâmina na vitrine enquanto o penhorista atende',
-        efeito(s) {
-          passar(s, 1);
-          if (teste(s, ['mente'], 9)) {
-            atributo(s, 'mente', 0.4);
-            atributo(s, 'fluxo', 0.3);
-            return 'O fio tem desgaste de um lado só, perto da ponta: o dono cortava sempre de cima para baixo, com o pulso firme. Você passa a manhã repetindo o movimento com a mão vazia, na rua dos curtumes. (Mente +0,4; Fluxo +0,3.)';
-          }
-          atributo(s, 'mente', 0.1);
-          return 'O penhorista fecha a vitrine com um pano antes que você veja qualquer coisa. "Olhar também se paga."';
+          return 'Dois discípulos da Lâmina descem toda semana para comprar papel no mercado. Na casa de chá, o mais velho reconhece o nó de seda e fica de pé. A espada era de um mestre que desceu a escadaria velho e doente, e de quem ninguém teve mais notícia. Ele segura a bainha com as duas mãos e pergunta o seu nome, para levar a Ohak junto com ela. (Presença +0,3.)';
         },
       },
       {
@@ -146,7 +134,7 @@ export const EVENTOS_CIDADES: Evento[] = [
           if (teste(s, ['presenca'], 10)) {
             reputacao(s, 'ohak', 2);
             reputacao(s, 'yeonseong', -1);
-            return 'O penhorista pensa na guarda de Ohak descendo até a loja dele e tira a espada da vitrine na mesma hora. Na semana seguinte, ela não está mais lá, e ele jura que a mandou de volta. O menino de rua jura que viu um homem dos Mok sair com ela debaixo do braço.';
+            return 'O penhorista pensa na guarda de Ohak descendo até a loja dele e tira a espada da vitrine na mesma hora. Na semana seguinte, ela não está mais lá, e ele jura que a mandou de volta. O menino de rua jura que viu um mercador da Estepe sair com ela debaixo do braço.';
           }
           reputacao(s, 'yeonseong', -2);
           return 'O penhorista ri e põe a espada mais para a frente na vitrine, com o preço riscado e outro maior escrito em cima: 45.';
@@ -156,52 +144,11 @@ export const EVENTOS_CIDADES: Evento[] = [
   },
   // ——— Seoha ———
   {
-    id: 'seoha-o-correio-fechado',
-    regiao: 'seoha',
-    titulo: 'O correio fechado',
-    texto: () =>
-      'Atrás de uma porta pregada, o correio de Seoha ainda guarda os sacos de cartas do ano da febre. Ninguém veio buscar: quem escreveu morreu, ou fugiu, ou as duas coisas. A poeira roxa entrou pelas frestas e assentou sobre os envelopes, mas muitos ainda têm o nome e a rua legíveis. Metade é endereçada a Yeonseong.',
-    opcoes: [
-      {
-        texto: 'Levar um saco de cartas para entregar em Yeonseong',
-        efeito(s) {
-          passar(s, 2);
-          s.corrupcao += 1;
-          marcar(s, 'levou-as-cartas-de-seoha');
-          s.agenda.push({ ano: ano(s) + 1, id: 'seoha-a-carta-entregue' });
-          return 'Você bate a poeira dos envelopes um por um, do lado de fora, com o rosto enrolado num pano. Mesmo assim, a garganta arde a semana inteira. São quarenta e três cartas para Yeonseong. (Corrupção +1.)';
-        },
-      },
-      {
-        texto: 'Procurar nos sacos alguma carta com dinheiro dentro',
-        efeito(s) {
-          passar(s, 1);
-          s.corrupcao += 1;
-          if (teste(s, ['mente'], 9)) {
-            s.prata += 18;
-            marcar(s, 'abriu-as-cartas-de-seoha');
-            return 'Os envelopes com moeda dentro pesam diferente. Você acha nove e junta 18 de prata, contadas com a mão enluvada. As cartas abertas ficam no chão do correio, com a poeira entrando nelas. (Corrupção +1.)';
-          }
-          marcar(s, 'abriu-as-cartas-de-seoha');
-          ferir(s, 4);
-          return 'Você abre envelope atrás de envelope e acha papel, papel, papel e uma mecha de cabelo de criança. A poeira sobe a cada saco que vira. Você sai tossindo e de mãos vazias. (Corrupção +1.)';
-        },
-      },
-      {
-        texto: 'Pregar a porta de novo e seguir',
-        efeito(s) {
-          atributo(s, 'presenca', 0.2);
-          return 'Você recoloca as tábuas com uma pedra no lugar do martelo. Na porta, alguém escreveu a carvão, há muito tempo, a palavra "esperem". Você não sabe se era para quem ia chegar ou para quem já tinha ido embora.';
-        },
-      },
-    ],
-  },
-  {
     id: 'seoha-a-pintora-das-portas',
     regiao: 'seoha',
     titulo: 'A pintora das portas',
     texto: () =>
-      'Numa rua de casas fechadas, uma mulher de cabelo branco pinta rostos nas portas, um em cada porta, com tinta de terra e um pincel de crina. Ela se chama Gam Bong-ae e morava nesta rua antes da febre. "Eu pinto quem morava em cada casa. Se eu parar, ninguém mais sabe." Faltam onze portas, e o pote de tinta está quase vazio.',
+      'Numa rua de portas escancaradas, uma mulher de cabelo branco pinta rostos nas folhas das portas, com tinta de terra e um pincel de crina. Ela se chama Gam Bong-ae e mora em Yeonseong. A avó da avó dela morava nesta rua no ano da febre e pintou os vizinhos de memória antes de ir embora. Desde então, alguém da família sobe a cada geração para repintar antes que a tinta suma. Faltam onze portas, e o pote está quase vazio.',
     opcoes: [
       {
         texto: 'Buscar terra vermelha na encosta para a tinta dela',
@@ -209,7 +156,7 @@ export const EVENTOS_CIDADES: Evento[] = [
           passar(s, 2);
           atributo(s, 'corpo', 0.3);
           marcar(s, 'trouxe-tinta-para-bong-ae');
-          return 'Duas semanas carregando terra da encosta, onde a poeira roxa não chega. Bong-ae mói a terra com óleo de lamparina e volta a pintar. Na última porta antes de você ir embora, ela pinta um rosto que você não conhece e diz que é o filho dela. (Corpo +0,3.)';
+          return 'Duas semanas carregando terra da encosta, onde a poeira roxa não chega. Bong-ae mói a terra e mistura com óleo de lamparina, e volta a pintar. Na última porta antes de você ir embora, ela pinta o rosto de um menino de orelhas grandes e diz que é o filho da primeira pintora. (Corpo +0,3.)';
         },
       },
       {
@@ -217,20 +164,20 @@ export const EVENTOS_CIDADES: Evento[] = [
         efeito(s) {
           passar(s, 1);
           atributo(s, 'mente', 0.5);
-          return 'O ferreiro que cantava errado. As gêmeas que roubavam pêssegos. O monge que vinha da Lamparina às quintas e foi o primeiro a ficar com as veias roxas. Ela conta cada porta como quem conta vizinhos numa festa. Quando o sol se põe, ainda faltam seis. (Mente +0,5.)';
+          return 'Ela tira da manga um caderno costurado e recosturado, com o nome de cada morador escrito pela primeira pintora. O ferreiro que cantava errado. As gêmeas que roubavam pêssegos do quintal do magistrado. Bong-ae lê devagar, porque a letra é antiga. Quando o sol se põe, ainda faltam seis portas. (Mente +0,5.)';
         },
       },
       {
-        texto: 'Dizer a ela que a poeira vai matá-la se ficar',
+        texto: 'Dizer a ela que a poeira faz mal a quem fica muito tempo',
         efeito(s) {
           if (teste(s, ['presenca'], 10)) {
             passar(s, 1);
             marcar(s, 'tirou-bong-ae-de-seoha');
             reputacao(s, 'yeonseong', 1);
-            return 'Ela ouve, olha as onze portas que faltam e fica um tempo calada. Depois pinta mais uma, a da casa dela, e deixa as outras dez em branco. Você leva Bong-ae e o pote vazio até Yeonseong, onde uma sobrinha dela vende sandálias perto do portão sul.';
+            return 'Ela ouve, olha as onze portas que faltam e fica um tempo calada. Depois pinta mais uma, a da casa da família, e deixa as outras dez para a próxima geração. Você leva Bong-ae e o pote vazio de volta a Yeonseong.';
           }
           atributo(s, 'presenca', 0.1);
-          return 'Ela continua pintando enquanto você fala, e no fim responde sem virar o rosto: "Eu sei o que a poeira faz. Eu vi a rua inteira." O pincel não para.';
+          return 'Ela continua pintando enquanto você fala e no fim responde sem virar o rosto: "A minha mãe subiu, a avó dela subiu. Eu volto quando acabar."';
         },
       },
     ],
@@ -263,7 +210,7 @@ export const EVENTOS_CIDADES: Evento[] = [
           passar(s, 1);
           reputacao(s, 'ohak', 4);
           marcar(s, 'salvou-o-pinheiro-marcado');
-          return 'Dois discípulos descem com você. O lenhador vai embora com o machado e nenhuma tora. Um dos discípulos passa a mão no tronco e diz o nome de um mestre que morreu antes de ele nascer, um mestre que treinou ali a vida inteira.';
+          return 'Dois discípulos descem com você. O lenhador vai embora com o machado e nenhuma tora. Um dos discípulos passa a mão no tronco e diz o nome de um mestre que treinou ali a vida inteira e morreu antes de ele nascer.';
         },
       },
       {
@@ -273,7 +220,7 @@ export const EVENTOS_CIDADES: Evento[] = [
           s.prata += 9;
           atributo(s, 'corpo', 0.3);
           marcar(s, 'cortou-o-pinheiro-marcado');
-          return 'Quatro toras, duas viagens até a estrada. O lenhador paga 9 de prata e conta que em Yeonseong uma tora com risco de espada vale o dobro, porque os ricos gostam de pendurar na parede. (Corpo +0,3.)';
+          return 'Quatro toras, duas viagens até a estrada. O lenhador paga 9 de prata e conta que em Yeonseong uma tábua com risco de espada vale o dobro, porque os ricos gostam de pendurar na parede. (Corpo +0,3.)';
         },
       },
     ],
@@ -286,7 +233,7 @@ export const EVENTOS_CIDADES: Evento[] = [
     titulo: 'A capitã da ronda',
     condicao: (s) => tem(s, 'aceitou-a-prata-da-muralha'),
     texto: () =>
-      'A capitã da ronda de inverno, Dan Ok-hui, espera você numa casa de chá com um frasco vazio em cima da mesa. Ela achou o cesto: os frascos de Qi selvagem foram parar nas mãos de meninos do portão sul, e dois deles estão na casa dos febris. "A marca da corda estava no seu trecho."',
+      'A capitã da ronda, Dan Ok-hui, espera você numa casa de chá com um frasco vazio em cima da mesa. Ela seguiu os frascos: voltaram para dentro da muralha pelo portão sul, nas mãos de meninos, e dois deles estão na casa dos febris. "A marca da corda estava no seu trecho."',
     opcoes: [
       {
         texto: 'Contar quem pagou e como o homem era',
@@ -304,7 +251,7 @@ export const EVENTOS_CIDADES: Evento[] = [
           s.prata -= 25;
           reputacao(s, 'yeonseong', 3);
           marcar(s, 'pagou-os-febris-do-portao');
-          return 'Ok-hui conta as moedas, guarda no cinto e manda um garoto levar à casa dos febris. "Isso não apaga a corda." Mas, quando você sai, ela já está falando de outra coisa com o homem do balcão.';
+          return 'Ok-hui conta as moedas, guarda no cinto e manda um garoto levar à casa dos febris. Quando você sai, ela já está falando de outra coisa com o homem do balcão.';
         },
       },
       {
@@ -315,35 +262,7 @@ export const EVENTOS_CIDADES: Evento[] = [
           }
           reputacao(s, 'yeonseong', -5);
           marcar(s, 'mentiu-a-capita');
-          return 'Ok-hui deixa você terminar e põe na mesa a lanterna da ronda, com o seu número pintado nela, achada embaixo do seu trecho no dia seguinte. A partir daí, o seu rosto é conhecido em todos os portões.';
-        },
-      },
-    ],
-  },
-  {
-    id: 'seoha-a-carta-entregue',
-    regiao: 'yeonseong',
-    soAgenda: true,
-    titulo: 'A carta de Seoha',
-    condicao: (s) => tem(s, 'levou-as-cartas-de-seoha'),
-    texto: () =>
-      'Das quarenta e três cartas de Seoha, você entregou trinta e uma: as outras eram para casas que já não existem. Hoje, uma mulher que recebeu uma delas atravessa o mercado para falar com você. É da irmã dela, escrita no último dia antes de o portão de Seoha fechar. "Ela escreveu que não estava com medo. Eu passei a vida achando que ela tinha morrido com medo."',
-    opcoes: [
-      {
-        texto: 'Ouvir o que mais a carta dizia',
-        efeito(s) {
-          atributo(s, 'presenca', 0.4);
-          reputacao(s, 'yeonseong', 2);
-          return 'Ela lê a carta inteira em voz alta, no meio do mercado, e as pessoas param para ouvir. É sobre um gato, um pé de ameixa e a receita de um bolinho. Quando termina, um homem da banca ao lado diz que a irmã dele também morava em Seoha e pergunta se sobrou alguma carta. (Presença +0,4.)';
-        },
-      },
-      {
-        texto: 'Voltar a Seoha atrás das cartas que sobraram no correio',
-        efeito(s) {
-          passar(s, 4);
-          s.corrupcao += 2;
-          reputacao(s, 'yeonseong', 4);
-          return 'Mais um mês de poeira e de nomes de rua. Você traz o último saco do correio de Seoha e entrega carta por carta, de porta em porta, em Yeonseong. Algumas portas não abrem. A maioria abre. (Corrupção +2.)';
+          return 'Ok-hui deixa você terminar e põe na mesa um frasco com o selo dos Mok, achado entre as pedras do seu trecho no dia seguinte. A partir daí, o seu rosto é conhecido em todos os portões.';
         },
       },
     ],
