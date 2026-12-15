@@ -592,7 +592,7 @@ export const EXTRAS_ORIGENS: OpcaoExtra[] = [
           const c = corromper(s, 2);
           reputacao(s, 'bambuzal', 3);
           atributo(s, 'fluxo', 0.4);
-          return `Você deixa a água encostar nos lábios e devolve a tigela com uma reverência funda. Quando o rezador mais velho se vira para encher a próxima, o resto escorre pela sua manga até a raiz de um bambu. Os rezadores tocam a sua testa como tocam a de um irmão. Na boca fica só um formigamento. (Corrupção +${c}.)`;
+          return `Você deixa a água encostar nos lábios e devolve a tigela com uma reverência funda. Quando o rezador mais velho se vira para encher a próxima, o resto escorre pela sua manga até a raiz de um bambu. Os rezadores tocam a sua testa como tocam a de alguém da irmandade. Na boca fica só um formigamento. (Corrupção +${c}.)`;
         }
         const c = corromper(s, 6);
         reputacao(s, 'bambuzal', -3);

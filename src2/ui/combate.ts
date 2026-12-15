@@ -49,7 +49,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
   const intencao = tecnicaPorId(c.intencao)!;
   const cor = TRILHAS[trilhaDe(s)].cor;
   const minhas = j.tecnicas.map((id) => tecnicaPorId(id)!).filter(Boolean);
-  const estado = (l: typeof j) => [l.atordoado ? 'atordoado' : '', l.aberto > 0 ? 'aberto' : '', l.veneno > 0 ? `veneno ${l.veneno}` : '', l.foco && !l.carga ? 'focado' : '', l.carga ? 'juntando força' : ''].filter(Boolean).join(' · ');
+  const estado = (l: typeof j) => [l.atordoado ? 'sem reação' : '', l.aberto > 0 ? 'guarda aberta' : '', l.veneno > 0 ? `veneno ${l.veneno}` : '', l.foco && !l.carga ? 'em foco' : '', l.carga ? 'juntando força' : ''].filter(Boolean).join(' · ');
   const fim = c.fim;
   som.musica(fim ? 'silencio' : 'combate');
   // Dica tática: destaca a técnica que faz sentido agora (sem jogar pelo jogador).
@@ -88,7 +88,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         <div style="height:8px"></div>
         ${
           fim
-            ? `<button class="botao primario" data-acao="concluir" ${animando ? 'disabled' : ''}>${fim === 'vitoria' ? 'Vitória! Continuar' : fim === 'fuga' ? 'Fugiu. Continuar' : s.vivo ? 'Derrotado. Continuar' : 'Continuar'}</button>`
+            ? `<button class="botao primario" data-acao="concluir" ${animando ? 'disabled' : ''}>${fim === 'vitoria' ? 'Vitória! Continuar' : fim === 'fuga' ? 'Fugiu. Continuar' : s.vivo ? 'Derrota. Continuar' : 'Continuar'}</button>`
             : `<div class="golpes">${minhas
                 .map((t) => {
                   const custo = custoQi(j, t);

@@ -23,7 +23,7 @@ const avancado = () => {
   s.reputacao = { baixio: 12, ohak: 20, yeonseong: 5 };
   s.semana = 48 * 9;
   s.regiao = 'ohak';
-  s.diario = ['Primavera do Ano 320 — Rompimento! Núcleo Formado.', 'Inverno do Ano 319 — Aceito na Seita da Lâmina Serena.'];
+  s.diario = ['Primavera do Ano 320 — Rompimento! Núcleo Formado.', 'Inverno do Ano 319 — Entrada na Seita da Lâmina Serena.'];
   atualizarTecnicas(s);
   s.escolhaTecnica = null;
   s.tecnicas.push('mil-degraus');

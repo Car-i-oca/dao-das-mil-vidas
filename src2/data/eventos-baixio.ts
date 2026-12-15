@@ -354,7 +354,7 @@ export const EVENTOS_BAIXIO: Evento[] = [
           }
           reputacao(s, 'baixio', -8);
           marcar(s, 'culpou-o-barqueiro');
-          return 'O filho do chefe da aldeia lembra de ter visto você ajudando a carregar o barco. Não há gritaria. A notícia corre o Baixio em dois dias, e daí em diante, quando falam de você nas palafitas, é como o ladrão de areia do dique.';
+          return 'O filho do chefe da aldeia lembra de ter visto você ajudando a carregar o barco. Não há gritaria. A notícia corre o Baixio em dois dias, e daí em diante, quando falam de você nas palafitas, é como quem roubou a areia do dique.';
         },
       },
     ],

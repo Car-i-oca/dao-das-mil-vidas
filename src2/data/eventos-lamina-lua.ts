@@ -385,7 +385,7 @@ export const EVENTOS_LAMINA_LUA: Evento[] = [
     titulo: 'O guarda do portão de Ohak',
     condicao: (s) => s.seita !== 'lamina-serena',
     texto: () =>
-      'No portão de Ohak, um guarda de túnica cinza barra a passagem de quem não é da seita e pergunta, com uma paciência que parece cansaço: "Qual é o seu assunto aqui, forasteiro?" Atrás dele, a escadaria sobe a perder de vista.',
+      'No portão de Ohak, um guarda de túnica cinza barra a passagem de quem não é da seita e pergunta, com uma paciência que parece cansaço: "Qual é o seu assunto aqui, gente de fora?" Atrás dele, a escadaria sobe a perder de vista.',
     opcoes: [
       {
         texto: 'Dizer a verdade: quer ver como se treina na Lâmina',

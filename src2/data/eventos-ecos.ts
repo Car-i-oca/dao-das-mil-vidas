@@ -346,7 +346,7 @@ export const EVENTOS_ECOS: Evento[] = [
           passar(s, 3);
           afeicao(s, 'abade', 5);
           atributo(s, 'mente', 0.4);
-          return 'O mercador cobra quarenta de prata pela lasca que comprou por vinte e cinco, e você paga calado. O monge sineiro encaixa a lasca com cola de arroz e gelo novo. No inverno seguinte a nota volta, um pouco mais grave que antes.';
+          return 'O mercador cobra quarenta de prata pela lasca que comprou por vinte e cinco, e você paga sem dizer nada. O monge sineiro encaixa a lasca com cola de arroz e gelo novo. No inverno seguinte a nota volta, um pouco mais grave que antes.';
         },
       },
       {

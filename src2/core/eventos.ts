@@ -67,7 +67,7 @@ function eventoDeLuto(id: string): Evento | undefined {
     titulo: `A morte de ${modelo.nome}`,
     texto: (s) => {
       const r = s.mundo.rivais.find((x) => x.id === id);
-      return `Um mensageiro traz a notícia: ${modelo.nome} morreu ${r?.causa ?? ''}. ${(s.npcs[id] ?? 0) >= 4 ? 'Você se lembra da última vez que riram juntos.' : (s.npcs[id] ?? 0) <= -4 ? 'Você esperava sentir alívio. Não sente.' : 'Era alguém que você media com os olhos desde a juventude.'}`;
+      return `Um mensageiro traz a notícia: ${modelo.nome} morreu ${r?.causa ?? ''}. ${(s.npcs[id] ?? 0) >= 4 ? 'Você se lembra da última vez que riram lado a lado.' : (s.npcs[id] ?? 0) <= -4 ? 'Você esperava sentir alívio. Não sente.' : 'Era alguém que você media com os olhos desde a juventude.'}`;
     },
     opcoes: [
       {
@@ -80,7 +80,7 @@ function eventoDeLuto(id: string): Evento | undefined {
         },
       },
       {
-        texto: 'Treinar sozinho em memória',
+        texto: 'Treinar a sós em memória',
         efeito(s) {
           atributo(s, 'corpo', 0.8);
           return 'Você repete a técnica preferida do morto até as mãos sangrarem. É o único luto que sabe fazer.';

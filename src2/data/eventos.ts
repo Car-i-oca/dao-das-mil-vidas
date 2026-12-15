@@ -86,7 +86,7 @@ const EVENTOS_BASE: Evento[] = [
           marcar(s, 'fugiu-da-cheia');
           lembrar(s, 'eun-ho', 'fugiu para o dique na noite da Cheia');
           if (s.npcs['eun-ho'] !== undefined) afeicao(s, 'eun-ho', -4);
-          return 'Você salva a si mesmo, e ainda acha um saquinho de prata boiando. Do dique, vê Cha Eun-ho voltar para a água sozinho. Ele não esquece quem ficou no seco.';
+          return 'Você se salva, e ainda acha um saquinho de prata boiando. Do dique, vê Cha Eun-ho voltar para a água sozinho. Ele não esquece quem ficou no seco.';
         },
       },
     ],
@@ -190,7 +190,7 @@ const EVENTOS_BASE: Evento[] = [
         texto: 'Recusar o serviço',
         efeito(s) {
           atributo(s, 'presenca', 0.5);
-          return 'Pyo dá de ombros e chama outro garoto. Você ganha a fama de quem não se mete em sujeira, que no Cais vale pouco e em outros lugares vale muito.';
+          return 'Pyo dá de ombros e chama outra criança. Você ganha a fama de quem não se mete em sujeira, que no Cais vale pouco e em outros lugares vale muito.';
         },
       },
     ],
@@ -219,7 +219,7 @@ const EVENTOS_BASE: Evento[] = [
           if (teste(s, ['mente', 'presenca'], 10)) {
             atributo(s, 'mente', 1);
             marcar(s, 'segredo-mok');
-            return 'Eles entram numa casa de chá e falam de "frascos" e de "a Fenda alargar só um pouco". Você sai antes de ser visto, sabendo algo que vale muito. (Mente +1.)';
+            return 'Eles entram numa casa de chá e falam de "frascos" e de "a Fenda alargar só um pouco". Você sai antes que alguém veja, sabendo algo que vale muito. (Mente +1.)';
           }
           ferir(s, 6);
           return 'Um deles percebe e espera você no beco. Você volta para casa mancando e sem saber de nada.';
@@ -562,7 +562,7 @@ const EVENTOS_BASE: Evento[] = [
           ferir(s, Math.ceil(s.saudeMax * 0.25));
           afeicao(s, 'dok', 2);
           atributo(s, 'fluxo', 1);
-          return 'Você corta a palma sobre a tigela de prata. Dok ri alto: "Esperto. O rio aceita." O Qi selvagem da tigela responde ao seu sangue. (Fluxo +1.)';
+          return 'Você corta a palma sobre a tigela de prata. Dok ri alto: "Esperteza. O rio aceita." O Qi selvagem da tigela responde ao seu sangue. (Fluxo +1.)';
         },
       },
     ],

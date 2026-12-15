@@ -286,7 +286,7 @@ function aplicarAtaque(c: Combate, s: Estado, lado: Lado, t: Tecnica, defesaAtiv
     a.aberto = 2;
     a.carga = false;
     a.foco = false;
-    c.log.push(`${quem} usa ${t.nome}, mas só acerta o ar. ${lado === 'jogador' ? 'Você fica exposto' : `${a.nome} fica ${a.feminino ? 'exposta' : 'exposto'}`}.`);
+    c.log.push(`${quem} usa ${t.nome}, mas só acerta o ar. ${lado === 'jogador' ? 'Você fica sem guarda' : `${a.nome} fica ${a.feminino ? 'exposta' : 'exposto'}`}.`);
     c.golpes.push({ lado, tecnica: t.id, tipo: t.tipo, dano: 0, acerto: false });
     return;
   }
@@ -338,7 +338,7 @@ function aplicarAtaque(c: Combate, s: Estado, lado: Lado, t: Tecnica, defesaAtiv
   if (d.postura <= 0) {
     d.atordoado = true;
     d.postura = d.posturaMax;
-    texto += lado === 'jogador' ? ` ${d.nome} perde a postura e fica ${d.feminino ? 'atordoada' : 'atordoado'}.` : ' Você perde a postura e fica atordoado.';
+    texto += lado === 'jogador' ? ` ${d.nome} perde a postura e fica ${d.feminino ? 'atordoada' : 'atordoado'}.` : ' Você perde a postura e fica sem reação.';
   }
   c.log.push(`${quem} usa ${t.nome} e ${escolher(s.rng, t.pesado ? FRASES_PESADO : FRASES_ACERTO)}: ${dano} de dano.${texto}`);
   c.golpes.push({ lado, tecnica: t.id, tipo: t.tipo, dano, acerto: true });
@@ -369,7 +369,7 @@ function agir(c: Combate, s: Estado, lado: Lado, t0: Tecnica, defesaOutro: Tecni
     a.atordoado = false;
     a.carga = false;
     a.foco = false;
-    c.log.push(lado === 'jogador' ? 'Você está atordoado e perde o turno.' : `${a.nome} está ${a.feminino ? 'atordoada' : 'atordoado'} e não reage.`);
+    c.log.push(lado === 'jogador' ? 'Sem reação, você perde o turno.' : `${a.nome} está ${a.feminino ? 'atordoada' : 'atordoado'} e não reage.`);
     return;
   }
   // Se o Qi acabou entre a escolha e a ação (Apagar a Chama), ou o preparo foi desfeito, sai um golpe simples.

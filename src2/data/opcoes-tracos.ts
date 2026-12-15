@@ -451,7 +451,7 @@ export const EXTRAS_TRACOS: OpcaoExtra[] = [
         atributo(s, 'mente', 0.5);
         s.saude = Math.min(s.saudeMax, s.saude + 8);
         marcar(s, 'sabe-o-segredo-da-velha');
-        return 'Dois dedos batidos de leve no prato, o sinal dos ladrões de feira. A velha para de pesar e chama você para trás da barraca, como quem chama um colega. "O fiscal é quem mede os pesos da feira, e meu filho deve a ele uma taxa que nunca acaba", ela conta, baixinho. Depois embrulha de graça um maço das ervas boas, as que ela não pesa para ninguém.';
+        return 'Dois dedos batidos de leve no prato, o sinal dos ladrões de feira. A velha para de pesar e chama você para trás da barraca, como quem chama alguém do ofício. "O fiscal é quem mede os pesos da feira, e meu filho deve a ele uma taxa que nunca acaba", ela conta, baixinho. Depois embrulha de graça um maço das ervas boas, as que ela não pesa para ninguém.';
       },
     },
   },

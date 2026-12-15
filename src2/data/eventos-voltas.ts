@@ -100,7 +100,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
       tem(s, 'alimentou-o-menino')
         ? 'Passaram-se quatro anos, e um rapaz de ombros largos para na sua frente no cais. É o menino da sopa, agora chefe de um bando de recados. "Eu disse que ia me lembrar", ele diz, e põe uma moeda de cobre na sua mão: a primeira informação, de graça.'
         : tem(s, 'pagou-o-menino')
-          ? 'Passaram-se quatro anos, e um rapaz de ombros largos para na sua frente no cais. É o menino das informações, agora dono de uma rede de recados. "Você me pagou antes de todo mundo", ele diz, sorrindo. "Hoje eu tenho um preço, mas para o senhor ele é mais baixo."'
+          ? 'Passaram-se quatro anos, e um rapaz de ombros largos para na sua frente no cais. É o menino das informações, agora dono de uma rede de recados. "Você me pagou antes de todo mundo", ele diz, sorrindo. "Hoje eu tenho um preço, mas para você ele é mais baixo."'
           : 'Passaram-se quatro anos, e um rapaz de ombros largos para na sua frente no cais. É o menino que você mandou embora, agora dono de uma rede de vigias. "Não guardo mágoa", ele diz. "Mas guardo tudo."',
     opcoes: [
       {

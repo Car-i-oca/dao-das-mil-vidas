@@ -33,7 +33,7 @@ export const EVENTOS_LAMPARINA: Evento[] = [
           marcar(s, 'chama-inclinada');
           marcar(s, 'viu-o-ralo');
           reputacao(s, 'lamparina', -3);
-          return 'Sob a base, um ralo estreito desce na rocha, e dele sobe um cheiro de ferro molhado. Um monge velho vê você de joelhos no chão e pergunta, baixo, se já terminou de ser curioso. Você devolve a base ao lugar.';
+          return 'Sob a base, um ralo estreito desce na rocha, e dele sobe um cheiro de ferro molhado. Um monge velho vê você de joelhos no chão e pergunta, baixo, se a curiosidade já passou. Você devolve a base ao lugar.';
         },
       },
       {
@@ -202,7 +202,7 @@ export const EVENTOS_LAMPARINA: Evento[] = [
           s.agenda.push({ ano: ano(s) + 2, id: 'lamparina-o-tropeiro-volta' });
           atributo(s, 'presenca', 0.8);
           passar(s, 1);
-          return 'Você canta o que lembra de uma canção do Baixio, desafinado, até a voz falhar. Os viajantes seguem a luz e chegam sozinhos. Os monges olham torto para a cantoria, mas ninguém reclama.';
+          return 'Você canta o que lembra de uma canção do Baixio, fora do tom, até a voz falhar. Os viajantes seguem a luz e chegam sozinhos. Os monges olham torto para a cantoria, mas ninguém reclama.';
         },
       },
       {

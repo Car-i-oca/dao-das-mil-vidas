@@ -414,7 +414,7 @@ export const EVENTOS_AGULHAS: Evento[] = [
           atributo(s, 'fluxo', 1);
           marcar(s, 'estojo-de-ye-rin');
           lembrar(s, 'ye-rin', 'recebeu o estojo da casa Bok');
-          return `Durante um mês ela ensina com a voz o que as mãos já não fazem, e você crava as agulhas em si mesmo sob o olhar dela.${p ? ' Os canais podres saem limpos.' : ''}${m ? ` No último dia, o ${m} se abre.` : ''} Ela fecha o estojo nas suas mãos. (Corrupção −10.)`;
+          return `Durante um mês ela ensina com a voz o que as mãos já não fazem, e você crava as agulhas no próprio corpo sob o olhar dela.${p ? ' Os canais podres saem limpos.' : ''}${m ? ` No último dia, o ${m} se abre.` : ''} Ela fecha o estojo nas suas mãos. (Corrupção −10.)`;
         },
       },
       {

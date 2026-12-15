@@ -413,7 +413,7 @@ export const EVENTOS_ECOS_MARCAS: Evento[] = [
           afeicao(s, 'abade', 2);
           reputacao(s, 'lamparina', 2);
           atributo(s, 'mente', 0.6);
-          return 'Seo-dam pega o frasco, confere o nível e assente. "Eu falo ao Abade que o frasco estava no lugar errado." Não é bem uma mentira, e os dois sabem. Proteção assim só funciona para quem aceita ser protegido, e você aceitou.';
+          return 'Seo-dam pega o frasco, confere o nível e assente. "Eu falo ao Abade que o frasco estava no lugar errado." Não é bem uma mentira, e os dois sabem. Proteção assim só funciona para quem aceita a proteção, e você aceitou.';
         },
       },
       {

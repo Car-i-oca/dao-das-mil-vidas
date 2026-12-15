@@ -11,7 +11,7 @@ export const EVENTOS_MARGENS: Evento[] = [
     regiao: 'margens',
     titulo: 'A fogueira dos caçadores',
     texto: () =>
-      'Numa saliência de pedra protegida do vento, cinco caçadores dividem um coelho assado e um odre de aguardente de arroz. Um deles reconhece você de longe e faz um gesto largo: "Quem anda sozinho aqui, ou é louco ou deve dinheiro. Senta."',
+      'Numa saliência de pedra protegida do vento, cinco caçadores dividem um coelho assado e um odre de aguardente de arroz. Um deles reconhece você de longe e faz um gesto largo: "Quem anda aqui sem companhia, ou perdeu o juízo ou deve dinheiro. Senta."',
     opcoes: [
       {
         texto: 'Sentar e ouvir as histórias da noite',
@@ -263,7 +263,7 @@ export const EVENTOS_MARGENS: Evento[] = [
             return 'Os traços errados parecem seguros demais para serem suspeitos. O cartógrafo agradece e sobe pelo caminho que levará os Mok a um beco sem saída. Os caçadores, quando ficam sabendo, passam a pagar a sua aguardente.';
           }
           reputacao(s, 'yeonseong', -4);
-          return 'Ele ergue os olhos de trás dos óculos e dá um sorriso triste: "Eu já passei por ali ontem, meu jovem." Risca uma cruz ao lado do seu nome, na margem do mapa.';
+          return 'Ele ergue os olhos de trás dos óculos e dá um sorriso triste: "Eu já passei por ali ontem, criança." Risca uma cruz ao lado do seu nome, na margem do mapa.';
         },
       },
       {
