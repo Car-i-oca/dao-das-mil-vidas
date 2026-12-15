@@ -125,11 +125,23 @@ function cultivo(ctx: Ctx): string {
   const prox = REINOS[s.reino + 1];
   const trilha = TRILHAS[trilhaDe(s)];
   const motivo = podeRomper(s);
+  // Fios de Qi: de cada meridiano aberto até o núcleo, correndo para dentro; os tortos ficam roxos e parados.
+  const fios = s.meridianos
+    .map((m, i) => {
+      if (!m) return '';
+      const [x, y] = POS_MERIDIANO[i];
+      const meio = `${(x + 100) / 2 + (y - 148) * 0.15} ${(y + 148) / 2 - (x - 100) * 0.15}`;
+      return `<path class="fio${m === 2 ? ' torto' : ''}" style="animation-delay:${(i * 0.17) % 1.2}s" d="M${x} ${y} Q${meio} 100 148"/>`;
+    })
+    .join('');
   const corpo = `<svg class="corpo-svg" viewBox="0 0 200 250" role="img" aria-label="Meridianos">
+    <defs><radialGradient id="aura-corpo"><stop offset="0" stop-color="#3fb7d9" stop-opacity=".45"/><stop offset="1" stop-color="#3fb7d9" stop-opacity="0"/></radialGradient></defs>
+    ${s.reino ? `<ellipse class="aura-corpo" cx="100" cy="135" rx="${70 + s.reino * 6}" ry="${100 + s.reino * 6}" fill="url(#aura-corpo)" opacity="${Math.min(1, 0.35 + s.reino * 0.15).toFixed(2)}"/>` : ''}
     <circle cx="100" cy="40" r="24" fill="#e7dcc6" stroke="#15121a" stroke-width="3"/>
     <path d="M64 72 Q100 62 136 72 L142 170 Q100 182 58 170 Z" fill="#e7dcc6" stroke="#15121a" stroke-width="3"/>
     <path d="M64 76 L30 150 M136 76 L172 160 M78 172 L80 238 M122 172 L120 238" stroke="#15121a" stroke-width="12" stroke-linecap="round"/>
     <path d="M64 76 L30 150 M136 76 L172 160 M78 172 L80 238 M122 172 L120 238" stroke="#e7dcc6" stroke-width="6" stroke-linecap="round"/>
+    ${fios}
     <circle class="nucleo" cx="100" cy="148" r="${8 + s.reino * 2}" fill="${s.reino ? '#3fb7d9' : 'none'}" opacity=".35"/>
     ${s.meridianos
       .map((m, i) => {
