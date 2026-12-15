@@ -5,6 +5,12 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Bambuzal, Estepe e Seoha, lote 2 (2026-12-15)
+  'tirou-a-novica-do-bambuzal': { piedade: 2 }, // levou no cesto de brotos a noviça que fugiu da tigela
+  'entregou-a-novica': { piedade: -2 }, // contou aos rezadores onde estava a noviça fugida
+  'ensinou-as-letras-na-estepe': { palavra: 1 }, // manteve de pé a tábua do professor de letras no acampamento
+  'vendeu-o-sino-de-seoha': { palavra: -1 }, // desceu o sino do mercado de Seoha para vender o bronze
+  'guardou-o-sino-de-seoha': { piedade: 1 }, // ficou com o neto do sineiro na frente dos saqueadores
   // Cheolsan e Agulhas, lote 2 (2026-12-15)
   'esvaziou-a-galeria-doze': { piedade: 2 }, // tirou os mineiros da galeria de ar podre contra a ordem do capataz
   'tapou-a-fenda-da-doze': { caminho: 1 }, // desceu no ar podre e tapou a fenda com barro
