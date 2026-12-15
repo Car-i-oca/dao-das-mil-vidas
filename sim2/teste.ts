@@ -11,7 +11,7 @@ import { TECNICAS } from '../src2/data/tecnicas';
 import { simularAno } from '../src2/core/mundo';
 import { comprar, fundarSeita, podeFundar, passar } from '../src2/core/tempo';
 import { faz, marcar } from '../src2/core/efeitos';
-import { legadoVazio, opcoesHeranca, registrarVida } from '../src2/core/legado';
+import { gastarSementeNascimento, legadoVazio, lerLegado, opcoesHeranca, registrarVida, sementeNascimento } from '../src2/core/legado';
 import { FINAIS } from '../src2/data/finais';
 import { SEITAS } from '../src2/data/seitas';
 import { criarLacos, pedirEntrada, explorar, idade, semanasViagem, trabalhar, treinar, viajar, SEMANAS_ANO } from '../src2/core/tempo';
@@ -870,6 +870,19 @@ teste('a vida registrada guarda a origem para o próximo sorteio', () => {
   registrarVida(l, s);
   assert.equal(l.vidas[0].origem, 'mercador');
   for (let i = 0; i < 50; i++) assert.notEqual(sortearNascimento(i, l.vidas[0].origem).origem, 'mercador');
+});
+
+teste('a sorte do nascimento fica presa até a vida começar', () => {
+  const l = legadoVazio();
+  let chamadas = 0;
+  const nova = () => (chamadas += 1, 1000 + chamadas);
+  const a = sementeNascimento(l, nova);
+  const b = sementeNascimento(lerLegado(JSON.stringify(l)), nova);
+  assert.equal(a, b);
+  assert.equal(sementeNascimento(l, nova), a);
+  gastarSementeNascimento(l);
+  assert.notEqual(sementeNascimento(l, nova), a);
+  assert.equal(lerLegado(JSON.stringify({ sementeNascimento: 'x' })).sementeNascimento, undefined);
 });
 
 console.log(`\n${n} testes passaram.`);

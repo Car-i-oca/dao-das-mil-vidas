@@ -2,13 +2,17 @@ import { criarPersonagem, validarEscolhas, type Escolhas } from '../core/estado'
 import { atualizarTecnicas } from '../core/cultivo';
 import { DEFEITOS, NOME_ATRIBUTO, ORIGENS, TALENTOS, type Atributo } from '../data/personagem';
 import { REGIOES } from '../data/regioes';
-import { descreverHeranca, opcoesHeranca } from '../core/legado';
+import { descreverHeranca, gastarSementeNascimento, opcoesHeranca, sementeNascimento } from '../core/legado';
 import { sortearNascimento } from '../core/sorteio';
 import { esc, type Ctx } from './comum';
 
 /** Criação em três passos: quem você é, no que é bom, o que te atrapalha. */
 export function telaCriacao(ctx: Ctx, app: HTMLElement, voltar: () => void): void {
-  const e: Escolhas = { nome: '', origem: '', talentos: [], defeito: '', semente: (Date.now() ^ (Math.random() * 1e9)) >>> 0 };
+  // A sorte fica presa até a vida começar: sair para o título e voltar não troca o que saiu.
+  const jaTinha = typeof ctx.legado.sementeNascimento === 'number';
+  const semente = sementeNascimento(ctx.legado, () => Date.now() ^ (Math.random() * 1e9));
+  if (!jaTinha) ctx.salvarLegado();
+  const e: Escolhas = { nome: '', origem: '', talentos: [], defeito: '', semente };
   let passo = 0;
   const herancas = opcoesHeranca(ctx.legado);
   let escolhaHeranca = -1;
@@ -119,6 +123,8 @@ export function telaCriacao(ctx: Ctx, app: HTMLElement, voltar: () => void): voi
       }
       const s = criarPersonagem(e);
       atualizarTecnicas(s);
+      gastarSementeNascimento(ctx.legado);
+      ctx.salvarLegado();
       ctx.estado = s;
       const origem = ORIGENS.find((o) => o.id === e.origem)!;
       ctx.ultimo = `${s.nome} começa a vida ${REGIOES[s.regiao].em}. ${origem.texto}`;
