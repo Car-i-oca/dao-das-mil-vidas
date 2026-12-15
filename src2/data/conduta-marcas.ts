@@ -44,7 +44,10 @@ export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
   'roubou-na-festa': { palavra: -2 }, // tirou das bolsas na festa das lanternas
   'mandou-os-ki-a-lamparina': { piedade: 1 }, // pagou a viagem do menino febril até o mosteiro
   'pagou-o-noviciado-de-ha-neul': { piedade: 1 }, // mandou prata ao noviço Ha-neul na Lamparina
-  'reparou-as-palafitas': { palavra: 1 }, // pagou a areia vendida com dois meses de trabalho, sem confessar
+  'reparou-as-palafitas': { piedade: 1 }, // pagou a areia vendida com dois meses de trabalho, sem confessar
+  'cobrou-o-magistrado': { piedade: 1 }, // foi a Yeonseong cobrar o magistrado pelo dique
+  'venceu-a-festa': { caminho: 1 }, // ganhou a luta de vara da festa das lanternas sem truque
+  'enganou-o-cobrador': { palavra: -1, piedade: 1 }, // inventou um decreto para o cobrador soltar a leitoa
   'ensinou-o-filho-da-viuva': { piedade: 1 }, // ensinou o filho da viúva Na a ficar de pé num barco
   'abateu-a-divida': { piedade: 1 }, // pagou 25 de prata da dívida de Gi-tae sem ele pedir
   'abrigou-a-peregrina': { piedade: 1 }, // deu a própria esteira à fugitiva do Culto

@@ -2,11 +2,12 @@ import type { Estado } from '../core/estado';
 import { afeicao, atributo, corromper, ferir, lembrar, marcar, reputacao, tem, teste } from '../core/efeitos';
 import { ano, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
+import { qiMax } from '../core/cultivo';
 import type { Evento } from './eventos';
 
 /**
- * Baixio das Garças, lote 2 (2026-12-15). Toda vida começa aqui e a região só tinha quatro cenas soltas,
- * então o começo de cada vida se repetia. Seis cenas novas e três que voltam anos depois.
+ * Baixio das Garças, lote 2 (2026-12-15). Três das cinco origens começam aqui e a região só tinha quatro cenas soltas,
+ * então o começo da vida se repetia. Seis cenas novas e três que voltam anos depois.
  * Toda marca nova pesa na conduta (conduta-marcas.ts) ou é lida por uma volta deste arquivo.
  */
 
@@ -30,10 +31,10 @@ export const EVENTOS_BAIXIO: Evento[] = [
             s.agenda.push({ ano: ano(s) + 2, id: 'baixio-a-garca-volta' });
             return 'Duas semanas trocando a tala e espremendo o roxo da pena com os dedos. No décimo quarto dia ela abre as duas asas, dá três passos pela lama e sobe. As crianças do dique juram que ela passou por cima da sua palafita antes de sumir.';
           }
-          corromper(s, 2);
+          const c = corromper(s, 2);
           marcar(s, 'curou-a-garca');
           s.agenda.push({ ano: ano(s) + 2, id: 'baixio-a-garca-volta' });
-          return 'A tala sai torta e o roxo passa da pena para os seus dedos, que formigam por dias. A garça manca pelo arrozal uma semana inteira e, numa manhã, já não está lá. Você não sabe se ela voou ou se a água levou.';
+          return `A tala sai torta e o roxo passa da pena para os seus dedos, que formigam por dias. A garça manca pelo arrozal uma semana inteira e, numa manhã, já não está lá. Ninguém viu se ela voou ou se a água levou. (Corrupção +${c}.)`;
         },
       },
       {
@@ -52,7 +53,7 @@ export const EVENTOS_BAIXIO: Evento[] = [
           s.prata += 12;
           reputacao(s, 'baixio', -1);
           marcar(s, 'vendeu-as-penas-roxas');
-          return 'Um comprador de Yeonseong paga 12 de prata pelas penas, sem perguntar de onde vieram, e as embrulha em papel encerado como se fossem queimar a mão. A garça fica no arrozal, careca de um lado, e ninguém sabe dizer quem fez aquilo. Você sabe.';
+          return 'Um comprador de Yeonseong paga 12 de prata pelas penas, sem perguntar de onde vieram, e as embrulha em papel encerado como se fossem queimar a mão. A garça fica no arrozal, careca de um lado. A velha do arrozal vizinho viu você arrancando as penas e conta para quem quiser ouvir.';
         },
       },
     ],
@@ -101,7 +102,7 @@ export const EVENTOS_BAIXIO: Evento[] = [
           s.prata += 10;
           marcar(s, 'vendeu-as-sacas-do-dique');
           s.agenda.push({ ano: ano(s) + 1, id: 'baixio-o-dique-cede' });
-          return 'Um barqueiro de passagem paga 10 de prata por vinte sacas, que ninguém tinha contado. Você ajuda a carregar no escuro. No dia seguinte, o chefe da aldeia coça a cabeça diante da pilha menor e acha que contou errado.';
+          return 'Um barqueiro de passagem paga 10 de prata por vinte sacas. Você ajuda a carregar no escuro. No dia seguinte, o chefe da aldeia coça a cabeça diante da pilha menor e acha que contou errado.';
         },
       },
     ],
@@ -122,7 +123,7 @@ export const EVENTOS_BAIXIO: Evento[] = [
           reputacao(s, 'baixio', 4);
           marcar(s, 'pagou-pela-viuva-na');
           s.agenda.push({ ano: ano(s) + 4, id: 'baixio-o-filho-da-viuva' });
-          return 'Você conta 15 de prata na mão do cobrador, que confere cada moeda contra a luz e solta a corda. A viúva Na não agradece; vai para dentro com a leitoa. O menino fica parado na porta, decorando o seu rosto.';
+          return 'Você conta 15 de prata na mão do cobrador, que morde uma das moedas e solta a corda. A viúva Na não agradece; vai para dentro com a leitoa. O menino fica parado na porta, decorando o seu rosto.';
         },
       },
       {
@@ -133,10 +134,12 @@ export const EVENTOS_BAIXIO: Evento[] = [
             reputacao(s, 'yeonseong', -3);
             marcar(s, 'enfrentou-o-cobrador');
             s.agenda.push({ ano: ano(s) + 4, id: 'baixio-o-filho-da-viuva' });
-            return 'Você enrola a corda no punho e não diz nada. O cobrador mede o seu braço, mede os vizinhos que foram saindo das palafitas e decide que o imposto pode esperar a próxima lua. Leva o chapéu e deixa a leitoa.';
+            return 'Você enrola a corda no punho e não diz nada. O cobrador mede o seu braço, mede os vizinhos que foram saindo das palafitas e decide que o imposto pode esperar a próxima lua. Ajeita o chapéu e vai embora sem a leitoa.';
           }
-          iniciarCombate(s, 'ladrao-dique', undefined, 'O cobrador larga a corda, tira o chapéu engomado e chama o carregador que veio com ele, um homem do tamanho de uma porta.');
-          return 'O cobrador não recua. Assobia, e o carregador dele larga o cesto e vem andando.';
+          marcar(s, 'enfrentou-o-cobrador');
+          s.agenda.push({ ano: ano(s) + 4, id: 'baixio-o-filho-da-viuva' });
+          iniciarCombate(s, 'carregador-do-cobrador', undefined, 'O cobrador larga a corda e chama o carregador que veio com ele, um homem do tamanho de uma porta.');
+          return 'O cobrador não recua. Assobia, e o carregador dele larga o cesto e vem andando. Se você ganhar, a leitoa fica.';
         },
       },
       {
@@ -153,7 +156,7 @@ export const EVENTOS_BAIXIO: Evento[] = [
     id: 'baixio-eun-ho-no-pilar',
     regiao: 'baixio',
     titulo: 'A forma roubada',
-    condicao: (s) => idade(s) >= 16 && idade(s) <= 18 && !!s.mundo.rivais.find((r) => r.id === 'eun-ho' && r.vivo),
+    condicao: (s) => idade(s) >= 16 && idade(s) <= 18 && !!s.mundo.rivais.find((r) => r.id === 'eun-ho' && r.vivo && !r.seita && r.regiao === 'baixio'),
     texto: (s) =>
       `De madrugada, debaixo das palafitas, Cha Eun-ho bate com uma vara num pilar, sempre na mesma sequência de sete golpes. ${
         (s.npcs['eun-ho'] ?? 0) >= 3 ? 'Ele vê você e não para.' : 'Quando vê você, ele para com a vara no ar.'
@@ -221,9 +224,9 @@ export const EVENTOS_BAIXIO: Evento[] = [
         efeito(s) {
           const c = corromper(s, 7);
           atributo(s, 'fluxo', 1.2);
-          s.qi += 15;
+          s.qi = Math.min(qiMax(s), s.qi + 15);
           marcar(s, 'bebeu-o-frasco-do-afogado');
-          return `O líquido desce frio e chega quente. O seu Qi enche de uma vez, como um canal na cheia, e por uma noite inteira você ouve o próprio sangue. De manhã as unhas estão roxas na raiz, como as do afogado. (Fluxo +1,2; Qi +15; corrupção +${c}.)`;
+          return `O líquido desce frio. O seu Qi enche de uma vez, como um canal na cheia, e você passa a noite sem conseguir fechar os olhos. De manhã as unhas estão roxas na raiz, como as do afogado. (Fluxo +1,2; Qi +15; corrupção +${c}.)`;
         },
       },
       {
@@ -233,7 +236,7 @@ export const EVENTOS_BAIXIO: Evento[] = [
           atributo(s, 'mente', 0.6);
           lembrar(s, 'gong', 'levou a ela o frasco dos Mok achado num afogado');
           marcar(s, 'levou-o-frasco-a-gong');
-          return 'Gong segura o frasco contra a lamparina e fica muito tempo calada. "Os Mok estão diluindo com água de arroz. Esse homem não morreu afogado: morreu do que bebeu." Ela ensina você a reconhecer o brilho falso e quebra o frasco no quintal. (Mente +0,6.)';
+          return 'Gong segura o frasco contra a lamparina e fica muito tempo calada. "Os Mok estão cortando com resto de fundo de tonel. Esse homem morreu do que bebeu, antes de cair na água." Ela ensina você a reconhecer o brilho falso e quebra o frasco no quintal. (Mente +0,6.)';
         },
       },
     ],
@@ -257,7 +260,7 @@ export const EVENTOS_BAIXIO: Evento[] = [
           }
           ferir(s, 3);
           reputacao(s, 'baixio', 1);
-          return 'Você cai na água na segunda luta, com um galo na testa e o Baixio inteiro rindo. Rindo de bom humor, que é diferente. Um velho estende a mão para tirar você do canal e diz que caiu do mesmo jeito em quarenta e um.';
+          return 'Você cai na água na segunda luta, com um galo na testa e o Baixio inteiro rindo. Um velho estende a mão para tirar você do canal e conta que caiu do mesmo jeito há quarenta anos, na primeira festa dele.';
         },
       },
       {
@@ -275,11 +278,11 @@ export const EVENTOS_BAIXIO: Evento[] = [
           if (teste(s, ['mente', 'presenca'], 10)) {
             s.prata += 14;
             marcar(s, 'roubou-na-festa');
-            return 'Com o Baixio inteiro olhando para a luta, ninguém olha para as próprias bolsas. Você volta para casa com 14 de prata em moedas de cobre e não dorme direito, ouvindo a aldeia procurar o ladrão de palafita em palafita.';
+            return 'Com o Baixio inteiro olhando para a luta, ninguém olha para as próprias bolsas. Você volta para casa com 14 de prata em moedas miúdas e não dorme direito, ouvindo a aldeia procurar o ladrão de palafita em palafita.';
           }
           reputacao(s, 'baixio', -6);
           marcar(s, 'roubou-na-festa');
-          return 'O dono da terceira bolsa segura o seu pulso no ar e grita. Ninguém bate em você, o que é pior: devolvem as moedas a quem é dono e, depois daquela noite, as conversas param quando você chega.';
+          return 'O dono da terceira bolsa segura o seu pulso no ar e grita. Ninguém bate em você. Devolvem as moedas aos donos e, depois daquela noite, as conversas param quando você chega.';
         },
       },
     ],
@@ -292,7 +295,7 @@ export const EVENTOS_BAIXIO: Evento[] = [
     condicao: (s) => tem(s, 'curou-a-garca'),
     titulo: 'A garça voltou',
     texto: () =>
-      'Dois anos depois, uma garça de uma asa mais escura que a outra pousa no telhado da sua palafita e não vai embora. Quando você desce, ela desce junto, e anda pelo arrozal sempre na frente, parando para olhar para trás. Está levando você para algum lugar, para o lado do canal velho, onde ninguém planta.',
+      'Uma garça de uma asa mais escura que a outra pousa no telhado da sua palafita e não vai embora. Quando você desce, ela desce junto, e anda pelo arrozal sempre na frente, parando para olhar para trás. Está levando você para algum lugar, para o lado do canal velho, onde ninguém planta.',
     opcoes: [
       {
         texto: 'Seguir a garça até o canal velho',
@@ -300,7 +303,6 @@ export const EVENTOS_BAIXIO: Evento[] = [
           passar(s, 1);
           s.prata += 25;
           atributo(s, 'fluxo', 0.5);
-          marcar(s, 'achou-o-barco-da-garca');
           return 'No canal velho, debaixo das taboas, está um barco de contrabandista afundado até a borda, com uma caixa de cobre que a água não abriu: 25 de prata e um maço de cartas que ninguém mais vai ler. A garça pesca ali do lado, como se não tivesse nada a ver com isso. (Fluxo +0,5.)';
         },
       },
@@ -308,7 +310,6 @@ export const EVENTOS_BAIXIO: Evento[] = [
         texto: 'Espantar a garça do telhado',
         efeito(s) {
           reputacao(s, 'baixio', -1);
-          atributo(s, 'corpo', 0.2);
           return 'Você joga uma pedra e erra de propósito. A garça sobe, dá uma volta grande sobre o arrozal e vai embora para o lado do canal velho. Depois disso, nunca mais pousa no seu telhado. As crianças dizem que você espantou a sorte.';
         },
       },
@@ -321,7 +322,7 @@ export const EVENTOS_BAIXIO: Evento[] = [
     condicao: (s) => tem(s, 'vendeu-as-sacas-do-dique'),
     titulo: 'O dique cedeu',
     texto: () =>
-      'Um ano depois, nas chuvas, o dique do moinho cede justo onde faltava areia. A água entra em quatro palafitas e leva o arroz guardado de três famílias. O chefe da aldeia passa o dia diante da rachadura, contando sacas com os dedos, e à noite diz em voz alta que alguém vendeu areia do dique.',
+      'Nas chuvas seguintes, o dique do moinho cede justo onde faltava areia. A água entra em quatro palafitas e leva o arroz guardado de três famílias. O chefe da aldeia passa o dia diante da rachadura, contando sacas com os dedos, e à noite diz em voz alta que alguém vendeu areia do dique.',
     opcoes: [
       {
         texto: 'Contar que foi você e pagar o arroz perdido',
@@ -341,7 +342,7 @@ export const EVENTOS_BAIXIO: Evento[] = [
           atributo(s, 'corpo', 0.6);
           reputacao(s, 'baixio', 2);
           marcar(s, 'reparou-as-palafitas');
-          return 'Dois meses tirando lama de dentro das casas e levantando assoalho. Ninguém pergunta por que você trabalha tanto de graça, e você também não explica. O chefe da aldeia, uma vez, fica olhando você por tempo demais. (Corpo +0,6.)';
+          return 'Dois meses tirando lama de dentro das casas e levantando assoalho. Ninguém pergunta por que você trabalha tanto de graça, e você também não explica. O chefe da aldeia, uma vez, fica um tempo olhando você trabalhar e não diz nada. (Corpo +0,6.)';
         },
       },
       {
@@ -362,33 +363,36 @@ export const EVENTOS_BAIXIO: Evento[] = [
     id: 'baixio-o-filho-da-viuva',
     regiao: 'baixio',
     soAgenda: true,
-    condicao: (s) => tem(s, 'pagou-pela-viuva-na') || tem(s, 'enfrentou-o-cobrador'),
+    condicao: (s) => tem(s, 'pagou-pela-viuva-na') || tem(s, 'enfrentou-o-cobrador') || tem(s, 'enganou-o-cobrador'),
     titulo: 'O filho da viúva Na',
     texto: (s) =>
-      `Quatro anos depois, um rapaz de doze anos, magro e de pés rachados, espera você na porta. É o filho da viúva Na. ${
-        tem(s, 'pagou-pela-viuva-na') ? '"A mãe diz que a leitoa deu três ninhadas. Isso é seu."' : '"Lembro de você segurando a corda do cobrador. Quero aprender a segurar assim."'
+      `Um rapaz magro e de pés rachados espera você na porta. É o filho da viúva Na, que já não é menino. ${
+        tem(s, 'pagou-pela-viuva-na')
+          ? '"A mãe diz que a leitoa deu três ninhadas. Isso é seu. E eu queria aprender a me defender, se você ensinar."'
+          : tem(s, 'enganou-o-cobrador')
+            ? '"Lembro de você falando com o cobrador até ele soltar a corda. Eu não sei falar assim. Pelo menos me ensina a firmar os pés."'
+            : '"Lembro de você segurando a corda do cobrador. Quero aprender a segurar assim."'
       } Ele estende uma trouxa amarrada com cuidado.`,
     opcoes: [
       {
         texto: 'Aceitar o presente',
         efeito(s) {
-          s.prata += tem(s, 'pagou-pela-viuva-na') ? 30 : 12;
+          s.prata += tem(s, 'pagou-pela-viuva-na') ? 18 : 10;
           reputacao(s, 'baixio', 2);
-          marcar(s, 'aceitou-o-presente-dos-na');
           return tem(s, 'pagou-pela-viuva-na')
-            ? 'Na trouxa, 30 de prata em moedas velhas, contadas e recontadas. A viúva vendeu um leitão de cada ninhada e guardou a sua parte. O menino vai embora correndo antes que você pense em devolver.'
-            : 'Na trouxa, 12 de prata e um pano bordado com uma garça. O rapaz fica, esperando uma resposta sobre a outra coisa, a de aprender a segurar a corda.';
+            ? 'Na trouxa, 18 de prata em moedas velhas, contadas e recontadas. A viúva vendeu um leitão de cada ninhada e guardou a sua parte. O rapaz vai embora correndo antes que você pense em devolver.'
+            : 'Na trouxa, 10 de prata e um pano bordado com uma garça. O rapaz fica, esperando uma resposta sobre o que pediu.';
         },
       },
       {
-        texto: 'Ensinar o rapaz a ficar de pé num barco',
+        texto: 'Ensinar o rapaz a firmar os pés e segurar uma vara',
         efeito(s) {
           passar(s, 6);
           atributo(s, 'mente', 0.5);
           atributo(s, 'presenca', 0.5);
           reputacao(s, 'baixio', 4);
           marcar(s, 'ensinou-o-filho-da-viuva');
-          return 'Um mês e meio de tardes no canal: como pôr o peso no pé de trás, como segurar uma vara sem medo dela. Ele cai na água noventa vezes e na nonagésima primeira não cai. (Mente +0,5; Presença +0,5.)';
+          return 'Um mês e meio de tardes no canal: como pôr o peso no pé de trás, como segurar uma vara sem medo dela. Nas primeiras semanas ele cai no canal quase todo dia. Na última, é você quem cai. (Mente +0,5; Presença +0,5.)';
         },
       },
     ],

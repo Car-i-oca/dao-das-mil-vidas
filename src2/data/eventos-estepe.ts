@@ -29,10 +29,10 @@ export const EVENTOS_ESTEPE: Evento[] = [
             atributo(s, 'fluxo', 0.8);
             s.qi = Math.min(qiMax(s), s.qi + 10);
             marcar(s, 'meditou-nas-pedras');
-            return 'Na primeira hora, o Qi puxa para as pedras como água para um ralo. Na terceira, você aprende a segurar. Quando a lua sobe, o Qi corre pelos meridianos mais firme do que antes, como um rio que achou as margens. (Fluxo +0,8; Qi +10.)';
+            return 'Na primeira hora, o Qi puxa para as pedras como água para um ralo. Na terceira, você aprende a segurar. Quando a lua sobe, o Qi corre pelos meridianos mais firme do que antes. (Fluxo +0,8; Qi +10.)';
           }
           ferir(s, 4);
-          return 'O Qi escapa pelas mãos e pelos pés, e você não consegue segurar. Acorda no capim, com o nariz sangrando, com um pastor de cabras olhando de cima. "Todo mundo tenta uma vez", ele diz, e vai embora.';
+          return 'O Qi escapa pelas mãos e pelos pés, e você não consegue segurar. Acorda no capim, com o nariz sangrando e um pastor de cabras olhando de cima. "Todo mundo tenta uma vez", ele diz, e vai embora.';
         },
       },
       {
@@ -46,7 +46,7 @@ export const EVENTOS_ESTEPE: Evento[] = [
         },
       },
       {
-        texto: 'Tirar os pregos das carroças enquanto eles discutem',
+        texto: 'Arrancar as tachas de ferro das caixas enquanto eles discutem',
         efeito(s) {
           if (teste(s, ['mente'], 9)) {
             s.prata += 12;
@@ -75,21 +75,21 @@ export const EVENTOS_ESTEPE: Evento[] = [
           if (teste(s, ['corpo', 'mente'], 10)) {
             reputacao(s, 'estepe', 5);
             marcar(s, 'salvou-a-egua');
-            return 'Você enfia o braço até o cotovelo, acha as patas e vira o potro na contração seguinte. Ele sai inteiro, molhado e furioso. Ao amanhecer, três cavaleiros chegam seguindo o rastro da égua, olham o potro de pé, olham para você e amarram uma fita vermelha no seu pulso.';
+            return 'Você enfia o braço até o cotovelo, acha as patas e vira o potro na contração seguinte. Ele sai inteiro e já tenta morder. Ao amanhecer, três cavaleiros chegam seguindo o rastro da égua, olham o potro de pé e dividem com você o odre de leite de égua.';
           }
           reputacao(s, 'estepe', 2);
           ferir(s, 3);
-          return 'O coice acerta seu ombro antes de você achar as patas. O potro nasce morto, e a égua vive. Os cavaleiros que chegam de manhã não dizem nada, mas um deles divide o odre de leite com você antes de levar a égua.';
+          return 'O coice acerta seu ombro antes de você achar as patas. O potro nasce morto, e a égua vive. Os cavaleiros que chegam de manhã não dizem nada; um deles enrola o potro numa manta e o leva atravessado na sela.';
         },
       },
       {
-        texto: 'Esperar o fim do parto e levar o potro',
+        texto: 'Tirar o potro e levá-lo para vender',
         efeito(s) {
           passar(s, 1);
           s.prata += 25;
           marcar(s, 'roubou-o-potro');
           s.agenda.push({ ano: ano(s) + 2, id: 'estepe-o-cla-do-potro' });
-          return 'O potro nasce sozinho no fim da noite. Você corta as fitas da égua, para ninguém saber de onde veio, e o leva amarrado até a cidade. Um mercador da Estepe paga 25 de prata sem perguntar e passa a mão na crina dele devagar demais.';
+          return 'Você vira o potro só para tirá-lo, deixa a égua deitada no buraco e corta as fitas da crina dela, para ninguém saber de onde ele veio. Leva o potro amarrado até a cidade. Um mercador da Estepe paga 25 de prata sem perguntar e fica um bom tempo passando a mão na crina dele.';
         },
       },
       {
@@ -122,7 +122,7 @@ export const EVENTOS_ESTEPE: Evento[] = [
           }
           ferir(s, 4);
           reputacao(s, 'estepe', 2);
-          return 'Você ganha a primeira e perde a segunda com as costas no capim e o ar fora do peito. O vencedor levanta você pelo cinto e bate no seu ombro. Na estepe, cair lutando de verdade não envergonha ninguém.';
+          return 'Você ganha a primeira e perde a segunda com as costas no capim e o ar fora do peito. O vencedor levanta você pelo cinto e bate no seu ombro antes de ir para a próxima luta.';
         },
       },
       {
@@ -130,7 +130,7 @@ export const EVENTOS_ESTEPE: Evento[] = [
         efeito(s) {
           s.prata += 20;
           marcar(s, 'vendeu-a-luta');
-          return 'Você cai de um jeito que parece honesto. O apostador paga 20 de prata atrás das tendas. Mais tarde, o adversário passa por você e diz, baixo: "Você soltou o cinto antes de eu puxar." Ele não conta para ninguém. Você também não.';
+          return 'Você cai de um jeito que parece honesto. O apostador paga 20 de prata atrás das tendas. Mais tarde, o adversário passa por você e diz, baixo: "Você soltou o cinto antes de eu puxar." E segue para a tenda dos chefes.';
         },
       },
       {
@@ -139,7 +139,7 @@ export const EVENTOS_ESTEPE: Evento[] = [
           reputacao(s, 'estepe', 4);
           reputacao(s, 'yeonseong', -2);
           marcar(s, 'denunciou-o-apostador');
-          return 'Os chefes ouvem, mandam buscar o apostador e o despem da camisa até a última moeda, na frente de todos. Ele sai da festa a pé, de volta para Yeonseong. Você não luta naquele ano, mas come na tenda dos chefes.';
+          return 'Os chefes ouvem, mandam buscar o apostador e tiram dele a camisa e a última moeda, na frente de todos. Ele sai da festa a pé, de volta para Yeonseong. Você não luta naquele ano, mas come na tenda dos chefes.';
         },
       },
     ],
@@ -159,7 +159,7 @@ export const EVENTOS_ESTEPE: Evento[] = [
           reputacao(s, 'estepe', 4);
           marcar(s, 'levou-o-velho-ao-cla');
           s.agenda.push({ ano: ano(s) + 3, id: 'estepe-o-neto-do-velho' });
-          return 'Três semanas a pé, puxando o cavalo, com o velho reclamando de cada pedra. No acampamento novo, a filha dele chora, e o chefe do clã não sabe se agradece ou se ofende. Decide agradecer. O velho nem olha para trás. (Corpo +0,4.)';
+          return 'Três semanas a pé, puxando o cavalo, com o velho reclamando de cada pedra. No acampamento novo, a filha dele chora, e o chefe do clã não sabe se agradece ou se fica ofendido. Decide agradecer. O velho já está reclamando da tenda. (Corpo +0,4.)';
         },
       },
       {
@@ -208,7 +208,7 @@ export const EVENTOS_ESTEPE: Evento[] = [
           s.prata += 15;
           reputacao(s, 'yeonseong', 3);
           marcar(s, 'entregou-a-carta-a-byeon-dal-ho');
-          return 'Byeon Dal-ho lê a carta na porta da tenda, olha para você e entende tudo: que você leu, que sabe e que pode contar. Dá 15 de prata "pela viagem" e um aperto de mão que dura demais.';
+          return 'Byeon Dal-ho lê a carta na porta da tenda, olha para você e entende tudo: que você leu, que sabe e que pode contar. Dá 15 de prata "pela viagem" e um aperto de mão que não solta enquanto ele não termina de falar do tempo.';
         },
       },
       {
@@ -216,7 +216,7 @@ export const EVENTOS_ESTEPE: Evento[] = [
         efeito(s) {
           passar(s, 1);
           atributo(s, 'presenca', 0.3);
-          return 'A carta queima rápido; o mensageiro demora mais para enterrar, porque o chão da estepe é duro. Você fica com o cavalo de sela por uma semana, depois solta perto de um clã. Seja o que for que o magistrado queria, a fronteira não vai saber por você. (Presença +0,3.)';
+          return 'A carta queima rápido; o mensageiro demora mais para enterrar, porque o chão da estepe é duro. Você fica com o cavalo de sela por uma semana, depois solta perto de um clã. O que quer que o magistrado quisesse, ninguém na fronteira vai saber por você. (Presença +0,3.)';
         },
       },
     ],
@@ -229,7 +229,7 @@ export const EVENTOS_ESTEPE: Evento[] = [
     titulo: 'As fitas vermelhas',
     condicao: (s) => tem(s, 'roubou-o-potro'),
     texto: () =>
-      'Três cavaleiros com fitas vermelhas na crina dos cavalos cercam você no capim. O mais novo puxa pela rédea um cavalo baio de dois anos, que você reconhece pelo jeito de mexer as orelhas. "O mercador falou quem vendeu. A égua ainda manca do parto. Você deve um potro ao clã."',
+      'Três cavaleiros com fitas vermelhas na crina dos cavalos cercam você no capim. O mais novo puxa pela rédea um cavalo baio de dois anos, que você reconhece pelo jeito de mexer as orelhas. "Tivemos que comprar de volta do mercador o que já era nosso. Ele disse quem vendeu. A égua ainda manca do parto."',
     opcoes: [
       {
         texto: 'Pagar o preço do potro (30 de prata)',
@@ -239,14 +239,14 @@ export const EVENTOS_ESTEPE: Evento[] = [
           s.prata -= 30;
           reputacao(s, 'estepe', 2);
           marcar(s, 'pagou-o-potro');
-          return 'Você conta 30 de prata na mão do mais velho, que confere cada moeda contra o sol. Ele amarra uma fita vermelha no seu pulso, apertada até doer. "Agora a dívida está quitada. É melhor que ser inimigo e pior que ser amigo."';
+          return 'Você conta 30 de prata na mão do mais velho, que conta de novo, devagar. Ele guarda a prata no bornal e vira o cavalo sem se despedir. O mais novo ainda olha para trás duas vezes antes de sumir no capim.';
         },
       },
       {
         texto: 'Lutar com o mais novo pela dívida',
         efeito(s) {
           iniciarCombate(s, 'batedor-vento', Math.max(1, s.reino), 'O cavaleiro mais novo desmonta e tira a lança das costas. Os outros dois abrem espaço no capim.');
-          return 'Na estepe, dívida que não se paga em prata se paga em luta.';
+          return 'Os dois mais velhos desmontam também, mas só para assistir.';
         },
       },
       {
@@ -254,12 +254,12 @@ export const EVENTOS_ESTEPE: Evento[] = [
         efeito(s) {
           if (teste(s, ['presenca', 'mente'], 13)) {
             marcar(s, 'mentiu-ao-cla-do-potro');
-            return 'Você conta a história com tanto detalhe, a égua fugindo e o temporal, que o mais velho hesita. Eles vão embora sem a prata, mas o mais novo olha para você até sumir no capim.';
+            return 'Você conta a história com tanto detalhe, a égua fugindo e o temporal, que o mais velho hesita. Eles vão embora sem a prata, discutindo entre si na língua dos clãs.';
           }
           reputacao(s, 'estepe', -6);
           ferir(s, 4);
           marcar(s, 'mentiu-ao-cla-do-potro');
-          return 'O mais velho tira do bornal as fitas vermelhas que você cortou da crina da égua. O mercador guardou e entregou. A lança dele bate de lado no seu ombro, com força para doer e não para matar.';
+          return 'O mais velho tira do bornal as fitas vermelhas que você cortou da crina da égua. Você as largou no buraco das pedras, e um pastor achou. A lança dele bate de lado no seu ombro, com força para doer e não para matar.';
         },
       },
     ],
@@ -271,7 +271,7 @@ export const EVENTOS_ESTEPE: Evento[] = [
     titulo: 'A lança sem ponta',
     condicao: (s) => tem(s, 'levou-o-velho-ao-cla'),
     texto: () =>
-      'Um rapaz de uns quinze anos alcança você a galope e desmonta sem parar o cavalo. Traz a lança sem ponta do velho, agora com ponta nova de ferro de Cheolsan. "Meu avô morreu no inverno, na tenda, com a família. Pediu que isto fosse para quem o trouxe. E pediu que eu aprendesse com você o que ele não teve tempo de ensinar."',
+      'Um rapaz alcança você a galope e desmonta sem parar o cavalo. Traz a lança sem ponta do velho, agora com ponta nova de ferro de Cheolsan. "Meu avô morreu no inverno, na tenda, com a família. Pediu que isto fosse para quem o trouxe. E pediu que eu aprendesse com você o que ele não teve tempo de ensinar."',
     opcoes: [
       {
         texto: 'Treinar o rapaz por uma estação',
@@ -281,15 +281,15 @@ export const EVENTOS_ESTEPE: Evento[] = [
           atributo(s, 'presenca', 0.6);
           reputacao(s, 'estepe', 5);
           marcar(s, 'treinou-o-neto-do-velho');
-          return 'Uma estação inteira no capim. Ele cai do cavalo menos a cada semana, e você aprende mais ensinando do que aprendeu em anos de treino. Quando ele volta ao clã, os cavaleiros mais velhos param para ver como ele monta. (Corpo +0,5; Presença +0,6.)';
+          return 'Uma estação inteira no capim. Ele cai do cavalo menos a cada semana, e você descobre, explicando, por que os seus golpes saem do jeito que saem. Quando ele volta ao clã, os cavaleiros mais velhos param para ver como ele monta. (Corpo +0,5; Presença +0,6.)';
         },
       },
       {
         texto: 'Aceitar a lança e mandar o rapaz de volta',
         efeito(s) {
-          atributo(s, 'corpo', 0.6);
+          atributo(s, 'corpo', 0.2);
           reputacao(s, 'estepe', 2);
-          return 'A lança tem o peso certo, e o cabo está liso de sessenta anos de mão. O rapaz não esconde a decepção, mas monta e vai. Você treina com ela até o fim do ano, e os golpes de estocada ficam mais longos. (Corpo +0,6.)';
+          return 'A lança tem o peso certo, e o cabo está liso de sessenta anos de mão. O rapaz não esconde a decepção, mas monta e vai. Você treina com ela até o fim do ano, e os golpes de estocada ficam um palmo mais longos. (Corpo +0,2.)';
         },
       },
     ],

@@ -2,6 +2,7 @@ import type { Estado } from '../core/estado';
 import { atributo, corromper, ferir, marcar, reputacao, tem, teste } from '../core/efeitos';
 import { ano, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
+import { qiMax } from '../core/cultivo';
 import type { Evento } from './eventos';
 
 /**
@@ -18,7 +19,7 @@ export const EVENTOS_BAMBUZAL: Evento[] = [
     regiao: 'bambuzal',
     titulo: 'O filho do cortador',
     texto: () =>
-      'Na beira do Bambuzal, um cortador de bambu de mãos rachadas segura você pela manga. O filho dele, Gu Seon-u, entrou na névoa há dois dias atrás do bambu negro, que vale dez vezes o comum, e não voltou. "Ele conhece o caminho. Por isso mesmo foi mais fundo do que devia."',
+      'Na beira do Bambuzal, um cortador de bambu de mãos rachadas segura você pela manga. O filho dele, Gu Seon-u, entrou na névoa dois dias atrás, à procura do bambu negro, que vale dez vezes o comum, e não voltou. "Ele conhece o caminho. Por isso mesmo foi mais fundo do que devia."',
     opcoes: [
       {
         texto: 'Entrar na névoa atrás do rapaz',
@@ -64,9 +65,9 @@ export const EVENTOS_BAMBUZAL: Evento[] = [
         efeito(s) {
           const c = corromper(s, 4);
           atributo(s, 'fluxo', 0.7);
-          s.qi += 8;
+          s.qi = Math.min(qiMax(s), s.qi + 8);
           marcar(s, 'provou-a-seiva');
-          return `Doce primeiro, depois amargo, depois nada. O Qi sobe de uma vez pelos meridianos e, por uma hora, a névoa do Bambuzal tem cheiro, cor e voz. Quando passa, você está no chão, com as formigas subindo pela sua perna. (Fluxo +0,7; Qi +8; corrupção +${c}.)`;
+          return `É doce e deixa a língua dormente. O Qi sobe de uma vez pelos meridianos e, por uma hora, você ouve vozes dentro da névoa. Quando passa, você está no chão, com as formigas subindo pela sua perna. (Fluxo +0,7; Qi +8; corrupção +${c}.)`;
         },
       },
       {
@@ -76,7 +77,7 @@ export const EVENTOS_BAMBUZAL: Evento[] = [
           const c = corromper(s, 1);
           s.prata += 18;
           marcar(s, 'vendeu-a-seiva-aos-mok');
-          return `O odre pesa pouco e esquenta a mão. Em Yeonseong, um aprendiz dos Mok paga 18 de prata e, sem querer, deixa escapar o nome do que vão fazer com ela: pílula de Qi. A pele das suas mãos fica roxa nas rugas por uma semana. (Corrupção +${c}.)`;
+          return `O odre pesa pouco e esquenta a mão. Em Yeonseong, um aprendiz dos Mok paga 18 de prata e, sem querer, deixa escapar para que ela serve: pílula de Qi. A pele das suas mãos fica roxa nas dobras dos dedos por uma semana. (Corrupção +${c}.)`;
         },
       },
       {
@@ -95,7 +96,7 @@ export const EVENTOS_BAMBUZAL: Evento[] = [
     titulo: 'A flauta na névoa',
     condicao: (s) => idade(s) >= 16,
     texto: () =>
-      'Uma flauta toca dentro da névoa, à esquerda da trilha. É uma canção de ninar do Baixio, a mesma que as mães cantam nas palafitas, e quem toca sabe exatamente onde respirar. Os viajantes dizem que a flauta do Bambuzal sempre toca a música de casa de quem está ouvindo.',
+      'Uma flauta toca dentro da névoa, à esquerda da trilha. É a canção de ninar que você ouvia em casa, nota por nota, e quem toca sabe exatamente onde respirar. Os viajantes dizem que a flauta do Bambuzal sempre toca a música de casa de quem está ouvindo.',
     opcoes: [
       {
         texto: 'Seguir a música até quem toca',
@@ -108,14 +109,14 @@ export const EVENTOS_BAMBUZAL: Evento[] = [
           }
           const c = corromper(s, 3);
           ferir(s, 3);
-          return `Você anda meia noite em círculos atrás da música, que está sempre a dez passos. De manhã, acorda numa clareira com os pés sangrando e a boca roxa, e não lembra de ter bebido nada. (Corrupção +${c}.)`;
+          return `Você anda metade da noite em círculos atrás da música, que está sempre a dez passos. De manhã, acorda numa clareira com os pés sangrando e a boca roxa, e não lembra de ter bebido nada. (Corrupção +${c}.)`;
         },
       },
       {
         texto: 'Tapar os ouvidos com cera e seguir pela trilha',
         efeito(s) {
           atributo(s, 'mente', 0.4);
-          return 'A cera de vela abafa tudo menos o próprio sangue. Você caminha olhando para o chão, contando os passos até a névoa afinar. Só tira a cera quando vê o céu, e mesmo assim, por dias, a canção de ninar volta à sua cabeça sem convite. (Mente +0,4.)';
+          return 'A cera de vela abafa quase tudo. Você caminha olhando para o chão, contando os passos até a névoa afinar. Só tira a cera quando vê o céu, e mesmo assim, por dias, a canção de ninar volta à sua cabeça. (Mente +0,4.)';
         },
       },
       {
@@ -127,7 +128,7 @@ export const EVENTOS_BAMBUZAL: Evento[] = [
             reputacao(s, 'bambuzal', 1);
             return 'Você canta a segunda estrofe, aquela que a flauta não tocou. A música para no meio. Depois de um tempo, recomeça mais baixo, errando as notas, como quem toca para si. Você atravessa o Bambuzal com a canção ao lado, a dez passos, sem chegar mais perto. (Presença +0,6.)';
           }
-          return 'Sua voz falha na segunda estrofe. A flauta espera, termina a canção certinha, como quem corrige um aluno, e para. O silêncio depois dela é pior. Você atravessa o resto do Bambuzal sem parar para descansar.';
+          return 'Sua voz falha na segunda estrofe. A flauta espera, termina a canção sem errar uma nota e para. Você atravessa o resto do Bambuzal sem parar para descansar.';
         },
       },
     ],
@@ -145,7 +146,7 @@ export const EVENTOS_BAMBUZAL: Evento[] = [
           if (teste(s, ['corpo', 'fluxo'], 11)) {
             atributo(s, 'mente', 0.5);
             atributo(s, 'fluxo', 0.4);
-            return 'No fundo do pátio, uma estela coberta de lodo. Você limpa com a mão e lê, no escuro, só o começo: "O rio não caiu do céu. Foi tirado". O resto está quebrado. Você sobe sem ar, com a frase na cabeça e uma dúvida nova sobre tudo o que o Culto prega. (Mente +0,5; Fluxo +0,4.)';
+            return 'No fundo do pátio, uma estela coberta de lodo. Você limpa com a mão e lê, no escuro, só o começo: "Ninguém tirou o rio do céu. Ele caiu por nós". O resto está quebrado. Você sobe sem ar, sabendo que o primeiro patriarca pregava o contrário do que o Culto prega hoje. (Mente +0,5; Fluxo +0,4.)';
           }
           ferir(s, 5);
           return 'A água é mais funda do que parece, e mais fria. Você bate a cabeça numa viga a meio caminho e sobe tossindo, sem ter visto nada além de lodo. Na margem, um peregrino olha a cena sem ajudar e volta às orações.';
@@ -157,7 +158,7 @@ export const EVENTOS_BAMBUZAL: Evento[] = [
           passar(s, 1);
           const c = corromper(s, 2);
           atributo(s, 'fluxo', 0.6);
-          return `A lua desce para dentro do lago e o seu Qi desce junto, como se alguém puxasse um fio de dentro do peito. Você aguenta até a lua passar do telhado. De manhã, o Qi está mais fundo e o reflexo da água, quando você se debruça, demora um instante a mais do que devia. (Fluxo +0,6; corrupção +${c}.)`;
+          return `A lua desce para dentro do lago e o seu Qi desce junto, como se alguém puxasse um fio de dentro do peito. Você aguenta até a lua passar do telhado. De manhã, o Qi está mais fundo e o seu reflexo na água demora um instante para acompanhar quando você se mexe. (Fluxo +0,6; corrupção +${c}.)`;
         },
       },
       {
@@ -179,7 +180,7 @@ export const EVENTOS_BAMBUZAL: Evento[] = [
     titulo: 'A moça que cantava',
     condicao: (s) => tem(s, 'trouxe-seon-u-da-nevoa'),
     texto: () =>
-      'Gu Seon-u, o filho do cortador de bambu, aparece na sua porta três anos depois. Está mais magro e com os olhos limpos. "Lembrei de tudo no inverno passado. A moça que cantava era do Culto. Ela me pediu para voltar e levar alguém junto. Eu disse sim." Ele mostra a ponta de um bambu negro no bornal. "Vou voltar. Vim avisar, porque foi você que me trouxe."',
+      'Gu Seon-u, o filho do cortador de bambu, alcança você na estrada. Está mais magro e com os olhos limpos. "Lembrei de tudo no inverno passado. A moça que cantava era do Culto. Ela me pediu para voltar e levar alguém junto. Eu disse sim." Ele mostra a ponta de um bambu negro no bornal. "Vou voltar. Vim avisar, porque foi você que me trouxe."',
     opcoes: [
       {
         texto: 'Convencer Seon-u a ficar longe do Bambuzal',
@@ -189,7 +190,7 @@ export const EVENTOS_BAMBUZAL: Evento[] = [
             atributo(s, 'presenca', 0.5);
             reputacao(s, 'bambuzal', -2);
             marcar(s, 'segurou-seon-u');
-            return 'A noite inteira conversando. No fim, ele quebra o bambu negro no joelho e o joga no fogo. "Se ela me chamar de novo, eu venho bater na sua porta." Três semanas depois, o pai dele manda um feixe de bambu comum, cortado na medida, para o seu telhado. (Presença +0,5.)';
+            return 'A noite inteira conversando. No fim, ele quebra o bambu negro no joelho e o joga no fogo. "Se ela me chamar de novo, eu venho bater na sua porta." Antes de ir, ele deixa com você o facão de cortar bambu do pai, com o cabo gasto da mão dos dois. (Presença +0,5.)';
           }
           return 'Ele escuta tudo, concorda com tudo e vai embora antes do amanhecer. Na beira do Bambuzal, dias depois, alguém vê um rapaz de bornal entrando na névoa sem olhar para trás.';
         },

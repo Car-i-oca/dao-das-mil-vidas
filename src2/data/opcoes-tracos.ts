@@ -258,7 +258,7 @@ export const EXTRAS_TRACOS: OpcaoExtra[] = [
         const c = iniciarCombate(s, 'rival:eun-ho');
         c.revela = 3;
         c.intencaoVista = true;
-        return 'O pé esquerdo sempre vem primeiro, e o ombro avisa meio segundo antes do golpe. Ele não mudou isso em anos, e você não esqueceu. Vocês se afastam três passos, e você já sabe para que lado ele vai.';
+        return 'O ombro direito dele sobe meio segundo antes de cada golpe. Ele não mudou isso em anos, e você não esqueceu. Vocês se afastam três passos, e você já sabe para que lado ele vai.';
       },
     },
   },

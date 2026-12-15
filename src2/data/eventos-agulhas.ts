@@ -200,10 +200,12 @@ export const EVENTOS_AGULHAS: Evento[] = [
         texto: 'Achar com os dedos onde o Qi dele emperra',
         efeito(s) {
           if (teste(s, ['fluxo', 'mente'], 12)) {
+            passar(s, 1);
+            const c = corromper(s, 1);
             atributo(s, 'fluxo', 0.8);
             reputacao(s, 'agulhas', 3);
             s.agenda.push({ ano: ano(s) + 5, id: 'agulhas-ha-neul' });
-            return 'Você corre dois dedos pelo braço do menino e para onde o Qi engrossa. Ok-ran acerta a agulha ali na primeira. A febre cede antes do meio-dia, e ela olha para as suas mãos como quem mede uma ferramenta.';
+            return `Você corre dois dedos pelo braço do menino e para onde o Qi engrossa. Ok-ran acerta a agulha ali na primeira. A febre cede antes do meio-dia, e ela olha para as suas mãos como quem mede uma ferramenta. (Fluxo +0,8; corrupção +${c}.)`;
           }
           ferir(s, 4);
           passar(s, 1);
@@ -487,7 +489,7 @@ export const EVENTOS_AGULHAS: Evento[] = [
     soAgenda: true,
     titulo: 'O menino do barco de arroz',
     texto: (s) =>
-      `Cinco anos depois da noite da febre, um rapaz magro de unhas limpas rema até você. É Ki Ha-neul, hoje ajudante das agulheiras: lava as agulhas, ferve as ataduras e já sabe onde fica cada ponto. ${
+      `Anos depois da febre, um rapaz magro de unhas limpas rema até você. É Ki Ha-neul, hoje ajudante das agulheiras: lava as agulhas, ferve as ataduras e já sabe onde fica cada ponto. ${
         tem(s, 'estojo-de-ye-rin')
           ? '"Ye-rin diz que o estojo da casa Bok ficou com você. Me mostra como se segura?"'
           : '"Nunca tratei ninguém sozinho. Me deixa treinar em você?"'
@@ -713,7 +715,7 @@ export const EVENTOS_AGULHAS: Evento[] = [
           s.prata -= 10;
           reputacao(s, 'lamparina', 4);
           marcar(s, 'pagou-o-noviciado-de-ha-neul');
-          return 'O monge conta as moedas, embrulha num pano e promete entregar ao abade, não ao menino, que gastaria em doce. Um ano depois, a Lamparina Fria manda de volta uma vela de sebo com o seu nome escrito na base, com letra de criança.';
+          return 'O monge conta as moedas, embrulha num pano e promete entregar ao abade, não ao noviço. Ele leva também a sua resposta, uma linha só, para Ha-neul ler quando aprender as letras.';
         },
       },
     ],

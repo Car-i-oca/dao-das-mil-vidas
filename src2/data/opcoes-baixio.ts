@@ -2,6 +2,7 @@ import type { Estado } from '../core/estado';
 import { afeicao, atributo, corromper, ferir, lembrar, marcar, reputacao, tem, teste } from '../core/efeitos';
 import { ano, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
+import { qiMax } from '../core/cultivo';
 import type { OpcaoExtra } from './opcoes-extras';
 
 /**
@@ -26,7 +27,7 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
         atributo(s, 'mente', 0.4);
         reputacao(s, 'baixio', 6);
         marcar(s, 'fechou-o-dique');
-        return 'Quem cresceu no arrozal sabe que dique não racha por fraqueza: racha porque a água de cima empurra. Você abre uma vala de dois palmos pelo arrozal do moinho, a água desvia para o brejo e o fio na rachadura seca antes do almoço. As sacas ficam para tapar o resto. O moleiro reclama do arrozal alagado e depois manda farinha. (Mente +0,4.)';
+        return 'Quem cresceu no arrozal sabe olhar para cima antes de olhar para a rachadura: a água do arrozal do moinho está alta demais. Você abre uma vala de dois palmos pelo arrozal do moinho, a água desvia para o brejo e o fio na rachadura seca antes do almoço. As sacas ficam para tapar o resto. O moleiro reclama do arrozal alagado e depois manda farinha. (Mente +0,4.)';
       },
     },
   },
@@ -38,17 +39,23 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
       texto: 'Carregar duas sacas por vez, uma em cada ombro',
       efeito(s) {
         passar(s, 1);
+        if (!teste(s, ['corpo'], 7)) {
+          ferir(s, 4);
+          reputacao(s, 'baixio', 3);
+          marcar(s, 'fechou-o-dique');
+          return 'Na sétima viagem com duas sacas, o barranco cede debaixo dos seus pés e você desce rolando com as duas. Volta a carregar uma por vez, com o joelho ralado, até o fim da noite.';
+        }
         atributo(s, 'corpo', 0.8);
         reputacao(s, 'baixio', 6);
         marcar(s, 'fechou-o-dique');
-        return 'Os outros sobem o barranco com uma saca e descem bufando. Você sobe com duas, e na décima viagem já não tem quem conte. A rachadura some debaixo das sacas antes da meia-noite. De manhã o corpo dói do jeito bom, aquele que no dia seguinte vira força. (Corpo +0,8.)';
+        return 'Os outros sobem o barranco com uma saca e descem bufando. Você sobe com duas, e na décima viagem já não tem quem conte. A rachadura some debaixo das sacas antes da meia-noite. De manhã você mal consegue levantar os braços para comer o arroz que o chefe da aldeia manda. (Corpo +0,8.)';
       },
     },
   },
   // ——— A garça de asa roxa ———
   {
     evento: 'baixio-a-garca-ferida',
-    selo: 'Filho de boticário',
+    selo: 'Aprendiz da boticária',
     quando: origem('boticario'),
     opcao: {
       texto: 'Lavar a asa com cinza de casca de arroz e vinagre',
@@ -58,7 +65,7 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
         reputacao(s, 'baixio', 2);
         marcar(s, 'curou-a-garca');
         s.agenda.push({ ano: ano(s) + 2, id: 'baixio-a-garca-volta' });
-        return 'O seu pai tratava mão de pescador assim: a cinza puxa o roxo, o vinagre fecha a pele. Na terceira lavagem a pena volta a ser cinza na raiz. Em dez dias a garça sobe do arrozal sem mancar, e você anota a receita no caderno de casa, com a data. (Mente +0,5.)';
+        return 'Gong tratava mão de pescador assim: a cinza puxa o roxo, o vinagre fecha a pele. Na terceira lavagem a pena volta a ser cinza na raiz. Em dez dias a garça sobe do arrozal sem mancar, e Gong, quando você conta, só pergunta quanto vinagre usou. (Mente +0,5.)';
       },
     },
   },
@@ -86,7 +93,7 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
       efeito(s) {
         if (teste(s, ['presenca', 'mente'], 9)) {
           reputacao(s, 'baixio', 4);
-          marcar(s, 'enfrentou-o-cobrador');
+          marcar(s, 'enganou-o-cobrador');
           s.agenda.push({ ano: ano(s) + 4, id: 'baixio-o-filho-da-viuva' });
           return 'Você fala baixo, em tom de quem ajuda: o decreto do magistrado perdoa viúva com filho menor de dez anos, e um cobrador que leva a leitoa de uma viúva assim leva também a própria cabeça a julgamento. Você não sabe se o decreto existe. O cobrador também não sabe, e solta a corda.';
         }
@@ -97,7 +104,7 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
   },
   {
     evento: 'baixio-o-cobrador',
-    selo: 'Filho de mercador',
+    selo: 'Caçula de mercador',
     quando: origem('mercador'),
     opcao: {
       texto: 'Pedir o papel da dívida e conferir as contas (8 de prata)',
@@ -108,24 +115,23 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
         reputacao(s, 'baixio', 4);
         marcar(s, 'pagou-pela-viuva-na');
         s.agenda.push({ ano: ano(s) + 4, id: 'baixio-o-filho-da-viuva' });
-        return 'Na terceira linha do papel, o cobrador somou os juros duas vezes. Você mostra o erro com o dedo, na frente dos vizinhos, e a dívida cai para 8 de prata, que você paga ali mesmo. Ele solta a corda e guarda o papel com pressa. Seu pai diria que foi o melhor negócio do ano.';
+        return 'Na terceira linha do papel, o cobrador somou os juros duas vezes. Você mostra o erro com o dedo, na frente dos vizinhos, e a dívida cai para 8 de prata, que você paga ali mesmo. Ele solta a corda e guarda o papel com pressa. Na casa da sua família, isso se chama ler o papel antes de pagar.';
       },
     },
   },
   // ——— O que o canal trouxe ———
   {
     evento: 'baixio-o-afogado-roxo',
-    selo: 'Filho de boticário',
+    selo: 'Aprendiz da boticária',
     quando: origem('boticario'),
     opcao: {
       texto: 'Beber só um terço, diluído em água fervida',
       efeito(s) {
         const c = corromper(s, 2);
         atributo(s, 'fluxo', 0.5);
-        s.qi += 6;
+        s.qi = Math.min(qiMax(s), s.qi + 6);
         afeicao(s, 'gong', 2);
-        marcar(s, 'levou-o-frasco-a-gong');
-        return `Seu pai ensinou: o que é desconhecido se prova em terços. O terço diluído aquece o Qi sem queimar, e o que sobra no frasco você mede, cheira e anota. Água de arroz, misturada no frasco dos Mok. Você vende a descoberta à velha Gong por um prato de comida e um aceno de respeito. (Fluxo +0,5; Qi +6; corrupção +${c}.)`;
+        return `Gong ensinou: o que não se conhece se prova em terços. O terço diluído aquece o Qi sem queimar, e o que sobra no frasco você mede, cheira e anota. Água de arroz, misturada no frasco dos Mok. Você conta a descoberta a Gong, que escuta até o fim e serve um prato de comida sem dizer nada. (Fluxo +0,5; Qi +6; corrupção +${c}.)`;
       },
     },
   },
@@ -139,7 +145,7 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
         atributo(s, 'mente', 0.5);
         reputacao(s, 'baixio', 2);
         marcar(s, 'enterrou-o-afogado');
-        return 'Os lábios dele têm o mesmo roxo que aparece nos seus quando a febre vem. Esse homem não se afogou: bebeu o frasco para segurar a febre e o coração parou no canal. Você enterra o corpo no alto do dique e quebra o frasco na pedra. Naquela noite, pela primeira vez, você entende por que a sua mãe nunca comprou dos Mok. (Mente +0,5.)';
+        return 'Os lábios dele têm o mesmo roxo que aparece nos seus quando a febre vem. Esse homem bebeu outro frasco igual a esse para segurar a febre, e o coração parou no canal. Você enterra o corpo no alto do dique e quebra o frasco na pedra. Naquela noite você entende por que, no Baixio, quem tem a febre nunca compra dos Mok. (Mente +0,5.)';
       },
     },
   },
@@ -151,6 +157,10 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
     opcao: {
       texto: 'Lutar descalço, na beirada da palafita',
       efeito(s) {
+        if (!teste(s, ['fluxo', 'corpo'], 9)) {
+          reputacao(s, 'baixio', 2);
+          return 'Os dois primeiros caem no canal sem entender o que houve. O terceiro já viu e não avança: espera você pisar na tábua molhada. Você pisa, e vai para a água com ele rindo de cima.';
+        }
         s.prata += 8;
         atributo(s, 'fluxo', 0.3);
         reputacao(s, 'baixio', 5);
@@ -170,10 +180,10 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
           s.prata += 8;
           reputacao(s, 'baixio', 5);
           marcar(s, 'venceu-a-festa');
-          return 'Atrás de você só existe o canal, e o canal não é uma opção. Você não recua nem meio pé. Os adversários batem, apanham e acabam caindo eles, porque quem não recua obriga o outro a recuar. O porco é seu. Ninguém sabe que você passou a luta inteira com o estômago gelado.';
+          return 'Atrás de você está o canal, e você não recua nem meio pé. Os adversários empurram, cansam e erram o apoio, e são eles que caem. O porco é seu. Ninguém sabe que você passou a luta inteira com o estômago gelado.';
         }
         ferir(s, 4);
-        return 'O terceiro adversário empurra, você não cede e cai assim mesmo, de uma vez, como um poste, direto no canal. Tiram você da água em três segundos. Para você, foram muito mais. Na palafita grande, a festa continua sem perceber nada.';
+        return 'O terceiro adversário empurra, você não cede e cai assim mesmo, de uma vez, como um poste, direto no canal. Tiram você da água num instante, e você passa o resto da festa longe da borda, com as mãos ainda tremendo.';
       },
     },
   },
