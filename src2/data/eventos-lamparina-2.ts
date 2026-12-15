@@ -172,4 +172,44 @@ export const EVENTOS_LAMPARINA_2: Evento[] = [
       },
     ],
   },
+  {
+    id: 'lamparina-o-livro-dos-curados',
+    regiao: 'lamparina',
+    titulo: 'O livro dos curados',
+    condicao: (s) => s.seita !== 'lamparina-fria',
+    texto: () =>
+      'Na entrada do mosteiro, num nicho, fica o livro onde os monges escrevem o nome de cada febril que entra, com a aldeia e o ano. Myeong Yeong-su, um tropeiro que se curou ali neste verão e está para descer a montanha, puxa você de lado e explica: os mercadores de Yeonseong mandam gente copiar o livro a cada outono, e quem está nele não arruma mais carga para levar. "Só uma página. Ninguém olha o livro à noite."',
+    opcoes: [
+      {
+        texto: 'Arrancar a página dele à noite',
+        efeito(s) {
+          marcar(s, 'arrancou-a-pagina-de-yeong-su');
+          if (teste(s, ['fluxo', 'mente'], 11)) {
+            return 'O monge da porta respira tão devagar que parece dormir. Você tira a página sem rasgar a costura e a entrega a Yeong-su no pátio, antes do sino. Ele a queima no braseiro dos febris e desce a montanha no mesmo dia.';
+          }
+          reputacao(s, 'lamparina', -3);
+          return 'O monge da porta não dormia. Ele segura o seu pulso, devolve a página ao livro e não chama ninguém. Na manhã seguinte, o seu nome está escrito no livro, numa linha separada.';
+        },
+      },
+      {
+        texto: 'Pedir ao monge do livro que escreva "curado" ao lado do nome',
+        efeito(s) {
+          marcar(s, 'pediu-curado-no-livro');
+          if (teste(s, ['presenca', 'mente'], 11)) {
+            reputacao(s, 'lamparina', 2);
+            atributo(s, 'presenca', 0.4);
+            return 'O monge escuta, pega o pincel e passa a tarde inteira escrevendo "curado" e o ano ao lado de cada febril que já desceu a montanha. No outono, os copistas de Yeonseong copiam a palavra junto. Yeong-su arruma carga para levar ao Cais antes do inverno. (Presença +0,4.)';
+          }
+          return '"O livro diz quem entrou, não quem saiu", responde o monge, e volta a moer as raízes. Yeong-su agradece a tentativa e desce a montanha sem carga.';
+        },
+      },
+      {
+        texto: 'Dizer a ele que você não tem o direito de mexer no livro',
+        efeito(s) {
+          marcar(s, 'deixou-o-livro-dos-curados');
+          return 'Yeong-su concorda com a cabeça, como quem já esperava a resposta. Na manhã seguinte, ele está na fila dos que pedem trabalho na cozinha do mosteiro, para passar o inverno sem descer.';
+        },
+      },
+    ],
+  },
 ];

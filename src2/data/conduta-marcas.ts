@@ -5,6 +5,10 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Lamparina Fria, quem chega de fora
+  'arrancou-a-pagina-de-yeong-su': { palavra: -1, piedade: 1 }, // tirou do livro dos curados o nome de um tropeiro
+  'pediu-curado-no-livro': { piedade: 1 }, // pediu que o livro dissesse também quem saiu curado
+  'deixou-o-livro-dos-curados': { palavra: 1 }, // recusou mexer no livro do mosteiro
   // Ohak, pé da escadaria
   'subiu-para-perguntar-por-dong-min': { piedade: 1 }, // subiu os mil degraus para saber do filho de Sun-ok
   'esperou-com-sun-ok': { piedade: 1 }, // esperou com a mãe do candidato até a lista descer
