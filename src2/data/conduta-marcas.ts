@@ -5,6 +5,13 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Lamparina Fria, vida de monge
+  'quebrou-o-frasco-de-jin-seok': { palavra: 1 }, // quebrou o frasco de Qi selvagem do febril
+  'respirou-com-jin-seok': { piedade: 2 }, // passou a noite ensinando o febril a respirar
+  'bebeu-o-frasco-de-jin-seok': { palavra: -1 }, // bebeu o Qi selvagem do febril
+  'deu-o-carvao-aos-febris': { piedade: 2 }, // deixou o salão no escuro para aquecer os febris
+  'manteve-as-lamparinas-acesas': { palavra: 1, piedade: -1 }, // seguiu a regra e dois febris morreram
+  'dormiu-com-os-febris-no-inverno': { piedade: 1 }, // levou os monges a dormir com os febris
   // Ohak, discípulos externos da Lâmina Serena
   'lutou-pela-regra-com-do-hyeon': { palavra: 1 }, // parou no primeiro toque mesmo apanhando
   'devolveu-os-golpes-de-do-hyeon': { palavra: -1 }, // quebrou a regra do toque para revidar
