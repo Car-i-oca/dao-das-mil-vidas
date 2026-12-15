@@ -3,6 +3,7 @@ import type { Regiao, RegiaoId } from '../data/regioes';
 import type { TipoTecnica } from '../data/tecnicas';
 import { criarCenario } from './cenarios';
 import { criarCeu, criarSombra } from './ceu';
+import { Clima } from './clima';
 import { comTinta, toon } from './materiais';
 import { Particulas } from './particulas';
 import { criarPersonagem, type Personagem } from './personagem';
@@ -132,6 +133,8 @@ export function criarPalco(alvo: HTMLElement): Palco {
 
   const fx = new Particulas(700);
   cena.add(fx.pontos);
+  const clima = new Clima(window.innerWidth < 500 ? 110 : 170);
+  cena.add(clima.pontos);
 
   // Personagens
   const LUGAR_J = new THREE.Vector3(6.6, 0, 5);
@@ -222,6 +225,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
       else {
         renderer.setPixelRatio(0.75);
         geoQi.setDrawRange(0, Math.floor(N / 2));
+        clima.economizar();
       }
       ajustar();
     }
@@ -288,6 +292,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
       if (rompendo <= 0) flash.intensity = 0;
     } else if (flash.intensity > 0) flash.intensity = Math.max(0, flash.intensity - dt * 30);
     fx.atualizar(dt);
+    clima.atualizar(dt);
 
     // Câmera por modo
     if (modo !== 'arena' && camera.view?.enabled) camera.clearViewOffset();
@@ -357,6 +362,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
       alvoCores.fenda.setHex(r.cores.fenda);
       if (regiaoAtual !== r.id) {
         regiaoAtual = r.id;
+        clima.definir(r.id);
         if (cenario) cena.remove(cenario);
         cenario = criarCenario(r.id, alturaTerreno);
         cena.add(cenario);
