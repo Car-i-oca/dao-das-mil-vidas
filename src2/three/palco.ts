@@ -320,9 +320,16 @@ export function criarPalco(alvo: HTMLElement): Palco {
       camAlvo.set(1, 0.6, 2);
     } else if (modo === 'cultivo') {
       const g = jogador.grupo.position;
-      const ang = 0.9 + Math.sin(t * 0.15) * 0.25;
-      camPos.set(g.x + Math.sin(ang) * 5, g.y + 2.4 + (rompendo > 0 ? 1 : 0), g.z + Math.cos(ang) * 5);
-      camAlvo.set(g.x, g.y + 1 + (rompendo > 0 ? 1 : 0), g.z);
+      if (rompendo > 0) {
+        // No rompimento a câmera gira para a frente de quem medita e se afasta: rosto, coluna de luz e céu no mesmo quadro.
+        const ang = -1.15 + Math.sin(t * 0.4) * 0.08;
+        camPos.set(g.x + Math.sin(ang) * 6.2, g.y + 2.2, g.z + Math.cos(ang) * 6.2);
+        camAlvo.set(g.x, g.y + 1.9, g.z);
+      } else {
+        const ang = 0.9 + Math.sin(t * 0.15) * 0.25;
+        camPos.set(g.x + Math.sin(ang) * 5, g.y + 2.4, g.z + Math.cos(ang) * 5);
+        camAlvo.set(g.x, g.y + 1, g.z);
+      }
     } else {
       const y = alturaTerreno(8, 5);
       leituraBanda -= dt;
