@@ -386,4 +386,44 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
       },
     ],
   },
+  {
+    id: 'ohak-a-espera-no-pe-da-escadaria',
+    regiao: 'ohak',
+    titulo: 'A espera no pé da escadaria',
+    condicao: (s) => s.seita !== 'lamina-serena',
+    texto: () =>
+      'É dia de prova na Lâmina Serena, e no pé dos mil degraus as famílias dos candidatos esperam sentadas nas pedras, com trouxas de comida que ninguém come. A viúva No Sun-ok, de Yeonseong, com as mãos rachadas de lavar roupa, espera o filho, Dong-min, desde antes de o sol nascer. Quem reprova desce no mesmo dia, e quase todos já desceram. Dong-min não, e lá de cima só mandam a lista ao anoitecer.',
+    opcoes: [
+      {
+        texto: 'Subir até o portão e perguntar por Dong-min',
+        efeito(s) {
+          passar(s, 1);
+          marcar(s, 'subiu-para-perguntar-por-dong-min');
+          if (teste(s, ['presenca', 'corpo'], 11)) {
+            reputacao(s, 'ohak', 1);
+            return 'Mil degraus para subir e uma hora de conversa com o guarda até ele mandar um menino olhar a lista. Dong-min passou. Está lavando o pátio com os outros novatos e só desce na lua cheia. Lá embaixo, Sun-ok escuta sem dizer nada, desamarra a trouxa e divide com você o bolinho de arroz que guardou para ele.';
+          }
+          return 'O guarda do portão não abre a lista para quem não é da seita e manda você descer antes que ele chame alguém. Lá embaixo, Sun-ok vê a sua cara e não pergunta nada. Ela fica até o último candidato descer e vai embora com a trouxa fechada.';
+        },
+      },
+      {
+        texto: 'Sentar com ela e esperar até escurecer',
+        efeito(s) {
+          passar(s, 1);
+          atributo(s, 'mente', 0.3);
+          marcar(s, 'esperou-com-sun-ok');
+          return 'Ela conta de Dong-min carregando cestos de roupa molhada pela ladeira para ter as pernas fortes, e você conta da sua casa. Ao anoitecer, um discípulo de túnica cinza desce com uma lanterna e uma lista. Dong-min passou. Sun-ok agradece a tarde. (Mente +0,3.)';
+        },
+      },
+      {
+        texto: 'Dizer que ele passou, sem saber, e cobrar pela notícia',
+        efeito(s) {
+          s.prata += 5;
+          marcar(s, 'vendeu-noticia-falsa-a-sun-ok');
+          reputacao(s, 'ohak', -1);
+          return 'Ela paga cinco de prata pela notícia e desce a estrada contente. À noite, na estalagem do pé do monte, alguém comenta que dois candidatos de Yeonseong caíram na escadaria e foram levados para a enfermaria. Você não pergunta os nomes.';
+        },
+      },
+    ],
+  },
 ];
