@@ -1,5 +1,5 @@
 import type { Estado } from '../core/estado';
-import { atributo, ferir, marcar, reputacao, teste } from '../core/efeitos';
+import { atributo, corromper, ferir, marcar, reputacao, teste } from '../core/efeitos';
 import { ano, passar } from '../core/tempo';
 import type { OpcaoExtra } from './opcoes-extras';
 
@@ -238,6 +238,66 @@ export const EXTRAS_REGIOES: OpcaoExtra[] = [
         atributo(s, 'mente', 0.2);
         reputacao(s, 'agulhas', 4);
         return 'Você lê a tábua uma vez e não esquece mais. Por duas semanas, toda manhã, atravessa o lago com Mal-sun e diz para ela quem é cada passageiro antes que ele suba no barco. No fim, ela já não pergunta o seu nome, e as agulheiras passam a mandar os recém-chegados ao barco dela. (Mente +0,2.)';
+      },
+    },
+  },
+  // ——— Os traços que tinham menos opções ———
+  {
+    evento: 'yeonseong-a-ronda-da-muralha',
+    selo: 'Sangue Frio',
+    quando: talento('sangue-frio'),
+    opcao: {
+      texto: 'Abrir um frasco e beber um gole na frente dele',
+      efeito(s) {
+        const c = corromper(s, 4);
+        s.prata += 15;
+        reputacao(s, 'yeonseong', 4);
+        marcar(s, 'entregou-o-contrabando');
+        return `O homem espera ver você cair de joelhos. Você engole, sente o roxo descer frio e devolve o frasco aberto. Ele recua dois passos, e o apito chama a guarda antes que ele chegue à corda. A capitã cheira o frasco, olha as suas veias limpas e paga 15 de prata pela prova. (Corrupção +${c}.)`;
+      },
+    },
+  },
+  {
+    evento: 'seoha-o-sino-do-mercado',
+    selo: 'Fama de Ladrão',
+    quando: defeito('fama-ladrao'),
+    opcao: {
+      texto: 'Dizer aos saqueadores que esse sino já foi vendido a você',
+      efeito(s) {
+        passar(s, 1);
+        reputacao(s, 'seoha', 3);
+        marcar(s, 'guardou-o-sino-de-seoha');
+        return 'Eles já ouviram falar de você nas estradas e não discutem com quem rouba maior. Desmontam a roldana resmungando e vão embora antes do meio-dia. Dal-bong espera que eles sumam, olha para você de lado e pergunta quanto você quer pelo sino. Você diz que nada, e ele demora a acreditar.';
+      },
+    },
+  },
+  {
+    evento: 'ohak-a-neve-fora-de-tempo',
+    selo: 'Estrela Torta',
+    quando: defeito('azarado'),
+    opcao: {
+      texto: 'Subir com eles, levando corda e lenha para o pior',
+      efeito(s) {
+        passar(s, 1);
+        atributo(s, 'corpo', 0.3);
+        reputacao(s, 'ohak', 4);
+        marcar(s, 'guiou-os-peregrinos-na-neve');
+        return 'Com a sua sorte, você já sabe que alguma coisa vai dar errado, e leva corda, lenha e um pote de banha. No degrau setecentos, a escada some debaixo de uma língua de neve que desce da encosta. A corda segura a mãe, a banha segura os dedos da menina, e a lenha dura até o portão abrir de manhã. (Corpo +0,3.)';
+      },
+    },
+  },
+  {
+    evento: 'lamparina-o-hospede-dos-fundos',
+    selo: 'Meridiano Torto',
+    quando: defeito('meridiano-torto'),
+    opcao: {
+      texto: 'Ensinar Ahn a respirar como quem tem um canal torto',
+      efeito(s) {
+        passar(s, 1);
+        reputacao(s, 'lamparina', 4);
+        marcar(s, 'segurou-ahn-na-crise');
+        s.agenda.push({ ano: ano(s) + 2, id: 'lamparina-ahn-ensina' });
+        return 'Você nasceu com um canal que trava no meio, e aprendeu cedo a respirar devagar, por cima do nó, até a dor passar para o outro lado. Você põe a mão dele no seu peito e respira assim, contando alto. Ahn erra a conta, recomeça e erra de novo. Perto do amanhecer, as mãos dele param de tremer.';
       },
     },
   },
