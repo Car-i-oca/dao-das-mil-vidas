@@ -5,6 +5,10 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Ohak, a forja do primeiro degrau
+  'separou-as-espadas-de-mi-ok': { palavra: 1 }, // testou as espadas uma a uma para provar o que a ferreira dizia
+  'falou-pelo-lote-de-mi-ok': { palavra: 1 }, // levou a palavra da ferreira ao intendente da seita
+  'refundiu-o-lote-com-mi-ok': { piedade: 1 }, // passou um mês na forja para refazer o lote
   // Estepe, quem chega de fora
   'trouxe-o-sal-de-geum-rye': { piedade: 1 }, // buscou ou comprou sal para os cavalos de uma família de pastores
   'ensinou-a-ferver-o-sal': { piedade: 1 }, // tirou sal do poço salobro e deixou o jeito com o neto

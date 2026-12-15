@@ -8,6 +8,7 @@ import type { Evento } from './eventos';
  * Montes de Ohak e Cais dos Remadores, lote 2 (2026-12-15). Quem chegava a Ohak sem ser da Lâmina Serena
  * via duas cenas, e no Cais, quatro. Três cenas novas em cada lugar e uma volta para cada.
  * Toda marca nova pesa na conduta (conduta-marcas.ts) ou é lida por uma volta deste arquivo.
+ * Depois, na mesma tarde: a espera no pé da escadaria e o lote recusado da ferreira Dang Mi-ok.
  */
 
 const idade = (s: Estado) => 15 + Math.floor(s.semana / 48);
@@ -422,6 +423,55 @@ export const EVENTOS_OHAK_CAIS: Evento[] = [
           marcar(s, 'vendeu-noticia-falsa-a-sun-ok');
           reputacao(s, 'ohak', -1);
           return 'Ela paga cinco de prata pela notícia e desce a estrada contente. À noite, na estalagem do pé do monte, alguém comenta que dois candidatos de Yeonseong caíram na escadaria e foram levados para a enfermaria. Você não pergunta os nomes.';
+        },
+      },
+    ],
+  },
+  {
+    id: 'ohak-o-lote-recusado',
+    regiao: 'ohak',
+    titulo: 'O lote recusado',
+    condicao: (s) => s.seita !== 'lamina-serena',
+    texto: () =>
+      'A ferreira Dang Mi-ok forja as espadas de treino da Lâmina Serena há vinte anos, numa forja encostada no primeiro degrau. Esta semana, uma das trinta espadas do lote rachou no primeiro golpe contra o poste, e o intendente da seita mandou descer as trinta de volta, sem pagar nenhuma. Ela jura que o aço é o mesmo de sempre. Diz que o carvão é que veio úmido de Yeonseong, e que só as espadas da última fornada têm defeito. Mas o intendente não quis ouvir.',
+    opcoes: [
+      {
+        texto: 'Testar as trinta espadas, uma a uma, no poste de pinheiro da forja',
+        efeito(s) {
+          passar(s, 1);
+          if (teste(s, ['corpo', 'fluxo'], 11)) {
+            reputacao(s, 'ohak', 2);
+            atributo(s, 'corpo', 0.3);
+            s.prata += 3;
+            marcar(s, 'separou-as-espadas-de-mi-ok');
+            return 'Você bate com cada espada até o braço tremer. Quatro cantam diferente no golpe, um som baixo e sujo, e as quatro são da última fornada. Mi-ok refunde as quatro e sobe com as outras vinte e seis e um papel com o número de cada uma. O intendente paga o lote inteiro. Ela faz questão de lhe dar três de prata do pagamento. (Corpo +0,3, prata +3.)';
+          }
+          ferir(s, 2);
+          return 'Na vigésima espada, o golpe volta torto e abre a palma da sua mão no cabo. Mi-ok enfaixa a mão em silêncio e guarda as espadas que faltam para testar sozinha.';
+        },
+      },
+      {
+        texto: 'Subir com ela e falar com o intendente',
+        efeito(s) {
+          passar(s, 1);
+          if (teste(s, ['presenca', 'mente'], 12)) {
+            reputacao(s, 'ohak', 3);
+            atributo(s, 'presenca', 0.3);
+            marcar(s, 'falou-pelo-lote-de-mi-ok');
+            return 'O intendente recebe vocês no pátio de baixo, de pé, como quem não vai demorar. Você pede só uma coisa: que ele mesmo escolha três espadas do lote e as teste na frente de todos. Ele escolhe, testa, e nenhuma racha. Paga as trinta e manda Mi-ok refundir a última fornada por conta dela. (Presença +0,3.)';
+          }
+          reputacao(s, 'ohak', -1);
+          return 'O intendente interrompe antes de você terminar. Na Lâmina Serena, diz ele, quem entrega espada rachada não entrega a segunda. Mi-ok desce os degraus calada, e você desce atrás dela.';
+        },
+      },
+      {
+        texto: 'Ajudar a refundir o lote inteiro na forja',
+        efeito(s) {
+          passar(s, 4);
+          atributo(s, 'corpo', 0.5);
+          reputacao(s, 'ohak', 1);
+          marcar(s, 'refundiu-o-lote-com-mi-ok');
+          return 'Um mês de fole, martelo e carvão comprado de novo, agora de uma carvoaria de Ohak. Mi-ok fala pouco e corrige a sua mão no martelo sem pedir licença. O lote novo sobe completo. O intendente paga sem testar. Mi-ok guarda o dinheiro e volta para a forja. (Corpo +0,5.)';
         },
       },
     ],
