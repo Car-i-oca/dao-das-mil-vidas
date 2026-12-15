@@ -92,7 +92,6 @@ button:disabled { cursor: default; }
 .hud .reino { font-size: 11px; font-weight: 700; padding: 2px 6px; border: 2px solid var(--qi); color: var(--qi); white-space: nowrap; }
 .hud .sub { font-size: 12px; opacity: .85; max-width: 480px; margin: 2px auto 6px; display: flex; justify-content: space-between; gap: 8px; }
 .hud .sub span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hud .sub .data { font-weight: 700; }
 .hud .sub .est-primavera { color: #a8dca0; }
 .hud .sub .est-verao { color: #f0cf6a; }
 .hud .sub .est-outono { color: #f0a060; }
