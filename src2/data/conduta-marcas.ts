@@ -6,9 +6,9 @@ import type { PesoConduta } from './conduta';
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
   // Lamparina, lote 2 (2026-12-15)
-  'escondeu-o-hospede': { piedade: 1, palavra: -1 }, // mentiu à Lâmina para não entregar o ex-cultista que vive no mosteiro
-  'entregou-o-hospede': { piedade: -1 }, // apontou a cela do ex-cultista à discípula da Lâmina
-  'pos-ahn-frente-a-frente': { palavra: 1 }, // chamou o ex-cultista para responder ele mesmo diante da Lâmina
+  'segurou-ahn-na-crise': { piedade: 2 }, // passou a noite segurando o ex-cultista na crise de Qi selvagem
+  'deu-a-jarra-a-ahn': { caminho: -1 }, // abriu a jarra de Qi selvagem escondida para o ex-cultista em crise
+  'quebrou-a-jarra-de-ahn': { caminho: 1 }, // quebrou a jarra e interrompeu a vigília para chamar os monges
   'levou-o-iaque': { palavra: -2 }, // vendeu em Ohak o iaque do mosteiro que tinha vindo até ele na nevasca
   // Ohak e Cais, lote 2 (2026-12-15)
   'vendeu-a-pagina-da-lamina': { palavra: -2 }, // copiou escondido um manual do copista e vendeu aos Mok
