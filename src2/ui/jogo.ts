@@ -54,7 +54,7 @@ function mapa(ctx: Ctx): string {
     const [x, y] = POS[id];
     const aqui = id === s.regiao;
     const pode = REGIOES[s.regiao].rotas[id] !== undefined;
-    svg += `<g class="no" data-ir="${pode ? id : ''}"><circle cx="${x}" cy="${y}" r="${aqui ? 11 : 8}" fill="${aqui ? '#b3262e' : pode ? '#f4ecdc' : '#c9bfa9'}" stroke="#15121a" stroke-width="3"/><text x="${x}" y="${y + (y > 180 ? -16 : 24)}" text-anchor="middle">${ROTULO[id]}</text></g>`;
+    svg += `<g class="no" data-ir="${pode ? id : ''}">${aqui ? `<circle class="pulso-mapa" cx="${x}" cy="${y}" r="11" fill="none" stroke="#b3262e" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="${aqui ? 11 : 8}" fill="${aqui ? '#b3262e' : pode ? '#f4ecdc' : '#c9bfa9'}" stroke="#15121a" stroke-width="3"/><text x="${x}" y="${y + (y > 180 ? -16 : 24)}" text-anchor="middle">${ROTULO[id]}</text></g>`;
   }
   return `<div class="quadro mapa"><h3>Mapa de Daeryun</h3><svg viewBox="0 0 320 220" role="img" aria-label="Mapa">${svg}</svg><p class="dica">Toque numa região ligada à sua para viajar.</p></div>`;
 }
@@ -113,12 +113,12 @@ function cultivo(ctx: Ctx): string {
     <path d="M64 72 Q100 62 136 72 L142 170 Q100 182 58 170 Z" fill="#e7dcc6" stroke="#15121a" stroke-width="3"/>
     <path d="M64 76 L30 150 M136 76 L172 160 M78 172 L80 238 M122 172 L120 238" stroke="#15121a" stroke-width="12" stroke-linecap="round"/>
     <path d="M64 76 L30 150 M136 76 L172 160 M78 172 L80 238 M122 172 L120 238" stroke="#e7dcc6" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="100" cy="148" r="${8 + s.reino * 2}" fill="${s.reino ? '#3fb7d9' : 'none'}" opacity=".35"/>
+    <circle class="nucleo" cx="100" cy="148" r="${8 + s.reino * 2}" fill="${s.reino ? '#3fb7d9' : 'none'}" opacity=".35"/>
     ${s.meridianos
       .map((m, i) => {
         const [x, y] = POS_MERIDIANO[i];
         const cor = m === 1 ? '#3fb7d9' : m === 2 ? '#7b3fa0' : '#9a9088';
-        return `<g class="canal" data-canal="${i}"><circle cx="${x}" cy="${y}" r="14" fill="transparent"/><circle cx="${x}" cy="${y}" r="${m ? 8 : 7}" fill="${cor}" stroke="#15121a" stroke-width="2.5"/>${m === 1 ? `<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="#3fb7d9" stroke-width="2" opacity=".6"/>` : ''}</g>`;
+        return `<g class="canal" data-canal="${i}"><circle cx="${x}" cy="${y}" r="14" fill="transparent"/><circle cx="${x}" cy="${y}" r="${m ? 8 : 7}" fill="${cor}" stroke="#15121a" stroke-width="2.5"/>${m === 1 ? `<circle class="pulso" style="animation-delay:${(i * 0.23) % 1.8}s" cx="${x}" cy="${y}" r="12" fill="none" stroke="#3fb7d9" stroke-width="2" opacity=".6"/>` : ''}</g>`;
       })
       .join('')}
   </svg>`;

@@ -19,6 +19,8 @@
 html, body { margin: 0; height: 100%; background: var(--tinta); color: var(--texto); font-family: var(--fonte); overflow: hidden; }
 #palco { position: fixed; inset: 0; }
 #palco canvas { width: 100%; height: 100%; display: block; }
+/* Vinheta: escurece de leve as bordas do 3D e puxa o olho para o centro */
+#palco::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 90% 75% at 50% 45%, rgba(21,18,26,0) 55%, rgba(21,18,26,.38)); }
 #app { position: fixed; inset: 0; overflow: hidden; }
 button { font: inherit; cursor: pointer; color: inherit; }
 button:disabled { cursor: default; }
@@ -276,3 +278,14 @@ button:disabled { cursor: default; }
 .carimbo-fim.fuga b { background: var(--tinta-2); }
 @keyframes carimbo-bate { from { opacity: 0; transform: rotate(-6deg) scale(2.6); } }
 @keyframes carimbo-some { 0%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
+/* Cultivo e mapa: o Qi pulsa nos meridianos abertos e no núcleo; a região onde você está pulsa no mapa */
+.corpo-svg .pulso { transform-box: fill-box; transform-origin: center; animation: pulso-qi 1.8s ease-out infinite; }
+@keyframes pulso-qi { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
+.corpo-svg .nucleo { transform-box: fill-box; transform-origin: center; animation: respirar 3.2s ease-in-out infinite; }
+@keyframes respirar { 50% { transform: scale(1.18); opacity: .55; } }
+.mapa .pulso-mapa { transform-box: fill-box; transform-origin: center; animation: pulso-qi 1.6s ease-out infinite; }
+/* Balão de fala com rabicho apontando para o rosto */
+.evento-rosto .balao::before { content: ''; position: absolute; left: -13px; top: 18px; border: 8px solid transparent; border-right: 12px solid var(--tinta); border-left: 0; }
+.evento-rosto .balao::after { content: ''; position: absolute; left: -8px; top: 21px; border: 5px solid transparent; border-right: 9px solid #fff; border-left: 0; }
+.hud .reino { box-shadow: 0 0 8px rgba(63,183,217,.45); }

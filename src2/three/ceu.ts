@@ -26,7 +26,7 @@ varying vec3 vDir;
 void main() {
   vec3 d = normalize(vDir);
   float h = clamp(d.y, -0.2, 1.0);
-  vec3 cor = mix(horizonte, topo, smoothstep(0.0, 0.55, h));
+  vec3 cor = mix(horizonte, topo, smoothstep(0.02, 0.32, h));
   cor = mix(cor, horizonte * 0.92, smoothstep(0.0, -0.2, h));
   float s = max(dot(d, normalize(sol)), 0.0);
   cor += corSol * (pow(s, 380.0) * 1.4 + pow(s, 24.0) * 0.28 + pow(s, 4.0) * 0.06);
@@ -70,7 +70,7 @@ export function criarCeu(direcaoSol: THREE.Vector3): Ceu {
       m.position.set((k - partes / 2) * 2.1, ((k * 5) % 3) * 0.35, ((k * 3) % 2) * 0.8);
       n.add(m);
     }
-    n.position.set(-60 + i * 19, 10 + (i % 3) * 2.6, -24 - (i % 4) * 6);
+    n.position.set(-60 + i * 19, 4.5 + (i % 3) * 1.6, -32 - (i % 4) * 5);
     n.userData.vel = 0.45 + (i % 3) * 0.2;
     grupo.add(n);
     nuvens.push(n);
