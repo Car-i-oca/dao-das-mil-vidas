@@ -283,6 +283,8 @@ button:disabled { cursor: default; }
 .evento-rosto { display: flex; gap: 10px; align-items: flex-start; }
 .evento-rosto .rosto { width: 64px; height: 64px; flex: none; }
 .evento-rosto .balao { flex: 1; min-width: 0; }
+/* Cena sem rosto: capitular em vermelho, como nos livros de capítulo */
+.evento > .balao p::first-letter { font-family: var(--fonte-titulo); font-size: 2.7em; float: left; line-height: .82; margin: 5px 6px 0 0; color: var(--sangue); }
 
 /* Foco visível no teclado e menos movimento para quem pede */
 .botao:focus-visible, .opcao:focus-visible, .aba:focus-visible, .menu:focus-visible, .campo:focus-visible { outline: 3px solid var(--qi); outline-offset: 2px; }
