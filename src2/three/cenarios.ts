@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { RegiaoId } from '../data/regioes';
-import { comTinta, toon } from './materiais';
+import { comTinta, relogio, toon, toonBalanca } from './materiais';
 
 type Altura = (x: number, z: number) => number;
 
@@ -28,8 +28,8 @@ function lugares(n: number, semente: number, altura: Altura): THREE.Vector3[] {
   return out;
 }
 
-function instanciar(geo: THREE.BufferGeometry, cor: number, pts: THREE.Vector3[], escala: (i: number) => THREE.Vector3): THREE.InstancedMesh {
-  const m = new THREE.InstancedMesh(geo, toon(cor), pts.length);
+function instanciar(geo: THREE.BufferGeometry, cor: number, pts: THREE.Vector3[], escala: (i: number) => THREE.Vector3, balanco = 0): THREE.InstancedMesh {
+  const m = new THREE.InstancedMesh(geo, balanco ? toonBalanca(cor, balanco) : toon(cor), pts.length);
   const mat = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   pts.forEach((p, i) => {
@@ -59,8 +59,8 @@ function casa(cor: number, telhado: number, palafita = false): THREE.Group {
   return g;
 }
 
-/** Relógio da água, compartilhado por todos os cenários; o palco avança a cada quadro. */
-export const tempoAgua = { value: 0 };
+/** Relógio da água (o mesmo das plantas); o palco avança a cada quadro. */
+export const tempoAgua = relogio;
 
 /**
  * Água com faixas de luz que andam devagar (estilo toon) e pontos de brilho que piscam.
@@ -115,7 +115,7 @@ export function criarCenario(regiao: RegiaoId, altura: Altura): THREE.Group {
         c.rotation.y = p.x;
         g.add(c);
       }
-      g.add(instanciar(new THREE.ConeGeometry(0.08, 1, 3), 0x7a8f4a, pts(120, 12), () => new THREE.Vector3(1, 0.8 + Math.random() * 0.6, 1)));
+      g.add(instanciar(new THREE.ConeGeometry(0.08, 1, 3), 0x7a8f4a, pts(120, 12), () => new THREE.Vector3(1, 0.8 + Math.random() * 0.6, 1), 0.12));
       break;
     }
     case 'yeonseong': {
@@ -142,7 +142,7 @@ export function criarCenario(regiao: RegiaoId, altura: Altura): THREE.Group {
       const neve = regiao === 'lamparina';
       const cone = new THREE.ConeGeometry(1, 1, 6);
       const pinheiros = pts(neve ? 30 : 60, neve ? 31 : 32);
-      g.add(instanciar(cone, neve ? 0x3f5a4a : 0x2f4a36, pinheiros, (i) => new THREE.Vector3(1.2 + (i % 3) * 0.3, 3 + (i % 4), 1.2 + (i % 3) * 0.3)));
+      g.add(instanciar(cone, neve ? 0x3f5a4a : 0x2f4a36, pinheiros, (i) => new THREE.Vector3(1.2 + (i % 3) * 0.3, 3 + (i % 4), 1.2 + (i % 3) * 0.3), 0.03));
       if (neve) {
         const templo = casa(0xb84a3a, 0x2a2430);
         templo.scale.setScalar(2.2);
@@ -164,7 +164,7 @@ export function criarCenario(regiao: RegiaoId, altura: Altura): THREE.Group {
     }
     case 'bambuzal': {
       const haste = new THREE.CylinderGeometry(0.09, 0.11, 1, 5);
-      g.add(instanciar(haste, 0x1f3a24, pts(180, 41), (i) => new THREE.Vector3(1, 5 + (i % 5), 1)));
+      g.add(instanciar(haste, 0x1f3a24, pts(180, 41), (i) => new THREE.Vector3(1, 5 + (i % 5), 1), 0.25));
       break;
     }
     case 'estepe': {
@@ -242,7 +242,7 @@ export function criarCenario(regiao: RegiaoId, altura: Altura): THREE.Group {
         agulha.position.set(x, 2.2, -24 + (i % 2) * 3);
         g.add(agulha);
       });
-      g.add(instanciar(new THREE.ConeGeometry(0.08, 1, 3), 0x5a8a6a, pts(70, 93), () => new THREE.Vector3(1, 0.7 + Math.random() * 0.5, 1)));
+      g.add(instanciar(new THREE.ConeGeometry(0.08, 1, 3), 0x5a8a6a, pts(70, 93), () => new THREE.Vector3(1, 0.7 + Math.random() * 0.5, 1), 0.12));
       break;
     }
   }
