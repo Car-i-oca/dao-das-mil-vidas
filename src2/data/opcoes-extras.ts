@@ -17,5 +17,6 @@ import { EXTRAS_TRACOS } from './opcoes-tracos';
 import { EXTRAS_ORIGENS } from './opcoes-origens';
 import { EXTRAS_ALCUNHA } from './opcoes-alcunha';
 import { EXTRAS_BAIXIO } from './opcoes-baixio';
+import { EXTRAS_REGIOES } from './opcoes-regioes';
 
-export const OPCOES_EXTRAS: OpcaoExtra[] = [...EXTRAS_ALCUNHA, ...EXTRAS_TRACOS, ...EXTRAS_ORIGENS, ...EXTRAS_BAIXIO];
+export const OPCOES_EXTRAS: OpcaoExtra[] = [...EXTRAS_ALCUNHA, ...EXTRAS_TRACOS, ...EXTRAS_ORIGENS, ...EXTRAS_BAIXIO, ...EXTRAS_REGIOES];
