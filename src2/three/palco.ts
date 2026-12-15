@@ -6,6 +6,7 @@ import { criarCeu, criarSombra } from './ceu';
 import { Clima } from './clima';
 import { comTinta, toon } from './materiais';
 import { Particulas } from './particulas';
+import { Ondas } from './ondas';
 import { criarPersonagem, type Personagem } from './personagem';
 import { aparenciaDaTrilha, type Aparencia } from '../data/aparencia';
 
@@ -135,6 +136,8 @@ export function criarPalco(alvo: HTMLElement): Palco {
 
   const fx = new Particulas(700);
   cena.add(fx.pontos);
+  const ondas = new Ondas();
+  cena.add(ondas.grupo);
   const clima = new Clima(window.innerWidth < 500 ? 110 : 170);
   cena.add(clima.pontos);
 
@@ -294,6 +297,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
       if (rompendo <= 0) flash.intensity = 0;
     } else if (flash.intensity > 0) flash.intensity = Math.max(0, flash.intensity - dt * 30);
     fx.atualizar(dt);
+    ondas.atualizar(dt, camera);
     clima.atualizar(dt);
 
     // Câmera por modo
@@ -413,6 +417,12 @@ export function criarPalco(alvo: HTMLElement): Palco {
       daqui(3.0, () => {
         const p = peitoMundo(jogador);
         fx.estouro(p, sucesso ? cor : 0xff3355, 120, sucesso ? 7 : 3);
+        const chao = jogador.grupo.position.clone().setY(jogador.grupo.position.y + 0.05);
+        ondas.disparar(chao, sucesso ? cor : 0xff3355, sucesso ? 7 : 3, sucesso ? 1.1 : 0.7, true);
+        if (sucesso) {
+          ondas.disparar(p, 0xffffff, 3, 0.5);
+          ondas.pilar(chao, cor);
+        }
         tremor = sucesso ? 0.8 : 0.4;
         soco = sucesso ? 1 : 0.4;
         if (sucesso) pausaImpacto = 0.12;
@@ -476,6 +486,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
               }
               defensor.fazer('dano');
               fx.estouro(peitoMundo(defensor), corGolpe, pesado ? 70 : 35, pesado ? 6 : 4);
+              if (pesado) ondas.disparar(peitoMundo(defensor), corGolpe, 2.4, 0.4);
               tremor = pesado ? 0.6 : 0.25;
               if (pesado) {
                 pausaImpacto = 0.09;

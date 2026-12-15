@@ -4,6 +4,23 @@ import * as THREE from 'three';
  * Um único sistema de partículas para tudo (golpes, aura, rompimento):
  * um Points com cor por vértice, mistura aditiva e capacidade fixa (barato no celular).
  */
+let texBrilho: THREE.CanvasTexture | null = null;
+function brilho(): THREE.CanvasTexture {
+  if (texBrilho) return texBrilho;
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d')!;
+  const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  r.addColorStop(0, 'rgba(255,255,255,1)');
+  r.addColorStop(0.2, 'rgba(255,255,255,.9)');
+  r.addColorStop(0.45, 'rgba(255,255,255,.35)');
+  r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 32, 32);
+  texBrilho = new THREE.CanvasTexture(c);
+  return texBrilho;
+}
+
 export class Particulas {
   readonly pontos: THREE.Points;
   private pos: Float32Array;
@@ -26,7 +43,8 @@ export class Particulas {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(this.cor, 3));
-    const mat = new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+    // Brilho redondo (miolo quente e halo suave) no lugar do ponto quadrado padrão.
+    const mat = new THREE.PointsMaterial({ size: 0.24, map: brilho(), vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
     this.pontos = new THREE.Points(geo, mat);
     this.pontos.frustumCulled = false;
   }
