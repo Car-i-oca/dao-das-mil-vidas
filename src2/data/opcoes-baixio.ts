@@ -173,7 +173,7 @@ export const EXTRAS_BAIXIO: OpcaoExtra[] = [
           return 'Atrás de você só existe o canal, e o canal não é uma opção. Você não recua nem meio pé. Os adversários batem, apanham e acabam caindo eles, porque quem não recua obriga o outro a recuar. O porco é seu. Ninguém sabe que você passou a luta inteira com o estômago gelado.';
         }
         ferir(s, 4);
-        return 'O terceiro adversário empurra, você não cede e cai assim mesmo, duro como um poste, direto no canal. Tiram você da água em três segundos. Para você, foram muito mais. Na palafita grande, a festa continua sem perceber nada.';
+        return 'O terceiro adversário empurra, você não cede e cai assim mesmo, de uma vez, como um poste, direto no canal. Tiram você da água em três segundos. Para você, foram muito mais. Na palafita grande, a festa continua sem perceber nada.';
       },
     },
   },

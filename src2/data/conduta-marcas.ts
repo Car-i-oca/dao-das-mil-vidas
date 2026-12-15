@@ -5,6 +5,28 @@ import type { PesoConduta } from './conduta';
  * Escala: 1 = gesto pequeno, 2 = escolha clara, 3 = ato que a região inteira comenta.
  */
 export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
+  // Bambuzal, lote 2 (2026-12-15)
+  'trouxe-seon-u-da-nevoa': { piedade: 2 }, // entrou na névoa e trouxe nas costas o filho do cortador
+  'provou-a-seiva': { caminho: -1 }, // provou a seiva roxa do bambu negro
+  'vendeu-a-seiva-aos-mok': { caminho: -1 }, // vendeu seiva roxa aos boticários dos Mok
+  'cobriu-a-seiva': { caminho: 1 }, // cobriu de terra o bambu que sangrava para ninguém provar
+  'roubou-as-oferendas-do-lago': { palavra: -1 }, // levou as oferendas do santuário alagado
+  'segurou-seon-u': { piedade: 1 }, // passou a noite convencendo Seon-u a não voltar à névoa
+  // Estepe, lote 2 (2026-12-15)
+  'meditou-nas-pedras': { caminho: 1 }, // aguentou uma noite inteira de Qi puxado pelas pedras de ímã
+  'roubou-a-caravana-presa': { palavra: -2 }, // tirou o ferro das carroças presas no ímã
+  'salvou-a-egua': { piedade: 1 }, // desvirou o potro da égua do clã no temporal
+  'roubou-o-potro': { palavra: -2 }, // cortou as fitas da égua e vendeu o potro recém-nascido
+  'venceu-o-cinturao': { caminho: 1 }, // ganhou a luta de cinturão sem truque
+  'vendeu-a-luta': { palavra: -2 }, // caiu de propósito na luta de cinturão por 20 de prata
+  'denunciou-o-apostador': { palavra: 1 }, // contou aos chefes de clã do apostador de Yeonseong
+  'levou-o-velho-ao-cla': { piedade: 2 }, // levou a pé o velho deixado para trás até o clã
+  'levou-o-cavalo-do-velho': { piedade: -2 }, // levou o cavalo do velho que ficou para morrer
+  'levou-a-carta-ao-khan': { palavra: 1 }, // entregou ao khan a carta da traição de Byeon Dal-ho
+  'entregou-a-carta-a-byeon-dal-ho': { palavra: -1 }, // levou a carta ao traidor e aceitou a prata dele
+  'pagou-o-potro': { palavra: 1 }, // pagou ao clã o potro que tinha roubado
+  'mentiu-ao-cla-do-potro': { palavra: -2 }, // disse ao clã que o potro roubado foi achado
+  'treinou-o-neto-do-velho': { piedade: 1 }, // passou uma estação ensinando o neto do velho
   // Baixio, lote 2 (2026-12-15)
   'comeu-a-garca': { caminho: -1 }, // torceu o pescoço da garça tingida pela Fenda e comeu
   'vendeu-as-penas-roxas': { piedade: -1 }, // arrancou as penas da garça ferida para vender
