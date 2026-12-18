@@ -112,6 +112,15 @@ const verificar = () => {
     await shot('20-final');
     await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
     await shot('21-final-fim');
+    await carregar(saves.doze);
+    await shot('21b-evento-doze');
+    await carregar(saves.khan);
+    await shot('21c-evento-khan');
+    await p.click('[data-opcao="0"]');
+    await p.waitForTimeout(500);
+    await shot('21d-evento-khan-resultado');
+    await p.click('[data-aba="lacos"]');
+    await shot('21e-lacos-yeom-tae');
     await p.evaluate((l) => { localStorage.clear(); localStorage.setItem('murim-quest-2-legado', l); }, saves.legado);
     await p.goto(`${base}/index.html`);
     await p.waitForTimeout(1200);

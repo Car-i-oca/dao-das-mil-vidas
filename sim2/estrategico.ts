@@ -121,7 +121,7 @@ function viver(s: Estado): void {
     if (loja.includes('manual') && s.prata >= 120 && comprar(s, 'manual').ok) continue;
     if (loja.includes('pilula') && s.prata >= 150 && s.corrupcao < 30 && aleatorio(r) < 0.3) { comprar(s, 'pilula'); continue; }
     if (s.prata >= 300 && doarSeita(s).ok) continue;
-    if (s.corrupcao > 45) { if (!ir('lamparina')) acaoPurificar(s); continue; }
+    if (s.corrupcao > 45) { if (!ir('lamparina') && !acaoPurificar(s).ok) trabalhar(s); continue; }
     if (!podeRomper(s) && chanceRompimento(s) >= (s.reino >= 3 ? 0.4 : 0.3)) { acaoRomper(s); continue; }
     if (!podeFundar(s) && s.reino >= 4 && idade(s) > 70) { fundarSeita(s); continue; }
     const fechado = s.meridianos.indexOf(0);

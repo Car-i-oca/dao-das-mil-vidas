@@ -3,6 +3,7 @@ import { afeicao, atributo, corromper, ferir, lembrar, marcar, reputacao, tem, t
 import { ano, passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
 import type { RegiaoId } from './regioes';
+import { LOTE3 } from './eventos-lote3';
 
 export interface Opcao {
   texto: string;
@@ -936,5 +937,7 @@ export const EVENTOS: Evento[] = [
     ],
   },
 ];
+
+EVENTOS.push(...LOTE3);
 
 export const eventoPorId = (id: string) => EVENTOS.find((e) => e.id === id);

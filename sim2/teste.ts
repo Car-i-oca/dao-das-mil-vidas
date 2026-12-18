@@ -5,6 +5,7 @@ import { aleatorio, novoRng } from '../src2/core/rng';
 import { CHAVE_SAVE, carregar, desserializar, salvar, serializar, type Armazem } from '../src2/core/save';
 import { eventoAberto, eventosPossiveis, resolverEvento, sortearEvento } from '../src2/core/eventos';
 import { EVENTOS } from '../src2/data/eventos';
+import { LOTE3 } from '../src2/data/eventos-lote3';
 import { abrirMeridiano, custoMeridiano, atualizarTecnicas, escolherTecnica, idadeVelhice, podeRomper, qiMax, romper, REINOS } from '../src2/core/cultivo';
 import { concluirCombate, iniciarCombate, turno } from '../src2/core/combate';
 import { TECNICAS } from '../src2/data/tecnicas';
@@ -487,6 +488,63 @@ teste('explorar não abre luta com o personagem já morto', () => {
     explorar(s);
     assert.ok(s.vivo || s.combate === null);
   }
+});
+
+teste('lote 3: ids únicos e todas as opções resolvem em qualquer reino', () => {
+  const ids = new Set<string>();
+  for (const e of EVENTOS) { assert.ok(!ids.has(e.id), e.id); ids.add(e.id); }
+  for (const e of LOTE3) for (let reino = 0; reino <= 5; reino++) for (let i = 0; i < e.opcoes.length; i++) {
+    const s = criarPersonagem({ ...base, semente: 900 + reino * 7 + i });
+    s.reino = reino; s.semana = 48 * 12; s.prata = 100; s.qi = 0;
+    s.marcas.push('mestre-do-baixio', 'salvou-do-poco');
+    s.eventoPendente = e.id;
+    const op = e.opcoes[i];
+    if (!(op.disponivel?.(s) ?? true)) { assert.equal(resolverEvento(s, i), null); continue; }
+    const texto = resolverEvento(s, i);
+    assert.ok(texto && texto.length > 20, `${e.id}/${i}`);
+    assert.ok(!/undefined|NaN/.test(texto!), `${e.id}/${i}: ${texto}`);
+  }
+});
+
+teste('lote 3: o reino muda a greve do Cais e o ninho da ponte', () => {
+  const fraco = criarPersonagem(base);
+  fraco.semana = 48 * 3; fraco.eventoPendente = 'greve-dos-remadores';
+  resolverEvento(fraco, 0);
+  assert.ok(fraco.combate, 'no Corpo Mortal a barricada vira luta');
+  const forte = criarPersonagem(base);
+  forte.semana = 48 * 10; forte.reino = 2; forte.eventoPendente = 'greve-dos-remadores';
+  resolverEvento(forte, 0);
+  assert.equal(forte.combate, null);
+  assert.equal(forte.reputacao.cais, 8);
+  const mestre = criarPersonagem(base);
+  mestre.reino = 3; mestre.eventoPendente = 'ninho-na-ponte';
+  const prata = mestre.prata;
+  resolverEvento(mestre, 0);
+  assert.equal(mestre.combate, null);
+  assert.equal(mestre.prata, prata + 45);
+});
+
+teste('lote 3: crianças do dique voltam dez anos depois; eventos de agenda não sorteiam sozinhos', () => {
+  const s = criarPersonagem(base);
+  s.reino = 2; s.eventoPendente = 'mestre-de-barro';
+  resolverEvento(s, 0);
+  const ag = s.agenda.find((a) => a.id === 'discipulos-de-barro');
+  assert.ok(ag);
+  assert.ok(!eventosPossiveis(s).some((e) => e.soAgenda));
+  passar(s, 48 * 10);
+  s.eventoPendente = null; s.combate = null;
+  assert.equal(sortearEvento(s)?.id, 'discipulos-de-barro');
+});
+
+teste('lote 3: a menina do poço volta e tira corrupção', () => {
+  const s = criarPersonagem(base);
+  s.semana = 48 * 4; s.prata = 40; s.regiao = 'bambuzal'; s.eventoPendente = 'menina-do-poco';
+  resolverEvento(s, 1);
+  assert.equal(s.prata, 10);
+  assert.ok(s.agenda.some((a) => a.id === 'menina-do-poco-volta'));
+  s.corrupcao = 25; s.eventoPendente = 'menina-do-poco-volta';
+  resolverEvento(s, 0);
+  assert.equal(s.corrupcao, 15);
 });
 
 console.log(`\n${n} testes passaram.`);
