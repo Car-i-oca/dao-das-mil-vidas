@@ -111,3 +111,4 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [ ] Jogar o APK no celular para sentir o peso do 3D novo (clima, céu e sombras) num aparelho fraco
 - [ ] Decidir se os defeitos devem pesar mais na cultivação: no bot, Meridiano Torto, Fama de Ladrão e Estrela Torta ficam perto da média, e a Febre Herdada derruba o reino 4 para 25% a 33%
 - [ ] Decidir nomes de origem e títulos com gênero ("Filho dos arrozais", "Órfão dos canais", "O Fundador", "O Anônimo", "Caçador do abismo")
+- [x] Versão única 2.1.0 (2026-12-20, branch `feat/versao-unica`): main, PR #2, PR #3 e o lote 3 de 18/12 juntos; auditoria com cenas irmãs, gênero, conduta e rosto do Yeom; 10 ecos para as escolhas do lote 3

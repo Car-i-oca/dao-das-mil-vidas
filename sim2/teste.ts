@@ -5,8 +5,11 @@ import { aleatorio, novoRng } from '../src2/core/rng';
 import { CHAVE_SAVE, carregar, desserializar, salvar, serializar, type Armazem } from '../src2/core/save';
 import { eventoAberto, eventosPossiveis, resolverEvento, sortearEvento } from '../src2/core/eventos';
 import { EVENTOS } from '../src2/data/eventos';
+import { NPCS } from '../src2/data/npcs';
+import { temRosto } from '../src2/ui/retrato';
 import { LOTE3 } from '../src2/data/eventos-lote3';
 import { PARES_DE_IRMAS } from '../src2/data/cenas-irmas';
+import { EVENTOS_ECOS_5 } from '../src2/data/eventos-ecos-5';
 import { abrirMeridiano, custoMeridiano, atualizarTecnicas, escolherTecnica, idadeVelhice, podeRomper, qiMax, romper, REINOS } from '../src2/core/cultivo';
 import { concluirCombate, iniciarCombate, turno } from '../src2/core/combate';
 import { TECNICAS } from '../src2/data/tecnicas';
@@ -956,6 +959,31 @@ teste('cenas irmãs: cada vida vê só uma das duas versões da mesma cena', () 
       assert.ok(!eventosPossiveis(s).some((e) => e.id === outra), `${outra} depois de ${vista}`);
     }
   }
+});
+
+teste('ecos do lote 3: só aparecem anos depois da escolha que os chama', () => {
+  const marcaDe: Record<string, string> = {
+    'eco5-cais-o-favor-de-pyo': 'pyo-deve', 'eco5-cais-os-frascos-vendidos': 'roubou-mok',
+    'eco5-yeonseong-a-bolinha-de-cera': 'ladrao-do-leilao', 'eco5-bambuzal-o-bosque-que-volta': 'queimou-o-bambu',
+    'eco5-estepe-o-cavalo-do-khan': 'verdade-ao-khan', 'eco5-estepe-a-mentira-descoberta': 'enganou-khan',
+    'eco5-yeonseong-a-seda-da-caravana': 'saqueou-caravana', 'eco5-lamparina-a-cancao-de-gyeol': 'cancao-do-gyeol',
+    'eco5-lamparina-o-sino-afinado': 'sino-afinado', 'eco5-bambuzal-as-lanternas-do-poco': 'deixou-no-poco',
+  };
+  assert.equal(EVENTOS_ECOS_5.length, Object.keys(marcaDe).length);
+  for (const e of EVENTOS_ECOS_5) {
+    const s = criarPersonagem(base);
+    s.regiao = e.regiao === 'qualquer' ? 'baixio' : e.regiao;
+    const aqui = () => eventosPossiveis(s).some((x) => x.id === e.id);
+    assert.ok(!aqui(), `${e.id} sem a marca`);
+    marcar(s, marcaDe[e.id]);
+    assert.ok(!aqui(), `${e.id} logo depois da escolha`);
+    passar(s, 48 * 3);
+    assert.ok(aqui(), `${e.id} três anos depois`);
+  }
+});
+
+teste('toda pessoa da aba Laços tem rosto próprio', () => {
+  for (const n of NPCS) assert.ok(temRosto(n.id), `${n.id} sem rosto`);
 });
 
 console.log(`\n${n} testes passaram.`);
