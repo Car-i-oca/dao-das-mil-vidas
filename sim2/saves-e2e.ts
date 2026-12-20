@@ -115,6 +115,16 @@ comExtras.forEach(({ id, s0 }, i) => {
   s0.eventoPendente = id;
   saves['extra' + i] = serializar(s0);
 });
+const doze = avancado();
+doze.marcas.push('mestre-do-baixio');
+doze.mundo.fenda = 60;
+doze.eventoPendente = 'discipulos-de-barro';
+saves.doze = serializar(doze);
+const khan = criarPersonagem({ ...base, origem: 'estepe' });
+khan.semana = 48 * 8;
+khan.npcs['yeom'] = 3;
+khan.eventoPendente = 'tenda-do-khan';
+saves.khan = serializar(khan);
 const mundoVivo = avancado();
 for (let a = 1; a <= 12; a++) simularAno(mundoVivo, 312 + a);
 mundoVivo.npcs['ji-hu'] = -5;

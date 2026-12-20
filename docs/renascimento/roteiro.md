@@ -90,6 +90,7 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Economia: mercado (remédio, pílula de Qi, manual raro) e doação à seita; a prata média no fim da vida caiu de ~1.300 para ~150
 - [x] Revisão de código independente: 10 bugs corrigidos (travamento com Qi negativo, botão de concluir durante animação, vida morta fora do legado, luta aberta com personagem morto, seita caída aceitando discípulos, guerra com seita destruída, causa de morte trocada, turno não salvo, toque duplo, saúde máxima defasada)
 - [x] Celular: qualidade 3D adaptativa (baixa resolução e partículas abaixo de ~38 fps) e vibração nos golpes recebidos
+- [x] Lote 3 de eventos (18/12): 18 eventos, 48 no total; reino, seita, origem e talentos mudam o desfecho
 - [ ] Testar num celular de verdade e jogar partidas humanas (críticas do Andre)
 - [x] Combate mais difícil (Tarefa 2, 2026-12-04): perfis de IA, golpe pesado com preparo, 5 técnicas novas, mesmo reino ~70% / um reino acima ~21%
 - [x] **A 2.0 está pronta para o Andre avaliar e aprovar a troca pela 1.x.** Nada foi trocado.
