@@ -308,4 +308,20 @@ export const CONDUTA_DAS_MARCAS: Record<string, PesoConduta> = {
   'segurou-os-febris': { piedade: 1 }, // opção extra (traço ou alcunha)
   'achou-a-capita': { piedade: 1 }, // opção extra (traço ou alcunha)
   'caldo-de-berco': { caminho: 1 }, // opção extra (traço ou alcunha)
+  // Lote 3 de 18/12 (eventos-lote3.ts)
+  'provou-agua-roxa': { caminho: -1 }, // bebeu um gole da água roxa do arrozal para entender a Fenda
+  'mestre-do-baixio': { piedade: 1 }, // ensinou de graça, por uma estação, as crianças do dique
+  'roubou-mok': { palavra: -1, caminho: -1 }, // abriu a carga dos Mok no Cais, vendeu os frascos e bebeu um
+  'devolveu-a-carga-mok': { palavra: 2 }, // devolveu aos Mok a carga perdida sem abrir
+  'barricada': { piedade: 1 }, // ficou na barricada com os remadores contra os capangas dos Mok
+  'ladrao-do-leilao': { palavra: -2 }, // trocou a pílula do leilão dos Mok por cera e fugiu pelo telhado
+  'sino-afinado': { caminho: 1 }, // gastou metade do Qi para afinar o sino rachado do mosteiro
+  'tirou-a-febre': { piedade: 2, caminho: -1 }, // puxou para si a febre do velho que cantava
+  'queimou-o-bambu': { caminho: 2 }, // pôs fogo no bosque de seiva do Culto
+  'salvou-do-poco': { piedade: 2 }, // tirou do poço, ou comprou, a menina que ia ser devolvida ao rio
+  'deixou-no-poco': { piedade: -2 }, // deixou a menina amarrada no poço para a lua cheia
+  'saqueou-caravana': { palavra: -2, piedade: -1 }, // saqueou os carros presos no ímã com os guardas indefesos
+  'verdade-ao-khan': { palavra: 2, piedade: -1 }, // contou ao khan a verdade sobre as muralhas de Yeonseong
+  'enganou-khan': { palavra: -1, piedade: 1 }, // mentiu ao khan para segurar os cavaleiros longe de Yeonseong
+  'ouviu-o-eco': { caminho: -1 }, // meditou no ritmo do eco do abismo e deixou a Fenda entrar
 };

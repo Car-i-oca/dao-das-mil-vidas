@@ -6,6 +6,7 @@ import { CHAVE_SAVE, carregar, desserializar, salvar, serializar, type Armazem }
 import { eventoAberto, eventosPossiveis, resolverEvento, sortearEvento } from '../src2/core/eventos';
 import { EVENTOS } from '../src2/data/eventos';
 import { LOTE3 } from '../src2/data/eventos-lote3';
+import { PARES_DE_IRMAS } from '../src2/data/cenas-irmas';
 import { abrirMeridiano, custoMeridiano, atualizarTecnicas, escolherTecnica, idadeVelhice, podeRomper, qiMax, romper, REINOS } from '../src2/core/cultivo';
 import { concluirCombate, iniciarCombate, turno } from '../src2/core/combate';
 import { TECNICAS } from '../src2/data/tecnicas';
@@ -941,6 +942,20 @@ teste('lote 3: a menina do poço volta e tira corrupção', () => {
   s.corrupcao = 25; s.eventoPendente = 'menina-do-poco-volta';
   resolverEvento(s, 0);
   assert.equal(s.corrupcao, 15);
+});
+
+teste('cenas irmãs: cada vida vê só uma das duas versões da mesma cena', () => {
+  for (const [a, b] of PARES_DE_IRMAS) {
+    for (const [vista, outra] of [[a, b], [b, a]]) {
+      const ev = EVENTOS.find((e) => e.id === outra)!;
+      assert.ok(ev, outra);
+      const s = criarPersonagem(base);
+      s.reino = 3; s.semana = 48 * 15;
+      s.regiao = ev.regiao === 'qualquer' ? 'baixio' : ev.regiao;
+      s.eventosVistos.push(vista);
+      assert.ok(!eventosPossiveis(s).some((e) => e.id === outra), `${outra} depois de ${vista}`);
+    }
+  }
 });
 
 console.log(`\n${n} testes passaram.`);

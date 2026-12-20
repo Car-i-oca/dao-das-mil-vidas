@@ -27,7 +27,7 @@ export const LOTE3: Evento[] = [
     titulo: 'As garças não voltaram',
     condicao: (s) => idade(s) >= 16,
     texto: () =>
-      'Nem os mais velhos lembram de um ano assim: as garças não voltaram com as chuvas. O arroz da margem leste nasce com a ponta roxa, e os velhos dizem que a água da Fenda entrou pelos canais de baixo. Se ninguém fizer nada, metade do Baixio passa fome no inverno.',
+      'Ninguém no Baixio lembra de um ano assim: as garças não voltaram com as chuvas. O arroz da margem leste nasce com a ponta roxa, e os velhos dizem que a água da Fenda entrou pelos canais de baixo. Se ninguém fizer nada, metade do Baixio passa fome no inverno.',
     opcoes: [
       {
         texto: 'Cavar um canal novo com os vizinhos',
@@ -68,10 +68,10 @@ export const LOTE3: Evento[] = [
   {
     id: 'mestre-de-barro',
     regiao: 'baixio',
-    titulo: 'As crianças da palafita',
+    titulo: 'As crianças do dique',
     condicao: (s) => s.reino >= 2,
     texto: (s) =>
-      `Desde que você rompeu o segundo reino, o Baixio trata você de outro jeito. Os adultos abaixam a voz quando você passa. As crianças, não: uma dúzia delas segue você até o dique e fica imitando sua postura, torta e séria. A mais velha pergunta se cultivador ensina de graça.`,
+      `Desde que você chegou ao Fluxo Contínuo, o Baixio trata você de outro jeito. Os adultos abaixam a voz quando você passa. As crianças, não: uma dúzia delas segue você até o dique e fica imitando sua postura, torta e séria. A mais velha pergunta se cultivador ensina de graça.`,
     opcoes: [
       {
         texto: 'Ensinar a postura por uma estação',
@@ -81,7 +81,7 @@ export const LOTE3: Evento[] = [
           reputacao(s, 'baixio', 6);
           marcar(s, 'mestre-do-baixio');
           s.agenda.push({ ano: ano(s) + 10, id: 'discipulos-de-barro' });
-          return 'Três meses de madrugadas no dique. No fim, doze crianças respiram juntas sem que você precise contar. Elas chamam você de mestre, e você não corrige. (Presença +1; reputação no Baixio +6.)';
+          return 'Três meses de madrugadas no dique. No fim, doze crianças respiram juntas sem que você precise contar. Elas fazem a reverência de discípulo quando você chega, e você não pede que parem. (Presença +1; reputação no Baixio +6.)';
         },
       },
       {
@@ -138,7 +138,7 @@ export const LOTE3: Evento[] = [
     regiao: 'cais',
     titulo: 'A barcaça sem dono',
     texto: () =>
-      'Uma barcaça desce o rio desviado sem ninguém no leme e encalha no seu pedaço de cais. Dentro, caixas lacradas com o selo de agulha cruzada do Clã Mok. Uma delas rachou, e dela escorre um brilho que você conhece: frascos de Qi selvagem.',
+      'Uma barcaça desce o rio desviado sem ninguém no leme e encalha bem na ponta do cais onde você está. Dentro, caixas lacradas com o selo de agulha cruzada do Clã Mok. Uma delas rachou, e dela escorre um brilho que você conhece: frascos de Qi selvagem.',
     opcoes: [
       {
         texto: 'Abrir as caixas e ficar com uma parte',
@@ -155,6 +155,7 @@ export const LOTE3: Evento[] = [
       {
         texto: 'Devolver a carga intacta ao Clã Mok',
         efeito(s) {
+          marcar(s, 'devolveu-a-carga-mok');
           s.prata += 8;
           reputacao(s, 'yeonseong', 4);
           afeicao(s, 'harin', 3);
@@ -168,7 +169,7 @@ export const LOTE3: Evento[] = [
           afeicao(s, 'pyo', 4);
           atributo(s, 'presenca', 0.3);
           marcar(s, 'pyo-deve');
-          return 'Pyo olha o selo, olha o rio e manda dois rapazes afundarem a barcaça. "Barcaça dos Mok sem dono é isca. Fico devendo essa." Ele diz isso como quem assina um contrato.';
+          return 'Pyo olha o selo, olha o rio e manda dois rapazes afundarem a barcaça. "Barcaça dos Mok sem dono é isca", diz, e bate duas vezes no seu ombro antes de ir embora.';
         },
       },
     ],
@@ -240,7 +241,7 @@ export const LOTE3: Evento[] = [
           s.prata -= 5;
           atributo(s, 'mente', 0.8);
           marcar(s, 'ouviu-o-contador');
-          return 'Ele fala até fecharem as portas. Da história inteira, você guarda uma frase: os dois mestres olhavam para cima. (Mente +0,8.)';
+          return 'Ele fala até fecharem as portas. Da história inteira, você guarda o que ele não explica: se os dois não olhavam um para o outro, para onde olhavam? (Mente +0,8.)';
         },
       },
       {
@@ -249,7 +250,7 @@ export const LOTE3: Evento[] = [
           if (s.origem === 'mercador' || teste(s, ['mente'], 8)) {
             afeicao(s, 'harin', 2);
             atributo(s, 'mente', 0.4);
-            return 'O velho anda reto pelas vielas, sem bengala, e entra por uma porta lateral da casa dos Mok. Ele enxerga muito bem. Quem conta histórias também ouve as que os outros contam de volta.';
+            return 'O velho anda reto pelas vielas, sem bengala, e entra por uma porta lateral da casa dos Mok. Ele enxerga muito bem. Quem conta histórias também ouve as que os outros contam de volta. No dia seguinte, um bilhete de caligrafia fina pergunta se você gostou da história.';
           }
           ferir(s, 3);
           return 'Você o perde numa esquina e alguém acerta sua nuca com um bastão. Acorda na sarjeta, com a bolsa no lugar e um recado: não siga velhos.';
@@ -271,7 +272,7 @@ export const LOTE3: Evento[] = [
     titulo: 'O leilão da pílula vermelha',
     condicao: (s) => idade(s) >= 18,
     texto: () =>
-      'O Clã Mok leiloa no pátio de jade uma pílula de Qi refinado, do tamanho de um olho de peixe, que dizem valer cinco anos de meditação. Discípulos de três seitas disputam os lances. Os guardas olham mais para a plateia do que para a pílula.',
+      'No salão de leilões do Clã Mok, em Yeonseong, vai a lance uma pílula vermelha de Qi refinado, do tamanho de um olho de peixe, que dizem valer cinco anos de meditação. Discípulos de três seitas disputam os lances. Os guardas olham mais para a plateia do que para a pílula.',
     opcoes: [
       {
         texto: 'Dar o lance de 60 de prata',
@@ -292,7 +293,7 @@ export const LOTE3: Evento[] = [
             s.qi = qiMax(s);
             reputacao(s, 'yeonseong', -6);
             marcar(s, 'ladrao-do-leilao');
-            return 'Você troca a pílula por uma bolinha de cera no meio do tumulto e some pelo telhado. A cidade inteira procura o ladrão; ninguém procura você. Ainda. (Fluxo +1,2; Qi cheio; reputação em Yeonseong −6.)';
+            return 'Você troca a pílula por uma bolinha de cera no meio do tumulto e some pelo telhado. A cidade inteira procura o ladrão, e os guardas dos Mok passam a parar quem tem o seu tamanho. (Fluxo +1,2; Qi cheio; reputação em Yeonseong −6.)';
           }
           reputacao(s, 'yeonseong', -4);
           iniciarCombate(s, 'capanga-mok');
@@ -316,7 +317,7 @@ export const LOTE3: Evento[] = [
     regiao: 'ohak',
     titulo: 'O pinheiro das mil cicatrizes',
     texto: () =>
-      'No sétimo patamar da escadaria há um pinheiro onde cada discípulo da Lâmina Serena deixa um corte no dia em que entra. São centenas, de todas as gerações. Bem no alto, onde ninguém alcança, há um corte que não parece de espada nenhuma: largo, curvo, feito de baixo para cima.',
+      'No sétimo patamar da escadaria, longe do pinheiral dos lenhadores, há um pinheiro onde cada discípulo da Lâmina Serena deixa um corte no dia em que entra. São centenas, de todas as gerações. Bem no alto, onde ninguém alcança, há um corte que não parece de espada nenhuma: largo, curvo, feito de baixo para cima.',
     opcoes: [
       {
         texto: 'Estudar o corte antigo por um mês',
@@ -324,7 +325,7 @@ export const LOTE3: Evento[] = [
           passar(s, 4);
           atributo(s, 'mente', 0.8);
           marcar(s, 'corte-antigo');
-          return 'De tanto olhar, você entende o ângulo: quem cortou ali não mirava a árvore, mirava o céu atrás dela. (Mente +0,8.)';
+          return 'De tanto olhar, você entende o ângulo: quem cortou ali não mirava a árvore. O golpe subia e continuou subindo depois do tronco. (Mente +0,8.)';
         },
       },
       {
@@ -345,7 +346,7 @@ export const LOTE3: Evento[] = [
     id: 'yeom-ao-amanhecer',
     regiao: 'ohak',
     titulo: 'O mestre-chefe sem espada',
-    condicao: (s) => idade(s) >= 20,
+    condicao: (s) => idade(s) >= 20 && !s.mundo.seitas['lamina-serena']?.destruida,
     texto: (s) =>
       `Antes do sol, no mirante mais alto de Ohak, você encontra Yeom Sa-hyeon sozinho e sem espada, olhando para o risco de luz da Fenda no horizonte. ${s.seita === 'lamina-serena' ? 'O mestre-chefe da sua seita não parece surpreso de ver você ali.' : 'Ele sabe que você não é da seita, e não manda você embora.'}`,
     opcoes: [
@@ -356,7 +357,7 @@ export const LOTE3: Evento[] = [
           atributo(s, 'mente', 0.5);
           lembrar(s, 'yeom', 'perguntou o que ele via na Fenda');
           if (s.seita === 'lamina-serena') reputacao(s, 'ohak', 3);
-          return `"Vejo uma muralha que eu não vou terminar", ele diz. "Meu mestre também não terminou." Ficam os dois em silêncio até o sino.${s.seita === 'lamina-serena' ? ' Na semana seguinte, você é chamado para treinar no pátio de dentro.' : ''}`;
+          return `"Vejo uma muralha que eu não vou terminar", ele diz. "Meu mestre também não terminou." Ficam os dois em silêncio até o sino.${s.seita === 'lamina-serena' ? ' Na semana seguinte, chega o recado: o seu treino passa para o pátio de dentro.' : ''}`;
         },
       },
       {
@@ -367,11 +368,11 @@ export const LOTE3: Evento[] = [
           lembrar(s, 'yeom', 'pediu para trocar um golpe com ele ao amanhecer');
           return s.reino >= 3
             ? 'Ele aceita. Seu golpe chega perto o bastante para levantar a manga dele. Yeom olha a manga por um momento longo e diz: "De novo, amanhã." (Corpo +1.)'
-            : 'Ele desvia seu golpe com a manga, sem tirar os olhos da Fenda. "Ainda não", diz. É a aula mais curta e mais útil que você já teve. (Corpo +0,5.)';
+            : 'Ele desvia seu golpe com a manga, sem tirar os olhos da Fenda. "Cedo", diz, e mais nada. É a aula mais curta e mais útil que você já teve. (Corpo +0,5.)';
         },
       },
       {
-        texto: 'Deixar o velho sozinho com a Fenda',
+        texto: 'Deixar o mestre-chefe sozinho com a Fenda',
         efeito(s) {
           atributo(s, 'fluxo', 0.3);
           return 'Você desce a escadaria sem fazer barulho. Atrás de você, ouve o mestre-chefe respirar fundo, do jeito de quem guarda uma decisão para outro dia.';
@@ -386,7 +387,7 @@ export const LOTE3: Evento[] = [
     regiao: 'lamparina',
     titulo: 'O sino rachado',
     texto: () =>
-      'O sino do mosteiro rachou no último frio e agora soa como tosse. Os monges precisam subir o bronze novo do vale, nas costas, porque nenhuma mula aguenta o vento do planalto. O Abade não pede ajuda; só deixa as cordas perto da porta.',
+      'O sino de bronze que marca as meditações rachou no último frio e agora soa como tosse. Os monges precisam subir o bronze novo do vale, nas costas, porque nenhuma mula aguenta o vento do planalto. O Abade não pede ajuda; só deixa as cordas perto da porta.',
     opcoes: [
       {
         texto: 'Pegar uma corda e subir com o bronze',
@@ -480,7 +481,7 @@ export const LOTE3: Evento[] = [
           if (teste(s, ['fluxo', 'mente'], 11)) {
             atributo(s, 'mente', 0.5);
             marcar(s, 'viu-colheita');
-            return 'Os potes vão para uma caverna onde a seiva é fervida e engarrafada. Nas tampas, você reconhece o selo de agulha cruzada dos Mok. O Culto e o clã fazem negócio. (Mente +0,5.)';
+            return 'Os potes vão para uma caverna onde a seiva é fervida e engarrafada. Nas tampas, você reconhece o selo de agulha cruzada dos Mok. O mesmo negócio de Seoha, agora com nome e endereço. (Mente +0,5.)';
           }
           iniciarCombate(s, 'rezador-lua');
           return 'Um galho estala debaixo do seu pé. O último rezador da fila se vira, e a reza dele muda de tom.';
@@ -506,7 +507,7 @@ export const LOTE3: Evento[] = [
             return 'Você desce pela parede, corta as cordas e sobe com ela nas costas antes de o rezador terminar a reza. Ela não chora. Pergunta seu nome e repete duas vezes, para não esquecer.';
           }
           iniciarCombate(s, 'rezador-lua');
-          return 'Você tira a menina do poço, mas o rezador fecha o caminho de volta. Ela se esconde atrás de você.';
+          return 'Você tira a menina do poço e a manda correr para a estrada. O rezador fecha o caminho entre você e ela.';
         },
       },
       {
@@ -596,7 +597,7 @@ export const LOTE3: Evento[] = [
         efeito(s) {
           atributo(s, 'presenca', 0.5);
           reputacao(s, 'estepe', 2);
-          return 'Basta segurar a lança pela ponta de madeira e girar. Os guardas riem de si mesmos e dividem a carne seca com você.';
+          return 'Basta segurar a lança pelo cabo e girar até a ponta de ferro sair do rumo das pedras. Os guardas riem de si mesmos e dividem a carne seca com você.';
         },
       },
     ],
@@ -605,7 +606,7 @@ export const LOTE3: Evento[] = [
     id: 'tenda-do-khan',
     regiao: 'estepe',
     titulo: 'A tenda do khan',
-    condicao: (s) => idade(s) >= 22,
+    condicao: (s) => idade(s) >= 22 && !s.mundo.seitas['setimo-vento']?.destruida,
     texto: (s) =>
       `Dois cavaleiros levam você, sem pedir licença, até a tenda de Tae Ma-seok. O velho khan serve leite azedo e faz uma pergunta só: "As muralhas de Yeonseong aguentam mais um inverno?"${s.origem === 'estepe' ? ' Ele sabe de que clã você veio e fala com você na língua da estepe.' : ''}`,
     opcoes: [
@@ -616,7 +617,7 @@ export const LOTE3: Evento[] = [
           reputacao(s, 'estepe', 5);
           marcar(s, 'verdade-ao-khan');
           lembrar(s, 'khan', 'contou a verdade sobre as muralhas de Yeonseong');
-          return 'Você conta o que viu: muralha boa, soldados poucos, magistrado com medo. O khan concorda devagar. "Um homem que fala a verdade para o inimigo vale mais que cem que mentem para o amigo." (Reputação na Estepe +5.)';
+          return 'Você conta o que viu: muralha boa, soldados poucos, magistrado com medo. O khan concorda devagar. "Quem fala a verdade para o inimigo vale mais que cem que mentem para o amigo." (Reputação na Estepe +5.)';
         },
       },
       {
@@ -624,9 +625,9 @@ export const LOTE3: Evento[] = [
         efeito(s) {
           const dificuldade = s.origem === 'estepe' ? 12 : 9;
           if (teste(s, ['presenca'], dificuldade)) {
-            reputacao(s, 'yeonseong', 4);
+            poderSeita(s, 'setimo-vento', -4);
             marcar(s, 'enganou-khan');
-            return 'Você mente sem piscar. O khan coça a barba, pensativo, e manda os batedores esperarem mais uma estação. Yeonseong nunca vai saber que ganhou um ano por sua causa. (Reputação em Yeonseong +4.)';
+            return 'Você mente sem piscar. O khan coça a barba e manda os batedores esperarem mais uma estação. Yeonseong nunca vai saber que ganhou esse tempo por sua causa. (Poder do Sétimo Vento −4.)';
           }
           afeicao(s, 'khan', -8);
           ferir(s, 6);
@@ -638,7 +639,7 @@ export const LOTE3: Evento[] = [
         texto: 'Recusar a resposta',
         efeito(s) {
           afeicao(s, 'khan', 1);
-          return '"Não vendo cidade alheia", você diz. O khan ri pela primeira vez, alto, e manda servir mais leite. Você sai da tenda sem ter dito nada, e o khan guarda o seu rosto.';
+          return '"Não vendo cidade alheia", você diz. O khan ri, alto, e manda servir mais leite. Você sai da tenda sem ter dito nada e com a sensação de ter passado num teste.';
         },
       },
     ],
@@ -649,6 +650,7 @@ export const LOTE3: Evento[] = [
     id: 'ninho-na-ponte',
     regiao: 'margens',
     titulo: 'O ninho debaixo da ponte',
+    condicao: (s) => s.reino >= 1,
     texto: (s) =>
       `Debaixo de uma ponte de corda, preso nas raízes do penhasco, há um ninho de besta com três ovos que brilham por dentro. Caçadores pagam muito por um deles.${s.reino >= 3 ? ' A mãe está por perto, mas, quando sente o peso do seu Qi, recua para dentro da névoa e não volta.' : ' A mãe não deve estar longe.'}`,
     opcoes: [
@@ -686,7 +688,7 @@ export const LOTE3: Evento[] = [
     titulo: 'O eco do golpe',
     condicao: (s) => s.reino >= 3,
     texto: () =>
-      'Na beira do abismo, de pernas cruzadas, você escuta pela primeira vez o que os mortais não escutam: lá do fundo sobe, a cada poucas respirações, o som de um golpe. Sempre o mesmo. Como se alguém ainda estivesse no meio dele, há trezentos anos.',
+      'Na beira do abismo, de pernas cruzadas, você escuta pela primeira vez o que os mortais não escutam: lá do fundo sobe, a cada poucas respirações, o som de um golpe. Sempre o mesmo. Como se alguém ainda estivesse no meio dele, há mais de trezentos anos.',
     opcoes: [
       {
         texto: 'Meditar no ritmo do eco',
@@ -695,7 +697,7 @@ export const LOTE3: Evento[] = [
           s.qi = qiMax(s);
           const c = corromper(s, 5);
           marcar(s, 'ouviu-o-eco');
-          return `Você acerta a respiração pelo eco e, durante uma noite, seu Qi gira no ritmo dele. Quando acorda, está cheio e um pouco menos seu. (Fluxo +1,2; Qi cheio; corrupção +${c}.)`;
+          return `Você acerta a respiração pelo eco e, durante uma noite, seu Qi gira no ritmo dele. Quando você acorda, o Qi está no máximo e já não parece tão seu. (Fluxo +1,2; Qi cheio; corrupção +${c}.)`;
         },
       },
       {
