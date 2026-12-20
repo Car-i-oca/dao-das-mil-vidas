@@ -97,6 +97,9 @@ export function tremer(forte = false): void {
 
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
 
+/** Janela fixa onde o 3D do personagem aparece, sem texto por cima (o palco se encaixa nela). */
+export const janela3d = (rotulo: string) => `<div class="janela-3d" aria-hidden="true"><span class="rotulo">${esc(rotulo)}</span></div>`;
+
 /** Depois de uma ação, ignora toques por um instante: evita que um toque duplo caia na tela seguinte. */
 export function travarToques(ms = 350): void {
   const app = document.getElementById('app')!;

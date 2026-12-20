@@ -233,6 +233,28 @@ export function criarPalco(alvo: HTMLElement): Palco {
   ajustar();
   window.addEventListener('resize', ajustar);
 
+  // Janela do personagem: nas telas do jogo e nas cenas, o 3D fica num quadro fixo (.janela-3d) e o
+  // canvas passa a ocupar só esse quadro, sem texto por cima. Sem janela (título, luta, rompimento),
+  // volta à tela inteira.
+  let janela = false;
+  const quadroJanela = { top: -1, left: -1, w: -1, h: -1 };
+  const encaixarJanela = () => {
+    const j = document.querySelector<HTMLElement>('.janela-3d');
+    janela = !!j;
+    const r = j?.getBoundingClientRect();
+    const top = Math.round(r?.top ?? 0), left = Math.round(r?.left ?? 0), w = Math.round(r?.width ?? 0), h = Math.round(r?.height ?? 0);
+    if (top === quadroJanela.top && left === quadroJanela.left && w === quadroJanela.w && h === quadroJanela.h) return;
+    Object.assign(quadroJanela, { top, left, w, h });
+    if (j && w > 0 && h > 0) {
+      Object.assign(alvo.style, { inset: 'auto', top: `${top}px`, left: `${left}px`, width: `${w}px`, height: `${h}px` });
+      alvo.classList.add('na-janela');
+    } else {
+      Object.assign(alvo.style, { inset: '', top: '', left: '', width: '', height: '' });
+      alvo.classList.remove('na-janela');
+    }
+    ajustar();
+  };
+
   const relogio = new THREE.Clock();
   let t = 0;
   let auraT = 0;
@@ -262,6 +284,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
   };
 
   const quadro = () => {
+    encaixarJanela();
     const dtReal = relogio.getDelta();
     let dt = Math.min(dtReal, 0.05);
     // Parada de impacto: um golpe pesado congela a cena por um instante.
@@ -331,7 +354,13 @@ export function criarPalco(alvo: HTMLElement): Palco {
 
     // Câmera por modo
     if (modo !== 'arena' && camera.view?.enabled) camera.clearViewOffset();
-    if (modo === 'titulo' || modo === 'jogo') {
+    if (modo === 'jogo' && janela) {
+      // Na janela, a câmera acompanha o personagem de perto e gira devagar em volta dele.
+      const g = jogador.grupo.position;
+      const ang = 0.55 + Math.sin(t * 0.08) * 0.35;
+      camPos.set(g.x + Math.sin(ang) * 5.4, g.y + 2.1, g.z + Math.cos(ang) * 5.4);
+      camAlvo.set(g.x, g.y + 1, g.z);
+    } else if (modo === 'titulo' || modo === 'jogo') {
       const raio = modo === 'titulo' ? 15 : 19;
       const alt = modo === 'titulo' ? 6 : 9;
       const ang = 0.55 + Math.sin(t * 0.08) * 0.35;

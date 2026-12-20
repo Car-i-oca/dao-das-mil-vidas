@@ -18,7 +18,7 @@ import { retrato } from './retrato';
 import { alcunhaAtual, nomeDaAlcunha, perfilConduta } from '../core/conduta';
 import { NOME_EIXO, type Eixo } from '../data/conduta';
 import type { Estado } from '../core/estado';
-import { aviso, avisarAlcunha, barra, esc, pct, travarToques, type Ctx } from './comum';
+import { aviso, avisarAlcunha, barra, esc, janela3d, pct, travarToques, type Ctx } from './comum';
 
 const ICONES: Record<Ctx['aba'], string> = {
   jornada: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 20l6-14 4 8 3-5 5 11z"/></svg>',
@@ -262,12 +262,13 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
   const conteudo = { jornada, cultivo, lacos, diario }[ctx.aba](ctx);
   const podeRomperAgora = !podeRomper(s);
   app.innerHTML = `
-    <div class="com-abas">
+    <div class="com-abas tem-janela">
       <header class="hud">
         <div class="linha"><span class="nome">${esc(s.nome)}</span><span class="reino">${esc(REINOS[s.reino].nome)}</span><button class="menu" data-acao="menu">Menu</button></div>
         <div class="sub"><span>${idade(s)} anos · ${s.prata} de prata${s.seita ? ` · ${esc(seitaDe(s.seita)!.nome)}` : ''}</span><span class="data est-${ESTACAO_CLASSE[estacao(s)] ?? ''}">${esc(dataTexto(s))}</span></div>
         <div class="barras">${barra('Saúde', s.saude, s.saudeMax, '')}${barra('Qi', s.qi, qiMax(s), 'qi', 'hud-qi')}${barra('Corr.', s.corrupcao, 100, 'corr')}</div>
       </header>
+      ${janela3d(REGIOES[s.regiao].nome)}
       <div class="rolavel"><section class="tela desliza">${conteudo}</section></div>
       <nav class="abas">${(Object.keys(NOME_ABA) as Ctx['aba'][])
         .map((a) => `<button class="aba ${a === ctx.aba ? 'ativa' : ''}" data-aba="${a}">${ICONES[a]}${NOME_ABA[a]}${a === 'cultivo' && podeRomperAgora && ctx.aba !== 'cultivo' ? '<span class="ponto"></span>' : ''}</button>`)

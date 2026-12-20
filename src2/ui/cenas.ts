@@ -1,7 +1,8 @@
 import { eventoAberto, resolverEvento } from '../core/eventos';
 import { escolherTecnica, REINOS, trilhaDe } from '../core/cultivo';
 import { tecnicaPorId, TRILHAS } from '../data/tecnicas';
-import { avisarAlcunha, esc, travarToques, type Ctx } from './comum';
+import { REGIOES } from '../data/regioes';
+import { avisarAlcunha, esc, janela3d, travarToques, type Ctx } from './comum';
 import { som } from '../audio/som';
 import { quemNaCena, retrato } from './retrato';
 
@@ -44,7 +45,7 @@ export function cenaRompimento(ctx: Ctx, app: HTMLElement): void {
 export function cenaEscolhaTecnica(ctx: Ctx, app: HTMLElement): void {
   const s = ctx.estado!;
   const opcoes = s.escolhaTecnica!.map((id) => tecnicaPorId(id)!);
-  app.innerHTML = `<div class="sobre escuro"><div class="rolavel"><section class="tela entra">
+  app.innerHTML = `<div class="sobre escuro tem-janela">${janela3d(REGIOES[s.regiao].nome)}<div class="rolavel"><section class="tela entra">
     <div class="quadro corte"><h3>A trilha se divide</h3><h2>Escolha uma técnica</h2><p>Só dá para dominar uma das duas nesta vida. A escolha é definitiva.</p></div>
     ${opcoes
       .map(
@@ -71,7 +72,7 @@ export function cenaEvento(ctx: Ctx, app: HTMLElement): void {
   const textoEv = ev.texto(s);
   const quem = ev.id.startsWith('rival:') ? ev.id.slice(6) : ev.id.startsWith('luto:') ? null : quemNaCena(ev.titulo, textoEv);
   const rosto = quem ? retrato(quem) : '';
-  app.innerHTML = `<div class="sobre escuro"><div class="rolavel"><section class="tela entra">
+  app.innerHTML = `<div class="sobre escuro tem-janela">${janela3d(REGIOES[s.regiao].nome)}<div class="rolavel"><section class="tela entra">
     <div class="quadro evento corte"><h3>${esc(ev.titulo)}</h3>${rosto ? `<div class="evento-rosto">${rosto}<div class="balao"><p>${esc(textoEv)}</p></div></div>` : `<div class="balao"><p>${esc(textoEv)}</p></div>`}</div>
     <div class="opcoes">${ev.opcoes
       .map((o, i) => {
