@@ -237,9 +237,11 @@ export function criarPalco(alvo: HTMLElement): Palco {
   // canvas passa a ocupar só esse quadro, sem texto por cima. Sem janela (título, luta, rompimento),
   // volta à tela inteira.
   let janela = false;
+  let saltar = false; // ao entrar ou sair da janela, a câmera vai direto ao lugar novo, sem varrer a cena
   const quadroJanela = { top: -1, left: -1, w: -1, h: -1 };
   const encaixarJanela = () => {
     const j = document.querySelector<HTMLElement>('.janela-3d');
+    if (janela !== !!j) saltar = true;
     janela = !!j;
     const r = j?.getBoundingClientRect();
     const top = Math.round(r?.top ?? 0), left = Math.round(r?.left ?? 0), w = Math.round(r?.width ?? 0), h = Math.round(r?.height ?? 0);
@@ -358,8 +360,8 @@ export function criarPalco(alvo: HTMLElement): Palco {
       // Na janela, a câmera acompanha o personagem de perto e gira devagar em volta dele.
       const g = jogador.grupo.position;
       const ang = 0.55 + Math.sin(t * 0.08) * 0.35;
-      camPos.set(g.x + Math.sin(ang) * 5.4, g.y + 2.1, g.z + Math.cos(ang) * 5.4);
-      camAlvo.set(g.x, g.y + 1, g.z);
+      camPos.set(g.x + Math.sin(ang) * 4.4, g.y + 1.8, g.z + Math.cos(ang) * 4.4);
+      camAlvo.set(g.x, g.y + 0.9, g.z);
     } else if (modo === 'titulo' || modo === 'jogo') {
       const raio = modo === 'titulo' ? 15 : 19;
       const alt = modo === 'titulo' ? 6 : 9;
@@ -375,8 +377,9 @@ export function criarPalco(alvo: HTMLElement): Palco {
         camAlvo.set(g.x, g.y + 1.9, g.z);
       } else {
         const ang = 0.9 + Math.sin(t * 0.15) * 0.25;
-        camPos.set(g.x + Math.sin(ang) * 5, g.y + 2.4, g.z + Math.cos(ang) * 5);
-        camAlvo.set(g.x, g.y + 1, g.z);
+        const d = janela ? 3.6 : 5;
+        camPos.set(g.x + Math.sin(ang) * d, g.y + (janela ? 1.7 : 2.4), g.z + Math.cos(ang) * d);
+        camAlvo.set(g.x, g.y + (janela ? 0.8 : 1), g.z);
       }
     } else {
       const y = alturaTerreno(8, 5);
@@ -402,6 +405,11 @@ export function criarPalco(alvo: HTMLElement): Palco {
       camera.setViewOffset(ww, hh, 0, (0.5 - banda.centro) * hh, ww, hh);
       camPos.set(arenaX, y + 2.1 + (longe - minimo) * 0.22, 5 + longe);
       camAlvo.set(arenaX, y + 1.1 + arenaExtra * 0.35, 5);
+    }
+    if (saltar) {
+      saltar = false;
+      camera.position.copy(camPos);
+      olhar.copy(camAlvo);
     }
     camera.position.lerp(camPos, Math.min(1, dt * 2.5));
     olhar.lerp(camAlvo, Math.min(1, dt * 3));
