@@ -359,7 +359,8 @@ export function criarPalco(alvo: HTMLElement): Palco {
     if (modo === 'jogo' && janela) {
       // Na janela, a câmera acompanha o personagem de perto e gira devagar em volta dele.
       const g = jogador.grupo.position;
-      const ang = 0.55 + Math.sin(t * 0.08) * 0.35;
+      // de três quartos, pela frente do personagem, para ver o rosto
+      const ang = jogador.grupo.rotation.y + 0.42 + Math.sin(t * 0.08) * 0.3;
       camPos.set(g.x + Math.sin(ang) * 4.4, g.y + 1.8, g.z + Math.cos(ang) * 4.4);
       camAlvo.set(g.x, g.y + 0.9, g.z);
     } else if (modo === 'titulo' || modo === 'jogo') {
@@ -376,7 +377,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
         camPos.set(g.x + Math.sin(ang) * 6.2, g.y + 2.2, g.z + Math.cos(ang) * 6.2);
         camAlvo.set(g.x, g.y + 1.9, g.z);
       } else {
-        const ang = 0.9 + Math.sin(t * 0.15) * 0.25;
+        const ang = janela ? jogador.grupo.rotation.y + 0.42 + Math.sin(t * 0.15) * 0.2 : 0.9 + Math.sin(t * 0.15) * 0.25;
         const d = janela ? 3.6 : 5;
         camPos.set(g.x + Math.sin(ang) * d, g.y + (janela ? 1.7 : 2.4), g.z + Math.cos(ang) * d);
         camAlvo.set(g.x, g.y + (janela ? 0.8 : 1), g.z);
