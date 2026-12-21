@@ -64,10 +64,10 @@ export function aviso(texto: string, tipo: 'normal' | 'bom' | 'ruim' = 'normal')
   el.textContent = texto;
   // Posiciona depois do próximo desenho: o aviso costuma nascer logo antes de a tela trocar (para uma cena, por exemplo).
   requestAnimationFrame(() => {
-    // Numa cena aberta, o texto da história está em cima: o aviso vai para baixo e empilha para cima.
+    // Numa cena aberta com o texto em cima, o aviso vai para baixo e empilha para cima (no evento sem rolagem o texto fica embaixo, então o aviso fica em cima, sobre o 3D).
     // Nas outras telas, fica logo abaixo do cabeçalho, sem cobrir nome e barras, e empilha para baixo.
     const outros = [...document.querySelectorAll<HTMLElement>('.aviso:not(.sai)')];
-    if (document.querySelector('.sobre.escuro')) {
+    if (document.querySelector('.sobre.escuro:not(.fixa)')) {
       let baixo = 12;
       for (const o of outros) if (o.dataset.baixo) baixo = Math.max(baixo, Number(o.dataset.baixo) + o.offsetHeight + 6);
       el.dataset.baixo = String(baixo);
