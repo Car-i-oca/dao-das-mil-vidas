@@ -67,7 +67,7 @@ function viver(s: Estado): void {
     }
     const fechado = s.meridianos.indexOf(0);
     if (fechado >= 0 && s.qi >= custoMeridiano(s) && aleatorio(r) < 0.7) { acaoAbrirMeridiano(s, fechado); continue; }
-    if (s.regiao === 'lamparina' && s.corrupcao > 30) { acaoPurificar(s); continue; }
+    if (s.regiao === 'lamparina' && s.corrupcao > 30 && acaoPurificar(s).ok) continue;
     if (!podeFundar(s) && aleatorio(r) < 0.02) { fundarSeita(s); continue; }
     if (!s.seita && aleatorio(r) < 0.05) pedirEntrada(s);
     const x = aleatorio(r);

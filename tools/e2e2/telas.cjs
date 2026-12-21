@@ -43,6 +43,11 @@ const verificar = () => {
       const r = await p.evaluate(verificar);
       if (r.length) { problemas += r.length; console.log(w, nome, r.slice(0, 4)); }
     };
+    // eventos longos vêm em páginas: passa todas antes de escolher
+    const escolher = async (sel) => {
+      while (await p.$('[data-acao="seguir"]')) await p.click('[data-acao="seguir"]');
+      await p.click(sel);
+    };
     const carregar = async (save) => {
       await p.goto(`${base}/index.html`);
       await p.evaluate((s) => localStorage.setItem('murim-quest-2-save', s), save);
@@ -57,6 +62,8 @@ const verificar = () => {
     await shot('01-titulo');
     await p.click('[data-acao="nova"]');
     await p.fill('.campo', 'Wol-ha Bae-seong');
+    await shot('02-criacao-sorte');
+    await p.click('[data-tipo="modo"][data-id="livre"]');
     await p.click('[data-tipo="origem"][data-id="canais"]');
     await shot('02-criacao-1');
     await p.click('[data-acao="avancar"]');
@@ -64,19 +71,22 @@ const verificar = () => {
     await p.click('[data-tipo="talento"][data-id="lingua-seda"]');
     await p.click('[data-acao="avancar"]');
     await p.click('[data-tipo="defeito"][data-id="febre-herdada"]');
-    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+    await p.evaluate(() => (document.querySelector('.rolavel') || {}).scrollTop = 9999);
     await shot('03-criacao-3');
     await p.click('[data-acao="avancar"]');
     await shot('04-jornada');
+    await p.click('[data-acao="tutorial"]');
+    await shot('04b-jornada-sem-rolagem');
     await p.click('[data-acao="trabalhar"]');
     await shot('05-evento');
-    await p.click('[data-opcao="1"]');
-    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+    await escolher('[data-opcao="1"]');
+    await p.click('[data-folha="viajar"]');
     await shot('06-jornada-mapa');
+    await p.click('[data-acao="fechar-folha"]');
     await carregar(saves.cultivo);
     await p.click('[data-aba="cultivo"]');
     await shot('07-cultivo');
-    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+    await p.evaluate(() => (document.querySelector('.rolavel') || {}).scrollTop = 9999);
     await shot('08-cultivo-tecnicas');
     await p.click('[data-aba="lacos"]');
     await shot('09-lacos');
@@ -100,30 +110,58 @@ const verificar = () => {
     await p.waitForTimeout(2200);
     await shot('15b-luta-depois');
     await carregar(saves.mundo);
-    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 700);
+    await p.click((await p.$('[data-folha="mercado"]')) ? '[data-folha="mercado"]' : '[data-folha="ficha"]');
     await shot('16b-jornada-mercado');
+    await p.click('[data-acao="fechar-folha"]');
     await p.click('[data-aba="lacos"]');
     await shot('17-mundo');
-    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+    await p.evaluate(() => (document.querySelector('.rolavel') || {}).scrollTop = 9999);
     await shot('18-mundo-fim');
     for (let i = 0; i < 8; i++) {
       await carregar(saves['evento' + i]);
       await shot('30-evento-longo-' + i);
+      if (i === 0 && (await p.$('[data-acao="seguir"]'))) {
+        while (await p.$('[data-acao="seguir"]')) await p.click('[data-acao="seguir"]');
+        await shot('30b-evento-longo-ultima-pagina');
+      }
     }
     for (let i = 0; saves['eco' + i]; i++) {
       await carregar(saves['eco' + i]);
       await shot('31-eco-' + i);
-      await p.click('[data-opcao]:not([disabled])');
+      await escolher('[data-opcao]:not([disabled])');
       await p.waitForTimeout(400);
       await shot('31-eco-' + i + '-resultado');
     }
+    if (saves.alcunha) {
+      await carregar(saves.alcunha);
+      await p.click('[data-aba="lacos"]');
+      await shot('32-alcunha-lacos');
+      await p.evaluate(() => (document.querySelector('.rolavel') || {}).scrollTop = 9999);
+      await shot('32b-lacos-rostos');
+      await p.click('[data-aba="diario"]');
+      await shot('32c-diario-eixos');
+    }
+    for (let i = 0; saves['extra' + i]; i++) {
+      await carregar(saves['extra' + i]);
+      while (await p.$('[data-acao="seguir"]')) await p.click('[data-acao="seguir"]');
+      await shot('33-opcoes-extras-' + i);
+    }
     await carregar(saves.leito);
     await shot('19-leito');
-    await p.click('[data-opcao="2"]');
+    await escolher('[data-opcao="2"]');
     await p.waitForTimeout(500);
     await shot('20-final');
-    await p.evaluate(() => document.querySelector('.rolavel').scrollTop = 9999);
+    await p.evaluate(() => (document.querySelector('.rolavel') || {}).scrollTop = 9999);
     await shot('21-final-fim');
+    await carregar(saves.doze);
+    await shot('21b-evento-doze');
+    await carregar(saves.khan);
+    await shot('21c-evento-khan');
+    await escolher('[data-opcao="0"]');
+    await p.waitForTimeout(500);
+    await shot('21d-evento-khan-resultado');
+    await p.click('[data-aba="lacos"]');
+    await shot('21e-lacos-yeom-tae');
     await p.evaluate((l) => { localStorage.clear(); localStorage.setItem('murim-quest-2-legado', l); }, saves.legado);
     await p.goto(`${base}/index.html`);
     await p.waitForTimeout(1200);
@@ -137,6 +175,7 @@ const verificar = () => {
     await p.click('[data-acao="voltar"]');
     await p.click('[data-acao="nova"]');
     await p.fill('.campo', 'Herdeiro');
+    await p.click('[data-tipo="modo"][data-id="livre"]');
     await p.click('[data-tipo="origem"][data-id="arrozeiro"]');
     await p.click('[data-acao="avancar"]');
     await p.click('[data-tipo="talento"][data-id="ossos-ferro"]');

@@ -1,5 +1,6 @@
 import type { Estado } from '../core/estado';
 import { RIVAIS } from './rivais';
+import { nomeDaAlcunha } from '../core/conduta';
 
 const NOMES_REINO = ['Corpo Mortal', 'Meridianos Despertos', 'Fluxo Contínuo', 'Núcleo Formado', 'Grande Circulação', 'Retorno ao Vazio'];
 const alcancou = (n: number) => (n === 0 ? 'nunca rompeu reino nenhum' : `chegou ao reino ${n}, ${NOMES_REINO[n]},`);
@@ -22,7 +23,7 @@ export function epilogo(s: Estado): string[] {
       !eunHo.vivo
         ? `Cha Eun-ho morreu ${eunHo.causa ?? ''} antes de você. ${a >= 4 ? 'Você carregou o caixão.' : 'Ninguém contou a você onde foi enterrado.'}`
         : a >= 4
-          ? `Cha Eun-ho ${alcancou(eunHo.reino)} e falava de você como o único que chegou perto dele.`
+          ? `Cha Eun-ho ${alcancou(eunHo.reino)} e falava de você como a pessoa que chegou mais perto dele.`
           : a <= -4
             ? `Cha Eun-ho ${alcancou(eunHo.reino)} e nunca perdoou você.`
             : `Cha Eun-ho ${alcancou(eunHo.reino).replace(/,$/, '')}. Nunca soube dizer se vocês eram amigos.`,
@@ -37,6 +38,8 @@ export function epilogo(s: Estado): string[] {
   if (tem(s, 'familia-ok')) linhas.push('A família Ok batizou três netos com o seu nome.');
   const amigos = RIVAIS.filter((r) => r.id !== 'eun-ho' && (s.npcs[r.id] ?? 0) >= 8).map((r) => r.nome);
   if (amigos.length) linhas.push(`${amigos.join(' e ')} ${amigos.length > 1 ? 'guardaram' : 'guardou'} sua memória como se guarda uma técnica rara.`);
+  const alc = nomeDaAlcunha(s);
+  if (alc) linhas.push(`Nas tavernas de Daeryun, o nome que ficou foi ${alc}.`);
   linhas.push(`A Fenda tinha ${Math.floor(s.mundo.fenda)}% da largura máxima no fim da sua vida.`);
   return linhas;
 }
@@ -58,7 +61,7 @@ export const FINAIS: Final[] = [
     id: 'terceiro-golpe',
     titulo: 'O Terceiro Golpe',
     texto: () =>
-      'Os dois mestres piscam ao mesmo tempo. Ryu baixa a espada, Bok fecha as mãos, e a rachadura no céu fica sem ninguém segurando. "Alguém precisa terminar o golpe", diz Ryu. "Para cima, como da primeira vez", completa Bok. Você entende o que eles querem: não matar, mas fechar. Você dá o golpe que não volta, para o céu, e o céu se costura com o seu Qi. Os dois mestres viram poeira sorrindo. Você sobe sozinho, sem metade da força, e vive o resto da vida como o único que viu o fim do Duelo do Rio.',
+      'Os dois mestres piscam ao mesmo tempo. Ryu baixa a espada, Bok fecha as mãos, e a rachadura no céu fica sem ninguém segurando. "Alguém precisa terminar o golpe", diz Ryu. "Para cima, como da primeira vez", completa Bok. Você entende o que eles querem: não matar, mas fechar. Você dá o golpe que não volta, para o céu, e o céu se costura com o seu Qi. Os dois mestres viram poeira sorrindo. Você sobe sem companhia e sem metade da força, e vive o resto da vida sendo a única pessoa que viu o fim do Duelo do Rio.',
   },
   {
     id: 'fundador',

@@ -37,7 +37,19 @@ Cenários e partículas da 2.0 são **gerados por código** em `src2/three/` (or
 | `Lobo.glb` ("Wolf", Quaternius, baixado do Poly Pizza) | fera: lobo da névoa, besta da Fenda | CC0 1.0 | https://poly.pizza/m/P1gU3Qkr9r · autor: https://quaternius.com · licença: https://creativecommons.org/publicdomain/zero/1.0/ |
 | `Cobra.glb` ("Snake", Quaternius, baixado do Poly Pizza) | fera: cobra dos canais, Serpente do Leito | CC0 1.0 | https://poly.pizza/m/x9x0viZs8V · autor: https://quaternius.com · licença: https://creativecommons.org/publicdomain/zero/1.0/ |
 | `Dragao.glb` ("Dragon", Quaternius, baixado do Poly Pizza) | fera: Guardião do abismo | CC0 1.0 | https://poly.pizza/m/VBvzjFIYws · autor: https://quaternius.com · licença: https://creativecommons.org/publicdomain/zero/1.0/ |
-| `@gltf-transform/core` e `@gltf-transform/functions` | só desenvolvimento: `tools/otimizar-modelos.mjs` tira dos modelos do KayKit as animações que o jogo não usa | MIT | https://github.com/donmccurdy/glTF-Transform |
+| `@gltf-transform/core` e `@gltf-transform/functions` | só desenvolvimento: `tools/otimizar-modelos.mjs` tira dos modelos do KayKit as animações que o jogo não usa; `tools/adultos/*.mjs` preparam os corpos adultos | MIT | https://github.com/donmccurdy/glTF-Transform |
+
+### Corpos adultos do jogador (21/12/2026)
+
+Todos de **Quaternius** (https://quaternius.com), versão gratuita "Standard" de cada pacote, sob **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/); a licença foi conferida no `License*.txt` de cada pacote. Os pacotes originais estão na branch `assets/packs-adultos` (pasta `assets/packs/`, com README); o jogo usa só as cópias reduzidas em `public/modelos/adulto/`, feitas por `tools/adultos/preparar.mjs` (texturas de cor em 512 px, sem mapas de relevo) e `tools/adultos/mascaras.mjs` (máscara da pele por baixo da roupa).
+
+| Asset | Uso | Pacote |
+|---|---|---|
+| `corpo-m.glb`, `corpo-f.glb` | corpo do jogador | Universal Base Characters [Standard] |
+| `cabelo-longo.glb`, `cabelo-coques.glb`, `cabelo-repartido.glb`, `cabelo-raspado.glb`, `barba.glb` | cabelos e barba | Universal Base Characters [Standard] |
+| `roupa-campones-m/f.glb`, `roupa-patrulheiro-m/f.glb` | roupas | Modular Character Outfits - Fantasy [Standard] |
+| `animacoes-1.glb` | parado, andar, sentar, socos, rolar, magia, golpe sofrido, queda | Universal Animation Library [Standard] |
+| `animacoes-2.glb` | bloqueio, golpes de espada, "sim" | Universal Animation Library 2 [Standard] |
 
 Os modelos ficam em `public/modelos/`. Atribuição não é obrigatória (a licença é CC0), mas o jogo dá crédito a Kay Lousberg (www.kaylousberg.com) e a Quaternius (quaternius.com) na tela de créditos. A licença de cada modelo do Poly Pizza foi conferida na página dele (campo "Licence": CC0 1.0).
 

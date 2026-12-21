@@ -5,6 +5,7 @@
  * Rodar: npx tsx sim2/estrategico.ts 200
  */
 import { criarPersonagem, type Estado } from '../src2/core/estado';
+import { sortearNascimento } from '../src2/core/sorteio';
 import { eventoAberto, resolverEvento, sortearEvento } from '../src2/core/eventos';
 import { concluirCombate, custoQi, fugir, turno } from '../src2/core/combate';
 import { chanceRompimento, custoMeridiano, escolherTecnica, podeRomper } from '../src2/core/cultivo';
@@ -27,6 +28,8 @@ let saudeFimLuta = 0;
 let vitoriasLuta = 0;
 const causas = new Map<string, number>();
 let prataFinal = 0;
+/** Com TRACOS=1, mostra quanto cada talento, defeito e origem muda a vida (reino 4, reino médio, idade na morte). */
+const porTraco = new Map<string, { n: number; r4: number; reino: number; morte: number }>();
 
 /** Caminho mais curto (em semanas) até uma região. */
 function proximoPasso(s: Estado, alvo: RegiaoId): RegiaoId | null {
@@ -112,6 +115,8 @@ function viver(s: Estado): void {
   const seitaAlvo = s.talentos.includes('meridianos-largos') || s.talentos.includes('sangue-frio') ? 'lamparina-fria' : s.talentos.includes('ossos-ferro') ? 'lamina-serena' : s.origem === 'estepe' ? 'setimo-vento' : escolher(r, ['lamina-serena', 'lamparina-fria', 'lua-afogada']);
   let passos = 0;
   let ultimoReino = 0;
+  // De vez em quando o bot sai a passeio por uma região qualquer (sem isso, ele nunca pisava em Seoha nem em Cheolsan).
+  let passeio: RegiaoId | null = null;
   while (s.vivo && passos++ < 8000) {
     if (s.reino > ultimoReino) {
       for (let k = ultimoReino + 1; k <= s.reino; k++) idadeReino[k].push(idade(s));
@@ -132,14 +137,19 @@ function viver(s: Estado): void {
     if (loja.includes('manual') && s.prata >= 120 && comprar(s, 'manual').ok) continue;
     if (loja.includes('pilula') && s.prata >= 150 && s.corrupcao < 30 && aleatorio(r) < 0.3) { comprar(s, 'pilula'); continue; }
     if (s.prata >= 300 && doarSeita(s).ok) continue;
-    if (s.corrupcao > 45) { if (!ir('lamparina')) acaoPurificar(s); continue; }
+    // Sem os 15 de prata do óleo, trabalha para juntar (antes o bot ficava parado na porta do mosteiro).
+    if (s.corrupcao > 45) { if (!ir('lamparina') && !acaoPurificar(s).ok) trabalhar(s); continue; }
     if (!podeRomper(s) && chanceRompimento(s) >= (s.reino >= 3 ? 0.4 : 0.3)) { acaoRomper(s); continue; }
     if (!podeFundar(s) && s.reino >= 4 && idade(s) > 70) { fundarSeita(s); continue; }
     const fechado = s.meridianos.indexOf(0);
     if (fechado >= 0 && s.qi >= custoMeridiano(s)) { acaoAbrirMeridiano(s, fechado); continue; }
     if (!s.seita && idade(s) >= 16) {
-      const alvo = SEITAS.find((x) => x.id === seitaAlvo)!;
-      if (s.regiao === alvo.regiao && !alvo.recusa(s)) { pedirEntrada(s); continue; }
+      const preferida = SEITAS.find((x) => x.id === seitaAlvo)!;
+      // Recusado de um jeito que treinar o corpo não resolve: tenta outra seita que aceite agora.
+      const outra = SEITAS.find((x) => x.id !== 'setimo-vento' && !x.recusa(s) && !s.mundo.seitas[x.id]?.destruida);
+      const alvo = preferida.recusa(s) && Math.floor(s.atributos.corpo) >= 9 && outra ? outra : preferida;
+      // A seita pode ter sido destruída pelo mundo: aí a entrada falha e o bot segue a rotina.
+      if (s.regiao === alvo.regiao && !alvo.recusa(s) && pedirEntrada(s).ok) continue;
       if (alvo.recusa(s) && Math.floor(s.atributos.corpo) < 9) { treinar(s, 'corpo'); sortearEvento(s); continue; }
       if (ir(alvo.regiao)) continue;
     }
@@ -150,6 +160,12 @@ function viver(s: Estado): void {
     if (s.marcas.includes('fragmento-tratado') && !s.marcas.includes('pista-tratado') && x < 0.15 && ir('cais')) continue;
     if (s.marcas.includes('metade-ryu') && !s.marcas.includes('metade-bok') && x < 0.15 && ir('yeonseong')) continue;
     if (s.reino >= 4 && s.marcas.includes('tratado-completo') && x < 0.2 && ir('margens')) continue;
+    if (!passeio && (s.seita || idade(s) >= 25) && aleatorio(r) < 0.03) passeio = escolher(r, ['baixio', 'yeonseong', 'ohak', 'lamparina', 'bambuzal', 'estepe', 'cais', 'seoha', 'cheolsan', 'agulhas'] as RegiaoId[]);
+    if (passeio) {
+      if (s.regiao === passeio) passeio = null;
+      else if (ir(passeio)) continue;
+      else passeio = null;
+    }
     if (sede && s.regiao !== sede && x < 0.3 && ir(sede)) continue;
     if (x < 0.45) treinar(s, 'fluxo');
     else if (x < 0.62) treinar(s, 'corpo');
@@ -163,12 +179,21 @@ function viver(s: Estado): void {
 }
 
 for (let i = 0; i < vidas; i++) {
-  const talentos = [...TALENTOS].sort(() => aleatorio(r) - 0.5).slice(0, 2).map((t) => t.id);
-  const s = criarPersonagem({ nome: `E${i}`, origem: escolher(r, ORIGENS).id, talentos, defeito: escolher(r, DEFEITOS).id, semente: 1000 + i });
+  // Com SORTEIO=1, nasce como na tela de criação "pela sorte" e fica com os dois primeiros dos três talentos.
+  const sorte = process.env.SORTEIO ? sortearNascimento(1000 + i, ORIGENS[i % ORIGENS.length].id) : null;
+  const talentos = sorte ? sorte.talentos.slice(0, 2) : [...TALENTOS].sort(() => aleatorio(r) - 0.5).slice(0, 2).map((t) => t.id);
+  const origem = sorte ? sorte.origem : escolher(r, ORIGENS).id;
+  const defeito = sorte ? sorte.defeito : escolher(r, DEFEITOS).id;
+  const s = criarPersonagem({ nome: `E${i}`, origem, talentos, defeito, semente: 1000 + i });
   viver(s);
   const f = s.final ?? (s.reino < 2 ? 'anônimo' : 'morte comum');
   finais.set(f, (finais.get(f) ?? 0) + 1);
   idadesMorte.push(idade(s));
+  for (const t of [...s.talentos, s.defeito, 'origem:' + s.origem, 'seita:' + (s.seita ?? 'nenhuma')]) {
+    const e = porTraco.get(t) ?? { n: 0, r4: 0, reino: 0, morte: 0 };
+    e.n++; e.reino += s.reino; e.morte += idade(s); if (s.reino >= 4) e.r4++;
+    porTraco.set(t, e);
+  }
   causas.set(s.causa ?? 'viva', (causas.get(s.causa ?? 'viva') ?? 0) + 1);
   prataFinal += s.prata;
 }
@@ -179,7 +204,11 @@ console.log('Vitórias por diferença de reino (inimigo − jogador):');
 for (const [d, e] of [...lutasPorDif].sort((a, b) => a[0] - b[0])) if (e.n) console.log(`  ${d >= 0 ? '+' : ''}${d}: ${((e.v / e.n) * 100).toFixed(0)}% de ${e.n} lutas`);
 console.log(`Finais: ${[...finais].map(([k, v]) => `${k} ${v}`).join(', ')}`);
 console.log(`Causas: ${[...causas].map(([k, v]) => `${k} ${v}`).join(', ')}`);
-console.log('Vitórias por inimigo (mesmo reino e acima, por modelo):');
+console.log('Vitórias por inimigo (todas as lutas, por modelo):');
 for (const [k, e] of [...porModelo].sort((a, b) => b[1].n - a[1].n)) console.log(`  ${k}: ${((e.v / e.n) * 100).toFixed(0)}% de ${e.n}`);
 console.log(`Idade média na morte: ${med(idadesMorte)} anos · saúde média ao vencer uma luta: ${vitoriasLuta ? ((saudeFimLuta / vitoriasLuta) * 100).toFixed(0) : '-'}%`);
 console.log(`Prata média no fim: ${(prataFinal / vidas).toFixed(0)}`);
+if (process.env.TRACOS) {
+  console.log('Por traço (vidas · reino 4 · reino médio no fim · idade na morte):');
+  for (const [k, e] of [...porTraco].sort((a, b) => b[1].r4 / b[1].n - a[1].r4 / a[1].n)) console.log(`  ${k}: ${e.n} · ${((e.r4 / e.n) * 100).toFixed(0)}% · ${(e.reino / e.n).toFixed(2)} · ${(e.morte / e.n).toFixed(1)}`);
+}

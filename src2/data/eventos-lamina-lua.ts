@@ -121,7 +121,7 @@ export const EVENTOS_LAMINA_LUA: Evento[] = [
         },
       },
       {
-        texto: 'Ficar quieto e anotar quem se oferece',
+        texto: 'Ficar em silêncio e anotar quem se oferece',
         efeito(s) {
           marcar(s, 'anotou-os-voluntarios');
           atributo(s, 'mente', 1);
@@ -338,7 +338,7 @@ export const EVENTOS_LAMINA_LUA: Evento[] = [
     titulo: 'A noite da grande tigela',
     condicao: (s) => s.seita === 'lua-afogada',
     texto: () =>
-      'Um ano depois do sermão, a clareira está cheia: duzentos irmãos de manto escuro, tochas roxas, e a grande tigela de prata do tamanho de uma banheira, transbordando. Dok Gu-ryong estende a mão para você: "Hoje o Culto prova que o rio volta ao céu. Venha ser o primeiro a beber."',
+      'Um ano depois do sermão, a clareira está cheia: duzentos irmãos de manto escuro, tochas roxas, e a grande tigela de prata do tamanho de uma banheira, transbordando. Dok Gu-ryong estende a mão para você: "Hoje o Culto prova que o rio volta ao céu. Venha beber antes de todos."',
     opcoes: [
       {
         texto: 'Beber a grande tigela diante de todos',
@@ -385,11 +385,12 @@ export const EVENTOS_LAMINA_LUA: Evento[] = [
     titulo: 'O guarda do portão de Ohak',
     condicao: (s) => s.seita !== 'lamina-serena',
     texto: () =>
-      'No portão de Ohak, um guarda de túnica cinza barra a passagem de quem não é da seita e pergunta, com uma paciência que parece cansaço: "Qual é o seu assunto aqui, forasteiro?" Atrás dele, a escadaria sobe a perder de vista.',
+      'No portão de Ohak, um guarda de túnica cinza barra a passagem de quem não é da seita e pergunta, com uma paciência que parece cansaço: "Qual é o seu assunto aqui, gente de fora?" Atrás dele, a escadaria sobe a perder de vista.',
     opcoes: [
       {
         texto: 'Dizer a verdade: quer ver como se treina na Lâmina',
         efeito(s) {
+          marcar(s, 'disse-a-verdade-no-portao');
           s.agenda.push({ ano: ano(s) + 3, id: 'ohak-o-guarda-agora-capitao' });
           reputacao(s, 'ohak', 3);
           atributo(s, 'mente', 0.3);

@@ -1,4 +1,4 @@
-import { afeicao, atributo, corromper, ferir, reputacao, tem, teste } from '../core/efeitos';
+import { afeicao, atributo, corromper, ferir, marcar, reputacao, tem, teste } from '../core/efeitos';
 import { passar } from '../core/tempo';
 import { iniciarCombate } from '../core/combate';
 import type { Estado } from '../core/estado';
@@ -26,6 +26,7 @@ export const EVENTOS_ECOS: Evento[] = [
       {
         texto: 'Levar a caixa fechada até o Cais',
         efeito(s) {
+          marcar(s, 'levou-a-caixa-de-harin-fechada');
           s.prata += 45;
           afeicao(s, 'harin', 3);
           passar(s, 2);
@@ -35,6 +36,7 @@ export const EVENTOS_ECOS: Evento[] = [
       {
         texto: 'Abrir a caixa numa estalagem do caminho',
         efeito(s) {
+          marcar(s, 'abriu-a-caixa-de-harin');
           passar(s, 2);
           if (teste(s, ['mente', 'presenca'], 11)) {
             s.prata += 45;
@@ -213,6 +215,7 @@ export const EVENTOS_ECOS: Evento[] = [
         disponivel: (s) => s.prata >= 30,
         exige: '30 de prata.',
         efeito(s) {
+          marcar(s, 'pagou-a-garra-em-dobro');
           s.prata -= 30;
           reputacao(s, 'margens', 3);
           return 'Você conta trinta de prata na banca, devagar, sem desviar o olhar. O mercador guarda as moedas e diz que o assunto morreu. A feira volta a fazer barulho.';
@@ -221,6 +224,7 @@ export const EVENTOS_ECOS: Evento[] = [
       {
         texto: 'Negar com a cara mais limpa do mundo',
         efeito(s) {
+          marcar(s, 'negou-a-garra');
           if (teste(s, ['presenca', 'mente'], 10)) {
             atributo(s, 'presenca', 0.6);
             return 'Você ri, pergunta quantas caras iguais à sua ele já viu nas Margens e pede para ver a garra "roubada". Ele não tem a garra nem testemunha. A feira decide que o velho se enganou.';
@@ -252,6 +256,7 @@ export const EVENTOS_ECOS: Evento[] = [
         disponivel: (s) => s.prata >= 50,
         exige: '50 de prata.',
         efeito(s) {
+          marcar(s, 'pagou-os-meses-de-mica');
           s.prata -= 50;
           afeicao(s, 'harin', 1);
           return 'Cinquenta de prata somem na luva verde. O homem conta duas vezes e acena para os capangas. "Harin disse que você ia pagar. Disse também que você tem graça."';
@@ -325,6 +330,7 @@ export const EVENTOS_ECOS: Evento[] = [
       {
         texto: 'Confessar e pedir uma penitência',
         efeito(s) {
+          marcar(s, 'confessou-a-nota-do-sino');
           passar(s, 4);
           afeicao(s, 'abade', 3);
           atributo(s, 'corpo', 0.6);
@@ -340,12 +346,13 @@ export const EVENTOS_ECOS: Evento[] = [
           passar(s, 3);
           afeicao(s, 'abade', 5);
           atributo(s, 'mente', 0.4);
-          return 'O mercador cobra quarenta de prata pela lasca que comprou por vinte e cinco, e você paga calado. O monge sineiro encaixa a lasca com cola de arroz e gelo novo. No inverno seguinte a nota volta, um pouco mais grave que antes.';
+          return 'O mercador cobra quarenta de prata pela lasca que comprou por vinte e cinco, e você paga sem dizer nada. O monge sineiro encaixa a lasca com cola de arroz e gelo novo. No inverno seguinte a nota volta, um pouco mais grave que antes.';
         },
       },
       {
         texto: 'Fingir que não sabe de nada',
         efeito(s) {
+          marcar(s, 'fingiu-nao-saber-do-sino');
           afeicao(s, 'abade', -4);
           atributo(s, 'fluxo', -0.3);
           return 'O Abade não insiste. Mas todo inverno, quando o sino toca, sua respiração tropeça justo no lugar da nota que falta, e você já não consegue meditar de verdade naquele pátio.';
@@ -542,6 +549,7 @@ export const EVENTOS_ECOS: Evento[] = [
       {
         texto: 'Contar a verdade inteira',
         efeito(s) {
+          marcar(s, 'contou-ao-barqueiro');
           reputacao(s, 'cais', 3);
           atributo(s, 'presenca', 0.4);
           return 'Você conta da curva, do ruído e de não ter se virado. O barqueiro fica calado muito tempo. Depois agradece, porque agora pode parar de procurar, e vai embora sem apertar sua mão.';
@@ -550,6 +558,7 @@ export const EVENTOS_ECOS: Evento[] = [
       {
         texto: 'Dizer que ele morreu lutando contra uma besta',
         efeito(s) {
+          marcar(s, 'mentiu-ao-barqueiro');
           reputacao(s, 'cais', 5);
           atributo(s, 'fluxo', -0.2);
           return 'O barqueiro chora de alívio: irmão que morre lutando se enterra com orgulho. Ele espalha a história pelo cais, e você ganha amigos com ela. A cada vez que alguém a repete na sua frente, a meditação daquela noite custa mais a vir.';
@@ -580,6 +589,7 @@ export const EVENTOS_ECOS: Evento[] = [
         disponivel: (s) => s.prata >= 50,
         exige: '50 de prata.',
         efeito(s) {
+          marcar(s, 'jurou-ao-magistrado');
           s.prata -= 50;
           reputacao(s, 'yeonseong', 4);
           reputacao(s, 'estepe', -3);
@@ -602,6 +612,7 @@ export const EVENTOS_ECOS: Evento[] = [
       {
         texto: 'Entregar-se e cumprir a pena',
         efeito(s) {
+          marcar(s, 'cumpriu-a-pena');
           passar(s, 8);
           reputacao(s, 'yeonseong', 8);
           atributo(s, 'corpo', -0.3);

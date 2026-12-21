@@ -80,7 +80,7 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Linhagem com todas as vidas passadas
 - [x] Herança: a próxima vida escolhe uma técnica, o manual da família, a bolsa ou o nome da família
 - [x] Codex com 23 páginas (regiões, seitas, pessoas, bestas, mistérios)
-- [x] 17 conquistas
+- [x] 17 conquistas (18 desde 2026-12-14, com "O nome que fica")
 
 ## F10 — Polimento e balanceamento (feito)
 - [x] Bot estratégico (`sim2/estrategico.ts`) que joga como gente: mede ritmo dos reinos, lutas por diferença de reino e alcance dos finais
@@ -90,8 +90,31 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [x] Economia: mercado (remédio, pílula de Qi, manual raro) e doação à seita; a prata média no fim da vida caiu de ~1.300 para ~150
 - [x] Revisão de código independente: 10 bugs corrigidos (travamento com Qi negativo, botão de concluir durante animação, vida morta fora do legado, luta aberta com personagem morto, seita caída aceitando discípulos, guerra com seita destruída, causa de morte trocada, turno não salvo, toque duplo, saúde máxima defasada)
 - [x] Celular: qualidade 3D adaptativa (baixa resolução e partículas abaixo de ~38 fps) e vibração nos golpes recebidos
+- [x] Lote 3 de eventos (18/12): 18 eventos, 48 no total; reino, seita, origem e talentos mudam o desfecho
 - [ ] Testar num celular de verdade e jogar partidas humanas (críticas do Andre)
 - [x] Combate mais difícil (Tarefa 2, 2026-12-04): perfis de IA, golpe pesado com preparo, 5 técnicas novas, mesmo reino ~70% / um reino acima ~21%
 - [x] **A 2.0 está pronta para o Andre avaliar e aprovar a troca pela 1.x.** Nada foi trocado.
 - [x] Troca pela 1.x feita em 2026-12-04 (Tarefa 1): a 2.0 é o `main`; a 1.x está em `arquivo/v1` e na tag `v1-final`
 - [x] Ecos (2026-12-11, branch `feat/ecos`): 17 escolhas que só deixavam marca agora voltam anos depois; faltam ~61 marcas sem leitura
+- [x] Regiões novas e ecos (2026-12-14, branch `feat/regioes-e-ecos`): Seoha, Minas de Cheolsan e Lago das Sete Agulhas (11 regiões), 76 eventos novos; marcas sem leitura caíram de 52 para 2
+- [x] Alcunha pelo perfil de conduta (2026-12-14, mesma branch): 3 eixos, 13 alcunhas com efeito, aviso, quadro, epílogo e linhagem; save v6
+- [x] Talentos, defeitos, origens, caminhos e alcunhas abrem opções próprias nas cenas: 104 opções extras
+- [x] Rostos diferentes para os NPCs e os rivais (SVG)
+- [x] Reino 4 como fase da vida: 5 anos antes do Vazio; bônus do Lago só até o reino 3
+- [x] Prints da alcunha, dos rostos e das opções extras nos 4 tamanhos (2026-12-15, pelo GitHub Actions: 0 problemas, 0 erros)
+- [x] Cenas para quem é de fora (2026-12-15, branch `feat/melhorias-15-12`): 48 cenas e voltas em 11 regiões, mais 2 para os discípulos da Lâmina Serena em Ohak e 2 para os monges da Lamparina Fria, mais 2 em Ohak, 2 na Lamparina e 1 na Estepe para quem é de fora no fim do dia, 31 opções extras por origem, talento e defeito; nenhuma região abaixo de 7 cenas livres para quem é de fora
+- [x] Gênero do jogador: varredura do jogo inteiro, 45 frases neutras
+- [ ] Equilibrar as seitas: no bot, Lamparina Fria chega ao reino 4 em cerca de 62% das vidas, a Lâmina Serena em 33%, o Sétimo Vento entre 5% e 19% e a Lua Afogada em 3% a 4%, com morte perto dos 48, presa no reino 3 pelos meridianos podres e morta nas Margens (`TRACOS=1`)
+- [x] Nascer pela sorte (2026-12-15): origem e defeito sorteados, 2 de 3 talentos, com afinidade por origem, sem anulação e com piso para a Febre Herdada; escolha livre continua
+- [x] Voltar ao título mantém a mesma sorte (2026-12-15, pedido do Andre): a semente fica no legado até a vida começar
+- [x] Rodada visual (2026-12-15): céu, nuvens, sombras, clima por região, impacto nos golpes, barras e avisos animados, ícones, diário e codex
+- [ ] Jogar o APK no celular para sentir o peso do 3D novo (clima, céu e sombras) num aparelho fraco
+- [ ] Decidir se os defeitos devem pesar mais na cultivação: no bot, Meridiano Torto, Fama de Ladrão e Estrela Torta ficam perto da média, e a Febre Herdada derruba o reino 4 para 25% a 33%
+- [ ] Decidir nomes de origem e títulos com gênero ("Filho dos arrozais", "Órfão dos canais", "O Fundador", "O Anônimo", "Caçador do abismo")
+- [x] Versão única 2.1.0 (2026-12-20, branch `feat/versao-unica`): main, PR #2, PR #3 e o lote 3 de 18/12 juntos; auditoria com cenas irmãs, gênero, conduta e rosto do Yeom; 10 ecos para as escolhas do lote 3
+- [x] Personagem 3D numa janela fixa, sem texto por cima (2026-12-20, pedido do Andre)
+- [x] Corpos adultos com cara de manhwa (Quaternius, CC0), meditação de pernas cruzadas e corpo que muda com a idade (2026-12-21, pedido do Andre)
+- [x] Jornada e eventos sem rolagem: ações em grade, folhas por cima e texto em páginas (2026-12-21, pedido do Andre)
+- [ ] Mundo em volta combinar com os corpos novos (o Andre achou estranho; pacotes de natureza e vila na branch `assets/packs-adultos`)
+- [ ] Arma na mão dos corpos adultos e inimigos humanos com corpo adulto
+- [ ] Abas Cultivo, Mundo e Diário sem rolagem

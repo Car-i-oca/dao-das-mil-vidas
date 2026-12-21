@@ -1,6 +1,8 @@
 import { REGIOES, type RegiaoId } from '../data/regioes';
 import type { Atributo } from '../data/personagem';
 import { calcularSaudeMax, modsDe, IDADE_INICIAL, type Estado } from './estado';
+import { atualizarAlcunha } from './conduta';
+import { doseCorrupcao } from './efeitos';
 import { aleatorio, chance, inteiro } from './rng';
 import { seitaDe, SEITAS } from '../data/seitas';
 import { abrirMeridiano, atualizarTecnicas, idadeVelhice, purificar, qiMax, romper } from './cultivo';
@@ -59,6 +61,7 @@ export function passar(s: Estado, semanas: number): void {
     s.causa = 'febre';
   }
   verificarMorte(s);
+  if (s.vivo) atualizarAlcunha(s);
 }
 
 export const CAUSA: Record<NonNullable<Estado['causa']>, string> = {
@@ -66,7 +69,7 @@ export const CAUSA: Record<NonNullable<Estado['causa']>, string> = {
   combate: 'em combate',
   final: 'no fim da própria história',
   rompimento: 'tentando um rompimento que o corpo não aguentou',
-  febre: 'consumido pela febre de Qi',
+  febre: 'levado pela febre de Qi',
   ferimentos: 'de ferimentos',
 };
 
@@ -82,7 +85,7 @@ function verificarMorte(s: Estado): void {
 export type Resultado = { ok: true; texto: string } | { ok: false; texto: string };
 
 const TREINO: Record<Exclude<Atributo, 'presenca'>, { mod: 'treinoCorpo' | 'treinoFluxo' | 'treinoMente'; frase: string }> = {
-  corpo: { mod: 'treinoCorpo', frase: 'Carregou pedras, correu nos diques e caiu exausto toda noite.' },
+  corpo: { mod: 'treinoCorpo', frase: 'Carregou pedras, correu nos diques e caiu de cansaço toda noite.' },
   fluxo: { mod: 'treinoFluxo', frase: 'Sentou de pernas cruzadas até sentir o Qi assentar abaixo do umbigo.' },
   mente: { mod: 'treinoMente', frase: 'Copiou manuais velhos à luz de vela e decorou cada postura.' },
 };
@@ -144,6 +147,9 @@ const PERIGO: Record<RegiaoId, string> = {
   estepe: 'Um cavalo selvagem disparou e passou por cima de você.',
   margens: 'Uma besta de olhos acesos subiu da Fenda e cravou as garras em você.',
   cais: 'Uma saca de sal despencou do guindaste no seu ombro.',
+  seoha: 'Um telhado podre cedeu e você caiu no porão de uma casa vazia.',
+  cheolsan: 'Uma escora da galeria estalou e o teto desceu em cima de você.',
+  agulhas: 'Você escorregou no musgo do pavilhão e afundou na água gelada do lago.',
 };
 
 /** Explorar: chance de achado proporcional ao talento; perigo proporcional à região e ao preparo. */
@@ -176,10 +182,11 @@ export function explorar(s: Estado): Resultado {
       partes.push(`${PERIGO[s.regiao]} (−${dano} de saúde)`);
     }
   }
-  if (s.regiao === 'margens' && chance(s.rng, 0.3)) {
-    const c = Math.round(6 * m.corrupcao);
+  const margens = s.regiao === 'margens';
+  if ((margens && chance(s.rng, 0.3)) || (s.regiao === 'seoha' && chance(s.rng, 0.15))) {
+    const c = doseCorrupcao(s, margens ? 6 : 3);
     s.corrupcao += c;
-    partes.push(`Respirou o Qi selvagem que sobe da Fenda (+${c} de corrupção).`);
+    partes.push(margens ? `Respirou o Qi selvagem que sobe da Fenda (+${c} de corrupção).` : `A poeira das casas fechadas ainda guarda o Qi velho da Febre (+${c} de corrupção).`);
     if (s.corrupcao >= 100 && s.vivo) {
       s.saude = 0;
       s.causa = 'febre';
@@ -227,6 +234,9 @@ const FRASE_LACOS: Record<RegiaoId, string> = {
   estepe: 'Domou um potro bravo diante dos cavaleiros e ganhou um lugar perto do fogo.',
   margens: 'Dividiu a fogueira com caçadores que não perguntam nomes.',
   cais: 'Carregou sacas com os remadores e aprendeu as canções deles.',
+  seoha: 'Dividiu água limpa com os Velados e não pediu para ver o rosto de ninguém.',
+  cheolsan: 'Desceu um turno inteiro com os mineiros e subiu com a mesma fuligem na cara.',
+  agulhas: 'Ferveu ataduras e moeu ervas para as agulheiras até elas lembrarem seu nome.',
 };
 
 /** Criar laços na região atual: duas semanas, reputação cresce com Presença e talento. */
@@ -258,7 +268,7 @@ export function pedirEntrada(s: Estado): Resultado {
   s.seita = seita.id;
   s.marcas.push(`membro-${seita.id}`);
   atualizarTecnicas(s);
-  const texto = `Aceito ${seita.na} ${seita.nome}. ${seita.boasVindas}`;
+  const texto = `Entrada ${seita.na} ${seita.nome}. ${seita.boasVindas}`;
   anotar(s, texto);
   return { ok: true, texto };
 }
@@ -317,6 +327,9 @@ export const MERCADO: Partial<Record<RegiaoId, ('remedio' | 'pilula' | 'manual')
   baixio: ['remedio'],
   cais: ['remedio', 'pilula'],
   yeonseong: ['remedio', 'pilula', 'manual'],
+  seoha: ['manual'],
+  cheolsan: ['remedio'],
+  agulhas: ['remedio'],
 };
 export const PRECO = { remedio: 15, pilula: 40, manual: 90, doacao: 50 } as const;
 
@@ -331,16 +344,19 @@ export function comprar(s: Estado, item: 'remedio' | 'pilula' | 'manual'): Resul
     texto = 'Um emplastro de raízes amargas e uma semana de cama. As feridas fecham pela metade.';
   } else if (item === 'pilula') {
     s.qi = Math.min(qiMax(s), s.qi + Math.round(qiMax(s) * 0.35));
-    const c = Math.round(3 * modsDe(s).corrupcao);
+    const c = doseCorrupcao(s, 3);
     s.corrupcao += c;
     texto = `Uma pílula vermelha com o selo dos Mok. O Qi sobe de uma vez, com um gosto de ferro no fundo da garganta (+${c} de corrupção).`;
   } else {
-    const marca = `manual-${ano(s)}`;
-    if (s.marcas.includes(marca)) return { ok: false, texto: 'O livreiro só recebe um manual bom por ano. Volte no ano que vem.' };
+    const seoha = s.regiao === 'seoha';
+    const marca = seoha ? `manual-seoha-${ano(s)}` : `manual-${ano(s)}`;
+    if (s.marcas.includes(marca)) return { ok: false, texto: seoha ? 'O velho das ruínas só acha um manual inteiro por ano. Volte no ano que vem.' : 'O livreiro só recebe um manual bom por ano. Volte no ano que vem.' };
     s.marcas.push(marca);
     s.atributos.mente = Math.round((s.atributos.mente + 1) * 100) / 100;
     s.atributos.fluxo = Math.round((s.atributos.fluxo + 0.5) * 100) / 100;
-    texto = 'Um manual de respiração copiado à mão por algum discípulo que precisava de dinheiro. Vale cada moeda (Mente +1, Fluxo +0,5).';
+    texto = seoha
+      ? 'Um manual de antes da Febre, achado num baú de Seoha, com as bordas comidas por traça e a letra de alguém que morreu cedo. O que sobrou ainda ensina (Mente +1, Fluxo +0,5).'
+      : 'Um manual de respiração copiado à mão por algum discípulo que precisava de dinheiro. Vale cada moeda (Mente +1, Fluxo +0,5).';
   }
   s.prata -= preco;
   passar(s, 1);

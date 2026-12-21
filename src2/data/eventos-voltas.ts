@@ -17,7 +17,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
       'Um caçador desce a trilha das Margens com más notícias: o mercador que comprou o ovo da ruína morreu numa noite de gritos, e uma coisa de escamas roxas anda rondando a ponte de corda, farejando alguém. Ele aponta para você com o queixo.',
     opcoes: [
       {
-        texto: 'Esperar a criatura na ruína e enfrentá-la sozinho',
+        texto: 'Esperar a criatura na ruína e enfrentá-la sem ajuda',
         efeito(s) {
           iniciarCombate(s, 'besta-fenda', Math.max(1, s.reino), 'A criatura sai do escuro já crescida, de escamas roxas e olhos de brasa. Ela fareja o ar uma vez e vem direto até você, sem hesitar.');
           return 'Você escolhe um trecho de pedra firme, planta os pés e espera. O caçador volta para a trilha, de propósito, deixando a briga para quem a causou.';
@@ -100,7 +100,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
       tem(s, 'alimentou-o-menino')
         ? 'Passaram-se quatro anos, e um rapaz de ombros largos para na sua frente no cais. É o menino da sopa, agora chefe de um bando de recados. "Eu disse que ia me lembrar", ele diz, e põe uma moeda de cobre na sua mão: a primeira informação, de graça.'
         : tem(s, 'pagou-o-menino')
-          ? 'Passaram-se quatro anos, e um rapaz de ombros largos para na sua frente no cais. É o menino das informações, agora dono de uma rede de recados. "Foi o primeiro a me pagar", ele diz, sorrindo. "Hoje eu tenho um preço, mas para o senhor ele é mais baixo."'
+          ? 'Passaram-se quatro anos, e um rapaz de ombros largos para na sua frente no cais. É o menino das informações, agora dono de uma rede de recados. "Você me pagou antes de todo mundo", ele diz, sorrindo. "Hoje eu tenho um preço, mas para você ele é mais baixo."'
           : 'Passaram-se quatro anos, e um rapaz de ombros largos para na sua frente no cais. É o menino que você mandou embora, agora dono de uma rede de vigias. "Não guardo mágoa", ele diz. "Mas guardo tudo."',
     opcoes: [
       {
@@ -163,7 +163,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         efeito(s) {
           reputacao(s, 'yeonseong', 2);
           atributo(s, 'mente', 0.4);
-          return 'Você diz que aquela casa precisa mais do arroz do que o senhor precisa de agradecimento, e a avó insiste, e você insiste mais. No fim, o embrulho volta para a mesa e a menina, escondida atrás da avó, dá um risinho.';
+          return 'Você diz que aquela casa precisa mais do arroz do que você precisa de agradecimento, e a avó insiste, e você insiste mais. No fim, o embrulho volta para a mesa e a menina, escondida atrás da avó, dá um risinho.';
         },
       },
       {
@@ -352,6 +352,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
       {
         texto: 'Contar o que fez desde então, sem esconder nada',
         efeito(s) {
+          marcar(s, 'contou-ao-capitao');
           reputacao(s, 'ohak', 5);
           atributo(s, 'presenca', 0.8);
           return 'Você narra em voz baixa as lutas e as perdas. O capitão anota com carvão numa tábua de cera e, no fim, devolve a tábua: "Pode apagar o que quiser. Só não esqueça."';
@@ -428,6 +429,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         disponivel: (s) => tem(s, 'vendeu-a-harin') && s.prata >= 40,
         exige: 'Ter traído Harin e ter 40 de prata.',
         efeito(s) {
+          marcar(s, 'confessou-a-harin');
           s.prata -= 40;
           afeicao(s, 'harin', 6);
           reputacao(s, 'yeonseong', 2);
@@ -439,6 +441,7 @@ export const EVENTOS_VOLTAS: Evento[] = [
         disponivel: (s) => tem(s, 'vendeu-a-harin'),
         exige: 'Ter traído Harin.',
         efeito(s) {
+          marcar(s, 'negou-a-harin');
           if (teste(s, ['mente', 'presenca'], 12)) {
             atributo(s, 'mente', 0.8);
             afeicao(s, 'harin', 3);

@@ -31,7 +31,7 @@ export const SEITAS: Seita[] = [
       if ((s.reputacao.ohak ?? 0) < 5 && !tem(s, 'carta-gong')) return 'Ninguém nos Montes de Ohak responde por você (reputação 5 aqui, ou uma carta de recomendação).';
       return null;
     },
-    boasVindas: 'Recebe a túnica cinza de discípulo externo e uma espada de madeira. O mestre-chefe Yeom Sa-hyeon nem olha para você, e isso é bom sinal.',
+    boasVindas: 'Recebe a túnica cinza dos discípulos externos e uma espada de madeira. O mestre-chefe Yeom Sa-hyeon nem olha para você, e isso é bom sinal.',
   },
   {
     id: 'lamparina-fria',
@@ -55,7 +55,7 @@ export const SEITAS: Seita[] = [
       if (s.corrupcao < 10 && !tem(s, 'bebeu-lua')) return 'Os rezadores cheiram seus meridianos e riem: limpo demais. Volte quando o Qi selvagem tiver tocado você.';
       return null;
     },
-    boasVindas: 'Você bebe da tigela de prata diante do patriarca Dok Gu-ryong. Ele chama você de "irmão do rio" e sorri como quem já sabe o fim da história.',
+    boasVindas: 'Você bebe da tigela de prata diante do patriarca Dok Gu-ryong. Ele chama você de "sangue do rio" e sorri como quem já sabe o fim da história.',
   },
   {
     id: 'setimo-vento',

@@ -2,16 +2,32 @@ import { criarPersonagem, validarEscolhas, type Escolhas } from '../core/estado'
 import { atualizarTecnicas } from '../core/cultivo';
 import { DEFEITOS, NOME_ATRIBUTO, ORIGENS, TALENTOS, type Atributo } from '../data/personagem';
 import { REGIOES } from '../data/regioes';
-import { descreverHeranca, opcoesHeranca } from '../core/legado';
+import { descreverHeranca, gastarSementeNascimento, opcoesHeranca, sementeNascimento } from '../core/legado';
+import { sortearNascimento } from '../core/sorteio';
 import { esc, type Ctx } from './comum';
 
 /** Criação em três passos: quem você é, no que é bom, o que te atrapalha. */
 export function telaCriacao(ctx: Ctx, app: HTMLElement, voltar: () => void): void {
-  const e: Escolhas = { nome: '', origem: '', talentos: [], defeito: '', semente: (Date.now() ^ (Math.random() * 1e9)) >>> 0 };
+  // A sorte fica presa até a vida começar: sair para o título e voltar não troca o que saiu.
+  const jaTinha = typeof ctx.legado.sementeNascimento === 'number';
+  const semente = sementeNascimento(ctx.legado, () => Date.now() ^ (Math.random() * 1e9));
+  if (!jaTinha) ctx.salvarLegado();
+  const e: Escolhas = { nome: '', origem: '', talentos: [], defeito: '', semente };
   let passo = 0;
   const herancas = opcoesHeranca(ctx.legado);
   let escolhaHeranca = -1;
   const ultimo = herancas.length ? 3 : 2;
+  // Por sorteio (padrão), a origem e o defeito vêm da sorte e você fica com 2 de 3 talentos; ou escolhe tudo.
+  const sorte = sortearNascimento(e.semente, ctx.legado.vidas[0]?.origem);
+  let porSorteio = true;
+  const aplicarModo = () => {
+    if (porSorteio) {
+      e.origem = sorte.origem;
+      e.defeito = sorte.defeito;
+      e.talentos = e.talentos.filter((t) => sorte.talentos.includes(t));
+    }
+  };
+  aplicarModo();
   ctx.palco?.definirModo('titulo');
 
   const opcao = (tipo: string, id: string, nome: string, texto: string, marcada: boolean) =>
@@ -29,9 +45,10 @@ export function telaCriacao(ctx: Ctx, app: HTMLElement, voltar: () => void): voi
     let corpo = '';
     if (passo === 0) {
       corpo = `<div class="quadro"><h3>Nome</h3><input class="campo" maxlength="16" placeholder="Como te chamam?" autocomplete="off" value="${esc(e.nome)}" /></div>
-        <div class="quadro"><h3>Origem</h3><div class="opcoes">${ORIGENS.map((o) => opcao('origem', o.id, o.nome, o.texto, e.origem === o.id)).join('')}</div></div>`;
+        <div class="quadro"><h3>Como você nasce</h3><div class="opcoes">${opcao('modo', 'sorteio', 'Pela sorte', 'A origem e o defeito vêm sorteados, e você escolhe dois entre três talentos.', porSorteio)}${opcao('modo', 'livre', 'Por escolha', 'Você escolhe a origem, os dois talentos e o defeito.', !porSorteio)}</div></div>
+        <div class="quadro"><h3>Origem</h3><div class="opcoes">${ORIGENS.filter((o) => !porSorteio || o.id === sorte.origem).map((o) => opcao('origem', o.id, o.nome, o.texto, e.origem === o.id)).join('')}</div></div>`;
     } else if (passo === 1) {
-      corpo = `<div class="quadro"><h3>Talentos <span class="dica">(${e.talentos.length} de 2)</span></h3><div class="opcoes">${TALENTOS.map((t) => opcao('talento', t.id, t.nome, t.texto, e.talentos.includes(t.id))).join('')}</div></div>`;
+      corpo = `<div class="quadro"><h3>Talentos <span class="dica">(${e.talentos.length} de 2)</span></h3><div class="opcoes">${TALENTOS.filter((t) => !porSorteio || sorte.talentos.includes(t.id)).map((t) => opcao('talento', t.id, t.nome, t.texto, e.talentos.includes(t.id))).join('')}</div></div>`;
     } else if (passo === 3) {
       corpo = `<div class="quadro"><h3>Herança de ${esc(herancas[0].ancestral)}</h3><p class="dica">Escolha uma coisa que a vida anterior deixa para esta.</p><div class="opcoes">${herancas
         .map((h, i) => {
@@ -40,7 +57,7 @@ export function telaCriacao(ctx: Ctx, app: HTMLElement, voltar: () => void): voi
         })
         .join('')}${opcao('heranca', '-1', 'Nada', 'Começar do zero, sem nada da família.', escolhaHeranca === -1)}</div></div>${resumo()}`;
     } else {
-      corpo = `<div class="quadro"><h3>Defeito <span class="dica">(escolha 1)</span></h3><div class="opcoes">${DEFEITOS.map((d) => opcao('defeito', d.id, d.nome, d.texto, e.defeito === d.id)).join('')}</div></div>${resumo()}`;
+      corpo = `<div class="quadro"><h3>Defeito <span class="dica">${porSorteio ? '(sorteado)' : '(escolha 1)'}</span></h3><div class="opcoes">${DEFEITOS.filter((d) => !porSorteio || d.id === sorte.defeito).map((d) => opcao('defeito', d.id, d.nome, d.texto, e.defeito === d.id)).join('')}</div></div>${resumo()}`;
     }
     app.innerHTML = `
       <div class="rolavel"><section class="tela entra">
@@ -57,8 +74,12 @@ export function telaCriacao(ctx: Ctx, app: HTMLElement, voltar: () => void): voi
     app.querySelectorAll<HTMLButtonElement>('.opcao').forEach((b) =>
       b.addEventListener('click', () => {
         const { tipo, id } = b.dataset as { tipo: string; id: string };
-        if (tipo === 'origem') e.origem = id;
-        if (tipo === 'defeito') e.defeito = id;
+        if (tipo === 'modo') {
+          porSorteio = id === 'sorteio';
+          aplicarModo();
+        }
+        if (tipo === 'origem' && !porSorteio) e.origem = id;
+        if (tipo === 'defeito' && !porSorteio) e.defeito = id;
         if (tipo === 'heranca') {
           escolhaHeranca = Number(id);
           e.heranca = escolhaHeranca >= 0 ? herancas[escolhaHeranca] : undefined;
@@ -102,6 +123,8 @@ export function telaCriacao(ctx: Ctx, app: HTMLElement, voltar: () => void): voi
       }
       const s = criarPersonagem(e);
       atualizarTecnicas(s);
+      gastarSementeNascimento(ctx.legado);
+      ctx.salvarLegado();
       ctx.estado = s;
       const origem = ORIGENS.find((o) => o.id === e.origem)!;
       ctx.ultimo = `${s.nome} começa a vida ${REGIOES[s.regiao].em}. ${origem.texto}`;

@@ -144,6 +144,7 @@ function besta(a: Aparencia) {
 /** Visual novo (KayKit) por padrão; o parâmetro visual=proc na URL volta aos personagens procedurais. */
 const VISUAL_PROC = typeof location !== 'undefined' && /[?&]visual=proc/.test(location.search);
 export function criarPersonagem(a: Aparencia): Personagem {
+  if (a.adulto && !a.besta && !VISUAL_PROC) return criarPersonagemGlb('adulto', a);
   if (a.modelo && !VISUAL_PROC) return criarPersonagemGlb(a.modelo, a);
   return criarPersonagemProcedural(a);
 }

@@ -1,5 +1,7 @@
 import { calcularSaudeMax, VERSAO_SAVE, type Estado } from './estado';
+import { alcunhaPorId } from '../data/conduta';
 import { mundoInicial } from './mundo';
+import { atualizarAlcunha } from './conduta';
 import { normalizarCombate } from './combate';
 import { atualizarTecnicas } from './cultivo';
 import { ORIGENS } from '../data/personagem';
@@ -53,6 +55,8 @@ export function desserializar(texto: string | null): Estado | null {
     desgaste: Math.max(0, num(o.desgaste, 0)),
     corrupcao: Math.max(0, num(o.corrupcao, 0)),
     marcas: Array.isArray(o.marcas) ? (o.marcas.filter((x) => typeof x === 'string') as string[]) : [],
+    quando: lerNumeros(o.quando, 0, 1e7),
+    alcunha: typeof o.alcunha === 'string' && alcunhaPorId(o.alcunha) ? o.alcunha : null,
     reputacao: lerReputacao(o.reputacao),
     diario: Array.isArray(o.diario) ? (o.diario.filter((x) => typeof x === 'string') as string[]).slice(0, 40) : [],
     npcs: lerNumeros(o.npcs, -20, 20),
@@ -77,6 +81,8 @@ export function desserializar(texto: string | null): Estado | null {
   };
   s.saudeMax = calcularSaudeMax(s);
   s.saude = Math.min(s.saude, s.saudeMax);
+  // saves de antes da alcunha (v5) ganham o nome que já mereciam, sem aviso nem linha no diário
+  if (versao < 6 && s.vivo && !s.alcunha) atualizarAlcunha(s, true);
   return s;
 }
 

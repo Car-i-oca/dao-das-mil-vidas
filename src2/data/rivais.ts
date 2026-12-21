@@ -41,7 +41,7 @@ export const RIVAIS: ModeloRival[] = [
     quem: 'Monja que cuida dos febris de dia e bate em pedra de gelo à noite.',
     fala: {
       amigo: '"Você respira melhor do que da última vez. Que bom."',
-      rival: '"O Abade diz que somos parecidos. Eu discordo, mas com educação."',
+      rival: '"O Abade diz que a gente se parece. Eu discordo, mas com educação."',
       inimigo: '"Os monges não guardam rancor. Eu sou uma monja ruim."',
     },
   },

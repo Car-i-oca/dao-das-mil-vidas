@@ -3,19 +3,20 @@ import { trilhaDe } from '../core/cultivo';
 import { tecnicaPorId, TRILHAS } from '../data/tecnicas';
 import { aparenciaDaTrilha, type Aparencia } from '../data/aparencia';
 import { nomeTipo } from './cenas';
-import { barra, esc, tremer, type Ctx } from './comum';
+import { barra, esc, faseDoJogador, tremer, type Ctx } from './comum';
 import { som } from '../audio/som';
 
 let arenaDe: Combate | null = null;
 let animando = false;
 
-const MODELO_BESTA: Record<string, string> = { 'cobra-canal': 'cobra', 'serpente-leito': 'cobra', 'lobo-nevoa': 'lobo', 'besta-fenda': 'lobo', 'guardiao-abismo': 'dragao' };
+const MODELO_BESTA: Record<string, string> = { 'cobra-canal': 'cobra', 'serpente-leito': 'cobra', 'lobo-nevoa': 'lobo', 'besta-fenda': 'lobo', 'guardiao-abismo': 'dragao', 'cao-de-cinzas': 'lobo', 'verme-galeria': 'cobra', 'enguia-lodo': 'cobra' };
 
 /** Modelo dos inimigos humanos que não seguem a trilha das técnicas. */
 const MODELO_HUMANO: Record<string, string> = {
   'ladrao-dique': 'ladino', 'capanga-mok': 'encapuzado', 'discipulo-arrogante': 'cavaleiro', 'rezador-lua': 'mago', 'batedor-vento': 'encapuzado',
   'cavaleiro-ferro': 'cavaleiro', 'monge-errante': 'barbaro', 'anciao-renegado': 'cavaleiro', 'sacerdotisa-lua': 'mago', 'general-vento': 'barbaro',
   'mestre-agulhas': 'encapuzado', 'gong-bi-ryeo': 'ladino', 'filha-da-seda': 'encapuzado',
+  'saqueador-ruinas': 'ladino', 'velado-febril': 'encapuzado', 'capataz-mina': 'barbaro', 'agulheira-renegada': 'mago', 'ladra-de-oferendas': 'ladino', 'carregador-do-cobrador': 'barbaro', 'brigao-do-cais': 'barbaro',
 };
 
 function aparenciaInimigo(c: Combate): Aparencia {
@@ -29,8 +30,9 @@ function numero(app: HTMLElement, texto: string, lado: 'jogador' | 'inimigo', cl
   const el = document.createElement('div');
   el.className = `numero ${lado === 'inimigo' ? '' : 'inimigo'} ${classe}`;
   el.textContent = texto;
-  el.style.left = lado === 'jogador' ? '58%' : '18%';
-  el.style.top = '40%';
+  // Um pouco de desvio para golpes seguidos não caírem um em cima do outro.
+  el.style.left = `${(lado === 'jogador' ? 58 : 18) + (Math.random() - 0.5) * 10}%`;
+  el.style.top = `${38 + (Math.random() - 0.5) * 8}%`;
   app.appendChild(el);
   setTimeout(() => el.remove(), 1100);
 }
@@ -40,7 +42,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
   const c = s.combate!;
   if (arenaDe !== c) {
     arenaDe = c;
-    ctx.palco?.definirJogador(trilhaDe(s), s.reino, TRILHAS[trilhaDe(s)].cor);
+    ctx.palco?.definirJogador(trilhaDe(s), s.reino, TRILHAS[trilhaDe(s)].cor, faseDoJogador(s));
     ctx.palco?.arenaIniciar(aparenciaInimigo(c));
   }
   const j = c.jogador;
@@ -48,7 +50,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
   const intencao = tecnicaPorId(c.intencao)!;
   const cor = TRILHAS[trilhaDe(s)].cor;
   const minhas = j.tecnicas.map((id) => tecnicaPorId(id)!).filter(Boolean);
-  const estado = (l: typeof j) => [l.atordoado ? 'atordoado' : '', l.aberto > 0 ? 'aberto' : '', l.veneno > 0 ? `veneno ${l.veneno}` : '', l.foco && !l.carga ? 'focado' : '', l.carga ? 'juntando força' : ''].filter(Boolean).join(' · ');
+  const estado = (l: typeof j) => [l.atordoado ? 'sem reação' : '', l.aberto > 0 ? 'guarda aberta' : '', l.veneno > 0 ? `veneno ${l.veneno}` : '', l.foco && !l.carga ? 'em foco' : '', l.carga ? 'juntando força' : ''].filter(Boolean).join(' · ');
   const fim = c.fim;
   som.musica(fim ? 'silencio' : 'combate');
   // Dica tática: destaca a técnica que faz sentido agora (sem jogar pelo jogador).
@@ -66,16 +68,18 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         : c.intencaoVista && intencao.tipo === 'guarda'
           ? { id: melhor(['quebra', 'foco', 'abertura']), texto: `${e.nome} vai se defender: quebras atravessam a guarda; também é hora de respirar.` }
           : null;
+  const carimbo = fim && !animando ? `<div class="carimbo-fim ${fim}"><b>${fim === 'vitoria' ? 'Vitória' : fim === 'fuga' ? 'Fuga' : 'Derrota'}</b></div>` : '';
   app.innerHTML = `
+    ${carimbo}
     <div class="sobre">
       <div class="luta-topo">
         <div class="nome"><span>${esc(e.nome)}</span><span class="dica">Reino ${e.reino}${estado(e) ? ` · ${estado(e)}` : ''}</span></div>
-        <div class="luta-barras">${barra('Vida', e.vida, e.vidaMax, '')}${barra('Qi', e.qi, e.qiMax, 'qi')}${barra('Post.', e.postura, e.posturaMax, 'postura')}</div>
+        <div class="luta-barras">${barra('Vida', e.vida, e.vidaMax, '', 'i-vida')}${barra('Qi', e.qi, e.qiMax, 'qi', 'i-qi')}${barra('Post.', e.postura, e.posturaMax, 'postura', 'i-post')}</div>
         ${
           fim
             ? ''
             : c.intencaoVista
-              ? `<div class="intencao">Você lê o movimento: <b>${esc(intencao.nome)}</b> (${nomeTipo(intencao.tipo)})</div>`
+              ? `<div class="intencao" data-tipo="${intencao.tipo}">Você lê o movimento: <b>${esc(intencao.nome)}</b> (${nomeTipo(intencao.tipo)})</div>`
               : '<div class="intencao oculta">Você não consegue ler o próximo movimento.</div>'
         }
       </div>
@@ -83,20 +87,23 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         ${dica ? `<div class="intencao" style="margin:0 0 6px">${esc(dica.texto)}</div>` : ''}
         <div class="registro">${c.log.slice(-3).map((l) => `<div>${esc(l)}</div>`).join('')}</div>
         <div class="nome"><span>${esc(j.nome)}</span><span class="dica">${estado(j) || `Turno ${c.turno}`}</span></div>
-        <div class="luta-barras">${barra('Vida', j.vida, j.vidaMax, '')}${barra('Qi', j.qi, j.qiMax, 'qi')}${barra('Post.', j.postura, j.posturaMax, 'postura')}</div>
+        <div class="luta-barras">${barra('Vida', j.vida, j.vidaMax, '', 'j-vida')}${barra('Qi', j.qi, j.qiMax, 'qi', 'j-qi')}${barra('Post.', j.postura, j.posturaMax, 'postura', 'j-post')}</div>
         <div style="height:8px"></div>
         ${
           fim
-            ? `<button class="botao primario" data-acao="concluir" ${animando ? 'disabled' : ''}>${fim === 'vitoria' ? 'Vitória! Continuar' : fim === 'fuga' ? 'Fugiu. Continuar' : s.vivo ? 'Derrotado. Continuar' : 'Continuar'}</button>`
+            ? `<button class="botao primario" data-acao="concluir" ${animando ? 'disabled' : ''}>${fim === 'vitoria' ? 'Vitória! Continuar' : fim === 'fuga' ? 'Fugiu. Continuar' : s.vivo ? 'Derrota. Continuar' : 'Continuar'}</button>`
             : `<div class="golpes">${minhas
                 .map((t) => {
                   const custo = custoQi(j, t);
-                  return `<button class="botao${dica?.id === t.id ? ' destaque' : ''}" data-tec="${t.id}" ${custo > j.qi || animando ? 'disabled' : ''}>${esc(t.nome)}<small>${nomeTipo(t.tipo)} · ${custo} Qi</small></button>`;
+                  return `<button class="botao${dica?.id === t.id ? ' destaque' : ''}" data-tec="${t.id}" data-tipo="${t.tipo}" ${custo > j.qi || animando ? 'disabled' : ''}>${esc(t.nome)}<small>${nomeTipo(t.tipo)} · ${custo} Qi</small></button>`;
                 })
                 .join('')}<button class="botao fugir" data-acao="fugir" ${animando ? 'disabled' : ''}>Fugir<small>${c.letal ? 'besta letal' : 'perde a luta'}</small></button></div>`
         }
       </div>
     </div>`;
+  // O carimbo some pela animação; o timer garante que suma também com "reduzir movimento" ligado.
+  const carimboEl = app.querySelector('.carimbo-fim');
+  if (carimboEl) setTimeout(() => carimboEl.remove(), 2300);
 
   const depois = () => {
     const golpes = c.golpes.map((g) => ({ lado: g.lado, tipo: g.tipo, acerto: g.acerto, dano: g.dano }));
@@ -114,8 +121,14 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
         som.efeito(!g.acerto ? 'esquiva' : pesado ? 'pesado' : 'golpe');
         if (!g.acerto) numero(app, 'Errou!', g.lado === 'jogador' ? 'inimigo' : 'jogador', 'erro');
         else {
-          numero(app, String(g.dano), g.lado === 'jogador' ? 'jogador' : 'inimigo');
+          numero(app, String(g.dano), g.lado === 'jogador' ? 'jogador' : 'inimigo', pesado ? 'forte' : '');
           tremer(pesado);
+          if (pesado) {
+            const clarao = document.createElement('div');
+            clarao.className = 'impacto';
+            app.appendChild(clarao);
+            setTimeout(() => clarao.remove(), 450);
+          }
           if (ctx.legado.efeitos && g.lado === 'inimigo') navigator.vibrate?.(pesado ? 80 : 30);
         }
       }, (atraso + (pesado ? 0.45 : 0.25)) * 1000);

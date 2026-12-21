@@ -10,7 +10,25 @@ import { EVENTOS_VENTO_CIDADE } from './eventos-vento-cidade';
 import { EVENTOS_VOLTAS } from './eventos-voltas';
 import { EVENTOS_ECOS } from './eventos-ecos';
 import { EVENTOS_ECOS_MARCAS } from './eventos-ecos-marcas';
+import { EVENTOS_SEOHA } from './eventos-seoha';
+import { EVENTOS_CHEOLSAN } from './eventos-cheolsan';
+import { EVENTOS_AGULHAS } from './eventos-agulhas';
+import { EVENTOS_ECOS_3 } from './eventos-ecos-3';
+import { EVENTOS_ECOS_4 } from './eventos-ecos-4';
+import { EVENTOS_BAIXIO } from './eventos-baixio';
+import { EVENTOS_ESTEPE } from './eventos-estepe';
+import { EVENTOS_BAMBUZAL } from './eventos-bambuzal';
+import { EVENTOS_OHAK_CAIS } from './eventos-ohak-cais';
+import { EVENTOS_LAMPARINA_2 } from './eventos-lamparina-2';
+import { EVENTOS_CIDADES } from './eventos-cidades';
+import { EVENTOS_CHEOLSAN_AGULHAS } from './eventos-cheolsan-agulhas';
+import { EVENTOS_OHAK_DISCIPULOS } from './eventos-ohak-discipulos';
+import { EVENTOS_LAMPARINA_MONGES } from './eventos-lamparina-monges';
+import { EVENTOS_BAMBUZAL_ESTEPE_SEOHA } from './eventos-bambuzal-estepe-seoha';
 import { unicoDoFebril } from './eco-febril';
+import { LOTE3 } from './eventos-lote3';
+import { EVENTOS_ECOS_5 } from './eventos-ecos-5';
+import { irmaUnica } from './cenas-irmas';
 
 export interface Opcao {
   texto: string;
@@ -18,6 +36,8 @@ export interface Opcao {
   exige?: string;
   disponivel?: (s: Estado) => boolean;
   efeito: (s: Estado) => string;
+  /** Traço que abre esta opção (talento, defeito, origem, caminho ou alcunha), mostrado em cima do botão. */
+  selo?: string;
 }
 
 export interface Evento {
@@ -74,7 +94,7 @@ const EVENTOS_BASE: Evento[] = [
           marcar(s, 'fugiu-da-cheia');
           lembrar(s, 'eun-ho', 'fugiu para o dique na noite da Cheia');
           if (s.npcs['eun-ho'] !== undefined) afeicao(s, 'eun-ho', -4);
-          return 'Você salva a si mesmo, e ainda acha um saquinho de prata boiando. Do dique, vê Cha Eun-ho voltar para a água sozinho. Ele não esquece quem ficou no seco.';
+          return 'Você se salva, e ainda acha um saquinho de prata boiando. Do dique, vê Cha Eun-ho voltar para a água sozinho. Ele não esquece quem ficou no seco.';
         },
       },
     ],
@@ -178,7 +198,7 @@ const EVENTOS_BASE: Evento[] = [
         texto: 'Recusar o serviço',
         efeito(s) {
           atributo(s, 'presenca', 0.5);
-          return 'Pyo dá de ombros e chama outro garoto. Você ganha a fama de quem não se mete em sujeira, que no Cais vale pouco e em outros lugares vale muito.';
+          return 'Pyo dá de ombros e chama outra criança. Você ganha a fama de quem não se mete em sujeira, que no Cais vale pouco e em outros lugares vale muito.';
         },
       },
     ],
@@ -207,7 +227,7 @@ const EVENTOS_BASE: Evento[] = [
           if (teste(s, ['mente', 'presenca'], 10)) {
             atributo(s, 'mente', 1);
             marcar(s, 'segredo-mok');
-            return 'Eles entram numa casa de chá e falam de "frascos" e de "a Fenda alargar só um pouco". Você sai antes de ser visto, sabendo algo que vale muito. (Mente +1.)';
+            return 'Eles entram numa casa de chá e falam de "frascos" e de "a Fenda alargar só um pouco". Você sai antes que alguém veja, sabendo algo que vale muito. (Mente +1.)';
           }
           ferir(s, 6);
           return 'Um deles percebe e espera você no beco. Você volta para casa mancando e sem saber de nada.';
@@ -476,7 +496,8 @@ const EVENTOS_BASE: Evento[] = [
     id: 'vigilia-da-muralha',
     regiao: 'ohak',
     titulo: 'A vigília da muralha',
-    condicao: (s) => s.seita === 'lamina-serena',
+    // Yeom Sa-hyeon não manda para a borda da Fenda quem ainda não abriu o primeiro reino.
+    condicao: (s) => s.seita === 'lamina-serena' && s.reino >= 1,
     texto: () =>
       'O mestre-chefe Yeom Sa-hyeon escolhe dez discípulos para vigiar a borda da Fenda por uma noite. Seu nome está na lista. Na última vigília, dois não voltaram.',
     opcoes: [
@@ -550,7 +571,7 @@ const EVENTOS_BASE: Evento[] = [
           ferir(s, Math.ceil(s.saudeMax * 0.25));
           afeicao(s, 'dok', 2);
           atributo(s, 'fluxo', 1);
-          return 'Você corta a palma sobre a tigela de prata. Dok ri alto: "Esperto. O rio aceita." O Qi selvagem da tigela responde ao seu sangue. (Fluxo +1.)';
+          return 'Você corta a palma sobre a tigela de prata. Dok ri alto: "Esperteza. O rio aceita." O Qi selvagem da tigela responde ao seu sangue. (Fluxo +1.)';
         },
       },
     ],
@@ -947,6 +968,6 @@ const EVENTOS_BASE: Evento[] = [
 ];
 
 /** Todos os eventos fixos: o núcleo (este arquivo) e os lotes por região e arco. */
-export const EVENTOS: Evento[] = [...EVENTOS_BASE, ...EVENTOS_LAMPARINA, ...EVENTOS_MARGENS, ...EVENTOS_LAMINA_LUA, ...EVENTOS_VENTO_CIDADE, ...EVENTOS_VOLTAS, ...EVENTOS_ECOS.map(unicoDoFebril), ...EVENTOS_ECOS_MARCAS.map(unicoDoFebril)];
+export const EVENTOS: Evento[] = [...EVENTOS_BASE, ...EVENTOS_LAMPARINA, ...EVENTOS_MARGENS, ...EVENTOS_LAMINA_LUA, ...EVENTOS_VENTO_CIDADE, ...EVENTOS_VOLTAS, ...EVENTOS_ECOS.map(unicoDoFebril), ...EVENTOS_ECOS_MARCAS.map(unicoDoFebril), ...EVENTOS_SEOHA, ...EVENTOS_CHEOLSAN, ...EVENTOS_AGULHAS, ...EVENTOS_ECOS_3, ...EVENTOS_ECOS_4, ...EVENTOS_BAIXIO, ...EVENTOS_ESTEPE, ...EVENTOS_BAMBUZAL, ...EVENTOS_OHAK_CAIS, ...EVENTOS_LAMPARINA_2, ...EVENTOS_CIDADES, ...EVENTOS_CHEOLSAN_AGULHAS, ...EVENTOS_BAMBUZAL_ESTEPE_SEOHA, ...EVENTOS_OHAK_DISCIPULOS, ...EVENTOS_LAMPARINA_MONGES, ...LOTE3, ...EVENTOS_ECOS_5].map(irmaUnica);
 
 export const eventoPorId = (id: string) => EVENTOS.find((e) => e.id === id);

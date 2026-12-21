@@ -1,0 +1,64 @@
+name: Prints das telas
+
+# Tira os prints do Murim Quest 2.0 nos 4 tamanhos de celular (320×568, 360×640, 390×844, 430×932)
+# com o Chrome do runner e confere por código se algo vaza da tela ou dos quadros.
+# Roda a cada push numa branch feat/... (e sob demanda) e não publica nada: os prints ficam no artefato "prints".
+on:
+  push:
+    branches: ['feat/**']
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+  workflow_dispatch:
+    inputs:
+      ecos:
+        description: 'Fotografar todos os ecos (todos) ou só os 3 mais longos (vazio)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  prints:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Saves dos prints
+        env:
+          E2E_ECOS: ${{ inputs.ecos }}
+        run: npx tsx sim2/saves-e2e.ts dist/e2e-saves.json
+      - name: Prints nos 4 tamanhos
+        env:
+          NAVEGADOR: chrome
+        run: |
+          mkdir -p prints
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          node tools/e2e2/telas.cjs prints http://localhost:8765 dist/e2e-saves.json | tee prints/relatorio.txt
+      - name: Amostra dos prints no log (360×640, JPEG em base64)
+        if: always()
+        continue-on-error: true
+        run: |
+          python3 -m pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          for f in sorted(glob.glob('prints/360x640-*.png')):
+              buf = io.BytesIO()
+              Image.open(f).convert('RGB').save(buf, 'JPEG', quality=60)
+              print('PRINT_INICIO', os.path.basename(f)[:-4])
+              print(base64.b64encode(buf.getvalue()).decode())
+              print('PRINT_FIM')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prints
+          path: prints

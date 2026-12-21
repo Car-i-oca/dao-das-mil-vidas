@@ -33,7 +33,7 @@ export const EVENTOS_VENTO_CIDADE: Evento[] = [
           reputacao(s, 'estepe', -2);
           ferir(s, 3);
           passar(s, 2);
-          return 'Os corvos levam você a uma carcaça de cavalo, e depois a nada. Você volta com sede, o rosto queimado e a vergonha de quem foi escolhido e voltou de mãos vazias. Duas semanas perdidas.';
+          return 'Os corvos levam você a uma carcaça de cavalo, e depois a nada. Você volta com sede, o rosto queimado e a vergonha de receber a escolha e voltar de mãos vazias. Duas semanas perdidas.';
         },
       },
       {
@@ -121,7 +121,7 @@ export const EVENTOS_VENTO_CIDADE: Evento[] = [
           atributo(s, 'presenca', 1);
           afeicao(s, 'khan', -1);
           s.agenda.push({ ano: ano(s) + 1, id: 'estepe-a-ultima-carga' });
-          return 'O khan olha você por muito tempo. "Pelo menos um tem a coragem de pedir", ele diz. Depois, devagar: "Peça ao vento, rapaz. Ele sempre foi surdo."';
+          return 'O khan olha você por muito tempo. "Pelo menos alguém tem a coragem de pedir", ele diz. Depois, devagar: "Peça ao vento, então. Ele sempre foi surdo."';
         },
       },
       {
@@ -329,7 +329,7 @@ export const EVENTOS_VENTO_CIDADE: Evento[] = [
         efeito(s) {
           s.prata += 30;
           afeicao(s, 'harin', 1);
-          return 'Harin sorri pela primeira vez. "Trinta de prata, por conversar comigo hoje. Se me servir bem, o resto vem com o tempo." O chá esfria enquanto vocês dois trocam preços sem nenhuma pressa.';
+          return 'Harin sorri pela primeira vez. "Trinta de prata, por conversar comigo hoje. Se me servir bem, o resto vem com o tempo." O chá esfria enquanto vocês trocam preços sem nenhuma pressa.';
         },
       },
       {
@@ -403,7 +403,7 @@ export const EVENTOS_VENTO_CIDADE: Evento[] = [
           reputacao(s, 'yeonseong', 4);
           marcar(s, 'salvou-do-incendio');
           s.agenda.push({ ano: ano(s) + 3, id: 'yeonseong-a-divida-do-armazem' });
-          return 'A escada cede no meio da subida e você cai de costas, queimado. Mesmo assim, a menina chega nos braços de um carregador que viu você insistir. Você passa uma semana de cama.';
+          return 'A escada cede no meio da subida e você cai de costas, com queimaduras. Mesmo assim, a menina chega nos braços de um carregador que viu você insistir. Você passa uma semana de cama.';
         },
       },
       {
