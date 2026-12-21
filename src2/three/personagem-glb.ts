@@ -118,6 +118,53 @@ const CLIPES_ADULTO: Record<Acao, { nome: string; laco: boolean }> = {
 };
 RECEITAS.adulto = { arquivo: '', medida: 'altura', alvo: 2.15, esconder: [], clipes: CLIPES_ADULTO, adulto: true };
 
+/**
+ * Pernas cruzadas para a meditação dos corpos adultos (os pacotes só trazem "sentado na cadeira"):
+ * depois da animação, cada perna é apontada no espaço do mundo, joelho para fora e pé por baixo do
+ * outro joelho, e o corpo desce até o quadril quase tocar o chão.
+ */
+const _a = new THREE.Vector3();
+const _b = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+const _qp = new THREE.Quaternion();
+function apontar(osso: THREE.Object3D, filho: THREE.Object3D, alvo: THREE.Vector3) {
+  osso.updateWorldMatrix(true, true);
+  const origem = osso.getWorldPosition(_a);
+  const atual = filho.getWorldPosition(_b).sub(origem).normalize();
+  const quer = alvo.clone().sub(origem).normalize();
+  _q.setFromUnitVectors(atual, quer);
+  const mundo = osso.getWorldQuaternion(new THREE.Quaternion()).premultiply(_q);
+  osso.parent!.getWorldQuaternion(_qp);
+  osso.quaternion.copy(_qp.invert().multiply(mundo));
+  osso.updateWorldMatrix(false, true);
+}
+function cruzarPernas(modelo: THREE.Object3D, raiz: THREE.Object3D, alturaChao: number, altura: number): number {
+  const pelvis = modelo.getObjectByName('pelvis');
+  if (!pelvis) return 0;
+  // desce o modelo até o quadril ficar a ~10% da altura do chão (no espaço do pai do modelo)
+  raiz.updateWorldMatrix(true, true);
+  const quadril = pelvis.getWorldPosition(new THREE.Vector3());
+  const paiInv = raiz.parent ? raiz.parent.matrixWorld.clone().invert() : new THREE.Matrix4();
+  const quadrilPai = quadril.clone().applyMatrix4(paiInv);
+  const descer = quadrilPai.y - (alturaChao + altura * 0.1);
+  raiz.position.y -= descer;
+  raiz.updateWorldMatrix(false, true);
+  const pai = raiz.parent ?? raiz;
+  const ponto = (x: number, y: number, z: number) => new THREE.Vector3(x * altura, alturaChao + y * altura, z * altura).applyMatrix4(pai.matrixWorld);
+  const centro = pelvis.getWorldPosition(new THREE.Vector3()).applyMatrix4(paiInv);
+  for (const [lado, s] of [['l', 1], ['r', -1]] as const) {
+    const coxa = modelo.getObjectByName(`thigh_${lado}`);
+    const canela = modelo.getObjectByName(`calf_${lado}`);
+    const pe = modelo.getObjectByName(`foot_${lado}`);
+    if (!coxa || !canela || !pe) continue;
+    // o lado "l" do esqueleto fica em +x no espaço do modelo
+    const lx = Math.sign(coxa.getWorldPosition(new THREE.Vector3()).applyMatrix4(paiInv).x - centro.x) || s;
+    apontar(coxa, canela, ponto(centro.x / altura + lx * 0.2, 0.035, centro.z / altura + 0.1));
+    apontar(canela, pe, ponto(centro.x / altura - lx * 0.07, 0.03, centro.z / altura + 0.13));
+  }
+  return descer;
+}
+
 const DURACAO_PADRAO = 0.6;
 
 /** Sombra de dois tons, dura, como a retícula chapada dos manhwa de murim. */
@@ -129,6 +176,16 @@ function rampaManhwa(): THREE.DataTexture {
   rampa2.magFilter = THREE.NearestFilter;
   rampa2.needsUpdate = true;
   return rampa2;
+}
+/** Sombra de três tons e mais clara para os corpos adultos: rosto com relevo não fica manchado. */
+let rampa3: THREE.DataTexture | null = null;
+function rampaPele(): THREE.DataTexture {
+  if (rampa3) return rampa3;
+  rampa3 = new THREE.DataTexture(new Uint8Array([168, 168, 168, 255, 214, 214, 214, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+  rampa3.minFilter = THREE.NearestFilter;
+  rampa3.magFilter = THREE.NearestFilter;
+  rampa3.needsUpdate = true;
+  return rampa3;
 }
 /** Quanto a cabeça encolhe no traço de manhwa (menos cabeção, mais proporção de gente). */
 const CABECA_MANHWA = 0.66;
@@ -238,6 +295,8 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
   let ossoCabeca: THREE.Object3D | null = null;
   let rabo: THREE.Object3D | null = null;
   let tempo = 0;
+  let modeloAdulto: THREE.Object3D | null = null;
+  let baseY = 0;
 
   const tocar = (nova: Acao, duracao?: number) => {
     acao = nova;
@@ -280,8 +339,15 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
       let cor = receita.medida === 'maior' ? velho.color.clone().lerp(new THREE.Color(a.roupa), 0.6) : velho.color;
       // cabelo dos corpos adultos: a textura dá os fios, a cor vem da aparência
       if (receita.adulto && /^MI_Hair/.test(velho.name)) cor = new THREE.Color(a.cabelo).offsetHSL(0, 0, 0.12);
-      malha.material = new THREE.MeshToonMaterial({ map: velho.map ?? null, color: cor, gradientMap: rampa, vertexColors: !!malha.geometry.attributes.color });
-      materiais.push(malha.material as THREE.MeshToonMaterial);
+      malha.material = new THREE.MeshToonMaterial({ map: velho.map ?? null, color: cor, gradientMap: receita.adulto ? rampaPele() : rampa, vertexColors: !!malha.geometry.attributes.color });
+      if (receita.adulto && velho.name === 'MI_Eyes') malha.material = new THREE.MeshBasicMaterial({ map: velho.map ?? null }) as unknown as THREE.MeshToonMaterial;
+      // roupa e cabelo por cima da pele: o corpo inteiro fica por baixo e não pode vazar nas dobras
+      if (receita.adulto && !/^MI_(Superhero|Eyes)/.test(velho.name)) {
+        malha.material.polygonOffset = true;
+        malha.material.polygonOffsetFactor = -2;
+        malha.material.polygonOffsetUnits = -6;
+      }
+      if ((malha.material as THREE.MeshToonMaterial).isMeshToonMaterial) materiais.push(malha.material as THREE.MeshToonMaterial);
       const miudo = receita.adulto && /^MI_(Eyes|Hair_1)$/.test(velho.name); // olhos e sobrancelhas: sem contorno
       if (malha.isSkinnedMesh && o.visible && !miudo) {
         const esp = { value: 0.018 };
@@ -306,11 +372,15 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
       malha.geometry.computeBoundingBox();
       const g = malha.geometry.boundingBox!;
       const geo = Math.max(g.max.x - g.min.x, g.max.y - g.min.y, g.max.z - g.min.z, 1e-6);
-      esp.value = ((manhwa ? 0.03 : 0.02) * geo) / Math.max(1e-6, dimMax * k);
+      esp.value = ((receita.adulto ? 0.008 : manhwa ? 0.03 : 0.02) * geo) / Math.max(1e-6, dimMax * k);
           }
     modelo.position.y -= caixa.min.y * k;
     modelo.position.x -= ((caixa.min.x + caixa.max.x) / 2) * k;
     modelo.position.z -= ((caixa.min.z + caixa.max.z) / 2) * k;
+    if (receita.adulto) {
+      modeloAdulto = modelo;
+      baseY = modelo.position.y;
+    }
     if (manhwa && !receita.adulto) {
       ossoCabeca = modelo.getObjectByName('head') ?? null;
       let cabecaMalha: THREE.Mesh | null = null;
@@ -344,6 +414,10 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
     atualizar(dt) {
       mixer?.update(dt);
       tempo += dt;
+      if (modeloAdulto) {
+        modeloAdulto.position.y = baseY;
+        if (acao === 'meditar' && atual?.getClip().name.includes('Sitting')) cruzarPernas(modeloAdulto, modeloAdulto, 0, receita.alvo * a.escala);
+      }
       if (ossoCabeca) ossoCabeca.scale.setScalar(CABECA_MANHWA);
       if (rabo) rabo.rotation.z = Math.sin(tempo * 1.7) * 0.08;
       if (clarao > 0) {
