@@ -48,7 +48,7 @@ O APK inclui o AndroidX e o Capacitor Android (Apache-2.0 e MIT). Nenhum outro c
 - A interface usa fontes de sistema (sem arquivos de fonte de terceiros).
 - Ícones do app e telas de abertura: gerados por `scripts/gen-icons.mjs` (originais).
 - Cenários e partículas: gerados por código em `src2/three/` (originais). Música e efeitos: sintetizados em `src2/audio/som.ts` (originais).
-- Pacotes de arte prontos: nenhum até agora. Quando entrar algum (somente CC0 ou licença livre para uso comercial), ele entra na tabela da 2.0 acima, com fonte e link da licença.
+- Pacotes 3D guardados em `assets/packs/` (ainda fora do jogo): Universal Base Characters, Modular Character Outfits - Fantasy, Universal Animation Library 1 e 2, Fantasy Props, Medieval Village e Stylized Nature MegaKit, de Quaternius (https://quaternius.com), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Detalhes em `assets/packs/README.md`.
 
 ## Mundo antigo
 A 1.x (Jianghu), com a faixa `murim-wuxia.ogg` e a arte gerada em `src/ui/art/`, ficou fora da árvore principal; está só na branch `arquivo/v1` e na tag `v1-final`.

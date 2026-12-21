@@ -107,3 +107,7 @@
 - **Feito:** das 78 marcas que o jogo gravava e nenhum evento lia, 9 agora são lidas por eventos novos em `src2/data/eventos-ecos.ts` (Muralha jurada e recusada, a grande tigela e a traição ao Culto, a velha da feira, o arroz do inverno saqueado, a revanche de Eun-ho, o que Pyo vendeu, as cinzas do Tratado). Cada opção muda o estado e o teste que percorre todas as opções cobre os novos. **Texto novo para o Andre revisar.**
 - **Faltou:** ~65 marcas ainda sem leitura (lista em `PLANO.md`).
 - **Build:** `test2` 48 OK · `build` OK · estratégico 200 vidas OK (ritmo e combate iguais).
+
+## 2026-12-21 — Pacotes 3D em assets/packs
+- **Feito:** 7 pacotes CC0 da Quaternius (corpos adultos, cabelos, roupas, animações, objetos, vila e natureza) na branch `assets/packs-adultos`; licenças registradas.
+- **Faltou:** usar no jogo.
