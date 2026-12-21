@@ -72,6 +72,7 @@ export function mostrarMock(ctx: Ctx, app: HTMLElement, qual: string): void {
   palco?.definirJogador('lamina', 2, 0x9fe6a0);
   palco?.definirModo(qual === 'personagem' ? 'cultivo' : 'jogo');
   if (qual === 'personagem') palco?.dePe();
+  (window as unknown as { depurar?: () => string }).depurar = () => palco?.depurar() ?? 'sem palco';
   app.innerHTML = qual === 'evento' ? evento(0) : qual === 'evento-opcoes' ? evento(1) : qual === 'personagem' ? personagem() : jornada();
 }
 

@@ -57,6 +57,7 @@ const verificar = () => {
       await p.goto(`${base}/index.html?mock=${m}`);
       await p.waitForTimeout(3500);
       await shot(`00-mock-${m}`);
+      if (m === 'personagem') console.log('DEPURAR', w, await p.evaluate(() => window.depurar && window.depurar()));
     }
     await p.goto(`${base}/index.html`);
     await p.waitForTimeout(2000);

@@ -32,6 +32,7 @@ export interface Palco {
   encenar(acao: 'treinar' | 'meditar' | 'andar' | 'estudar'): void;
   /** Protótipo: deixa o personagem de pé, parado, para ser visto de corpo inteiro. */
   dePe(): void;
+  depurar(): string;
   arenaIniciar(inimigo: Aparencia): void;
   arenaTurno(golpes: GolpeVisual[], cor: number): number;
   arenaFim(vencedor: 'jogador' | 'inimigo' | 'fuga'): void;
@@ -508,6 +509,11 @@ export function criarPalco(alvo: HTMLElement): Palco {
     },
     dePe() {
       jogador.fazer('parado');
+    },
+    depurar() {
+      const osso = jogador.grupo.getObjectByName('head');
+      const caixa = new THREE.Box3().setFromObject(jogador.grupo, true);
+      return JSON.stringify({ osso: osso ? [osso.type, osso.scale.toArray()] : null, corpo: caixa.getSize(new THREE.Vector3()).toArray() });
     },
     encenar(acao) {
       if (modo === 'arena') return;
