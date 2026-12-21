@@ -153,11 +153,11 @@ function humanoManhwa(a: Aparencia) {
   const branco = new THREE.MeshBasicMaterial({ color: 0xffffff });
   for (const lado of [-1, 1]) {
     const olho = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.024, 0.01), tinta);
-    pos(olho, lado * 0.05, 0.0, 0.128, 0, 0, lado * -0.18);
+    pos(olho, lado * 0.05, 0.0, 0.141, 0, 0, lado * -0.18);
     const brilho = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.012), branco);
-    pos(brilho, lado * 0.05 + 0.01, 0.004, 0.133);
+    pos(brilho, lado * 0.05 + 0.01, 0.004, 0.147);
     const sobrancelha = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.011, 0.01), tinta);
-    pos(sobrancelha, lado * 0.052, 0.045, 0.126, 0, 0, lado * -0.32);
+    pos(sobrancelha, lado * 0.052, 0.045, 0.138, 0, 0, lado * -0.32);
     cabeca.add(olho, brilho, sobrancelha);
   }
   // Cabelo: calota, franja em mechas pontudas, duas mechas longas emoldurando o rosto e rabo alto com fita.
