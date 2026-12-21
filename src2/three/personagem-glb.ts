@@ -362,6 +362,8 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
       let cor = receita.medida === 'maior' ? velho.color.clone().lerp(new THREE.Color(a.roupa), 0.6) : velho.color;
       // cabelo dos corpos adultos: a textura dá os fios, a cor vem da aparência
       if (receita.adulto && /^MI_Hair/.test(velho.name)) cor = new THREE.Color(a.cabelo).offsetHSL(0, 0, 0.12);
+      // roupa dos corpos adultos puxa para a cor do caminho (e não se confunde com a pele)
+      if (receita.adulto && /^MI_(Peasant|Ranger)/.test(velho.name)) cor = new THREE.Color(0xffffff).lerp(new THREE.Color(a.roupa), 0.5);
       malha.material = new THREE.MeshToonMaterial({ map: velho.map ?? null, color: cor, gradientMap: receita.adulto ? rampaPele() : rampa, vertexColors: !!malha.geometry.attributes.color });
       if (receita.adulto && velho.name === 'MI_Eyes') malha.material = new THREE.MeshBasicMaterial({ map: velho.map ?? null }) as unknown as THREE.MeshToonMaterial;
       // roupa e cabelo por cima da pele: o corpo inteiro fica por baixo e não pode vazar nas dobras
