@@ -65,6 +65,11 @@ document.addEventListener('click', (e) => {
 import('./three/palco')
   .then(({ criarPalco }) => {
     ctx.palco = criarPalco(document.getElementById('palco')!);
+    const mock = /[?&]mock=([a-z-]+)/.exec(location.search)?.[1];
+    if (mock) {
+      void import('./ui/mock').then(({ mostrarMock }) => mostrarMock(ctx, app, mock));
+      return;
+    }
     render();
   })
   .catch(() => {

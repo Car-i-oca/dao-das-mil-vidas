@@ -10,6 +10,8 @@ export interface Aparencia {
   escala: number;
   /** Modelo 3D do pacote KayKit (opcional); sem ele, o personagem procedural. */
   modelo?: string;
+  /** Traço de manhwa (personagem procedural alongado); por enquanto só no protótipo. */
+  estilo?: 'manhwa';
 }
 
 /** Modelo 3D (pacote KayKit) de cada caminho. */
@@ -17,7 +19,7 @@ const MODELO_DA_TRILHA: Record<string, string> = { lamina: 'cavaleiro', punho: '
 
 /** Aparência a partir da trilha (cores e arma de cada caminho). */
 export function aparenciaDaTrilha(trilha: string, cabelo = 0x15121a): Aparencia {
-  const base = { cabelo, pele: 0xf1c9a5, besta: false, escala: 1, modelo: MODELO_DA_TRILHA[trilha] ?? 'ladino' };
+  const base = { cabelo, pele: 0xf1c9a5, besta: false, escala: 1, modelo: MODELO_DA_TRILHA[trilha] ?? 'ladino', estilo: 'manhwa' as const };
   switch (trilha) {
     case 'lamina':
       return { ...base, roupa: 0x9aa0ab, faixa: 0x3a5f8f, arma: 'espada' };

@@ -107,6 +107,139 @@ function humano(a: Aparencia) {
   return { raiz, quadril, tronco, cabeca, bE, bD, pE, pD };
 }
 
+/**
+ * Humano no traço de manhwa de murim: corpo alongado (cerca de seis cabeças e meia), olhos finos e
+ * afiados, franja em mechas, rabo de cavalo alto com fita, túnica longa de gola cruzada, mangas largas,
+ * faixa com pontas soltas e espada reta com borla. Mesmas juntas do humano antigo, então as animações
+ * servem para os dois.
+ */
+function humanoManhwa(a: Aparencia) {
+  const raiz = new THREE.Group();
+  const pos = (g: THREE.Object3D, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => {
+    g.position.set(x, y, z);
+    g.rotation.set(rx, ry, rz);
+    return g;
+  };
+  const quadril = junta(raiz, 0, 0.95, 0);
+  const tronco = junta(quadril, 0, 0.04, 0);
+  // Tronco: túnica de ombros largos e cintura fina, achatada de frente.
+  const peito = peca(tronco, new THREE.CylinderGeometry(0.21, 0.15, 0.52, 14), a.roupa, 0.27, 1.05);
+  peito.scale.set(1, 1, 0.72);
+  // Gola cruzada: a túnica de baixo, clara, aparece em V no peito.
+  for (const lado of [-1, 1]) {
+    const gola = peca(tronco, new THREE.BoxGeometry(0.035, 0.3, 0.02), 0xf1ece2, 0, 1.12);
+    pos(gola, lado * 0.045, 0.41, 0.135, -0.18, 0, lado * 0.42);
+  }
+  // Faixa da cintura, com duas pontas soltas do lado.
+  const faixa = peca(tronco, new THREE.CylinderGeometry(0.162, 0.162, 0.09, 14), a.faixa, 0.03, 1.05);
+  faixa.scale.set(1, 1, 0.78);
+  for (const [dx, comp] of [[0.03, 0.34], [0.07, 0.28]] as const) {
+    const ponta = peca(tronco, new THREE.BoxGeometry(0.05, comp, 0.015), a.faixa, 0, 1.1);
+    pos(ponta, 0.15 + dx * 0.2, -comp / 2, 0.06 + dx, 0, 0, 0.12);
+  }
+  // Saia longa da túnica até a canela, aberta embaixo.
+  const saia = peca(quadril, new THREE.CylinderGeometry(0.16, 0.33, 0.74, 16), a.roupa, -0.36, 1.04);
+  saia.scale.set(1, 1, 0.8);
+  const pescoco = junta(tronco, 0, 0.55, 0);
+  peca(pescoco, new THREE.CylinderGeometry(0.045, 0.05, 0.1, 8), a.pele, 0.03);
+  const cabeca = junta(pescoco, 0, 0.17, 0);
+  const rosto = peca(cabeca, new THREE.SphereGeometry(0.135, 16, 12), a.pele, 0, 1.05);
+  rosto.scale.set(0.92, 1.12, 0.98);
+  // Queixo fino: um cone curto deixa o rosto em V, como nos quadrinhos.
+  const queixo = peca(cabeca, new THREE.ConeGeometry(0.085, 0.09, 12), a.pele, -0.12, 1.0);
+  queixo.rotation.x = Math.PI;
+  // Olhos finos e afiados, com um ponto de brilho; sobrancelhas em diagonal.
+  const tinta = new THREE.MeshBasicMaterial({ color: 0x15121a });
+  const branco = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  for (const lado of [-1, 1]) {
+    const olho = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.02, 0.01), tinta);
+    pos(olho, lado * 0.05, 0.0, 0.128, 0, 0, lado * -0.18);
+    const brilho = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.012), branco);
+    pos(brilho, lado * 0.05 + 0.01, 0.004, 0.133);
+    const sobrancelha = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.011, 0.01), tinta);
+    pos(sobrancelha, lado * 0.052, 0.045, 0.126, 0, 0, lado * -0.32);
+    cabeca.add(olho, brilho, sobrancelha);
+  }
+  // Cabelo: calota, franja em mechas pontudas, duas mechas longas emoldurando o rosto e rabo alto com fita.
+  const calota = peca(cabeca, new THREE.SphereGeometry(0.152, 16, 10, 0, Math.PI * 2, 0, Math.PI / 1.75), a.cabelo, 0.025, 1.05);
+  calota.scale.set(1, 1.05, 1.04);
+  const franja: [number, number, number, number][] = [[-0.09, 0.2, 0.35, 0.16], [-0.04, 0.22, 0.12, 0.18], [0.02, 0.21, -0.1, 0.17], [0.07, 0.19, -0.3, 0.15], [0.11, 0.16, -0.5, 0.13]];
+  for (const [x, comp, rz, y] of franja) {
+    const m = peca(cabeca, new THREE.ConeGeometry(0.035, comp, 5), a.cabelo, 0, 1.08);
+    pos(m, x, y - comp / 2 + 0.02, 0.118, 0.32, 0, rz);
+    m.rotation.x = Math.PI + 0.32;
+  }
+  for (const lado of [-1, 1]) {
+    const mecha = peca(cabeca, new THREE.ConeGeometry(0.035, 0.36, 5), a.cabelo, 0, 1.08);
+    pos(mecha, lado * 0.125, -0.08, 0.05, Math.PI - 0.08, 0, lado * -0.12);
+  }
+  const coque = peca(cabeca, new THREE.SphereGeometry(0.06, 10, 8), a.cabelo, 0, 1.08);
+  pos(coque, 0, 0.13, -0.09);
+  const fita = peca(cabeca, new THREE.TorusGeometry(0.05, 0.016, 6, 12), a.faixa, 0, 1.1);
+  pos(fita, 0, 0.12, -0.12, 0.9, 0, 0);
+  let rabo: THREE.Object3D = junta(cabeca, 0, 0.13, -0.13);
+  rabo.rotation.x = 0.55;
+  for (const [r, comp] of [[0.055, 0.26], [0.045, 0.26], [0.032, 0.24]] as const) {
+    const seg = peca(rabo, new THREE.ConeGeometry(r, comp, 7), a.cabelo, 0, 1.08);
+    seg.rotation.x = Math.PI;
+    seg.position.y = -comp / 2;
+    const prox = junta(rabo, 0, -comp * 0.92, 0);
+    prox.rotation.x = 0.25;
+    rabo = prox;
+  }
+  // Braços com mangas que alargam no punho.
+  const membro = (x: number, lado: 1 | -1) => {
+    const ombro = junta(tronco, x, 0.47, 0);
+    peca(ombro, new THREE.SphereGeometry(0.07, 10, 8), a.roupa, 0, 1.06);
+    peca(ombro, new THREE.CylinderGeometry(0.06, 0.055, 0.3, 10), a.roupa, -0.15, 1.06);
+    const cotovelo = junta(ombro, 0, -0.3, 0);
+    peca(cotovelo, new THREE.CylinderGeometry(0.06, 0.115, 0.3, 12), a.roupa, -0.15, 1.05);
+    const mao = junta(cotovelo, 0, -0.33, 0);
+    peca(mao, new THREE.SphereGeometry(0.045, 8, 6), a.pele, 0.0, 1.08);
+    if (a.arma === 'punho') peca(mao, new THREE.CylinderGeometry(0.05, 0.05, 0.06, 8), 0xf1ece2, 0.05, 1.08);
+    ombro.rotation.z = 0.1 * lado;
+    return { ombro, cotovelo, mao };
+  };
+  const bE = membro(-0.25, 1);
+  const bD = membro(0.25, -1);
+  // Pernas longas, calça escura e botas de cano alto.
+  const perna = (x: number) => {
+    const coxa = junta(quadril, x, -0.06, 0);
+    peca(coxa, new THREE.CylinderGeometry(0.08, 0.065, 0.46, 10), 0x2a2430, -0.23);
+    const joelho = junta(coxa, 0, -0.46, 0);
+    peca(joelho, new THREE.CylinderGeometry(0.068, 0.058, 0.4, 10), 0x2a2430, -0.2);
+    const bota = peca(joelho, new THREE.CylinderGeometry(0.066, 0.07, 0.2, 10), 0x3a2a20, -0.3, 1.06);
+    bota.scale.set(1, 1, 1.05);
+    const pe = peca(joelho, new THREE.BoxGeometry(0.1, 0.06, 0.2), 0x3a2a20, -0.41);
+    pe.position.z = 0.04;
+    return { coxa, joelho };
+  };
+  const pE = perna(-0.09);
+  const pD = perna(0.09);
+  // Armas: espada reta com borla vermelha, lança, agulhas.
+  if (a.arma === 'espada') {
+    const lamina = peca(bD.mao, new THREE.BoxGeometry(0.032, 0.92, 0.01), 0xe8eef4, -0.52, 1.1);
+    lamina.rotation.x = Math.PI;
+    peca(bD.mao, new THREE.BoxGeometry(0.13, 0.025, 0.04), 0xc9a227, -0.04);
+    peca(bD.mao, new THREE.CylinderGeometry(0.018, 0.018, 0.16, 6), 0x3a2a20, 0.06);
+    const borla = peca(bD.mao, new THREE.ConeGeometry(0.03, 0.14, 6), 0xb3262e, 0.2);
+    borla.rotation.x = Math.PI;
+  } else if (a.arma === 'lanca') {
+    const haste = peca(bD.mao, new THREE.CylinderGeometry(0.02, 0.02, 2.1, 6), 0x6b4a2a, 0, 1.15);
+    haste.rotation.x = Math.PI / 2;
+    const ponta = peca(bD.mao, new THREE.ConeGeometry(0.05, 0.24, 6), 0xe8eef4, 0, 1.1);
+    pos(ponta, 0, 0, 1.15, Math.PI / 2, 0, 0);
+    const borla = peca(bD.mao, new THREE.ConeGeometry(0.04, 0.12, 6), 0xb3262e, 0, 1.1);
+    pos(borla, 0, -0.06, 0.98, Math.PI, 0, 0);
+  } else if (a.arma === 'agulhas') {
+    for (let i = 0; i < 3; i++) {
+      const ag = peca(bD.mao, new THREE.CylinderGeometry(0.006, 0.006, 0.22, 3), 0xc77dff, 0, 1.3);
+      pos(ag, -0.03 + i * 0.03, 0, 0.09, Math.PI / 2, 0, 0);
+    }
+  }
+  return { raiz, quadril, tronco, cabeca, bE, bD, pE, pD };
+}
+
 /** Besta da Fenda: quadrúpede de escamas com olhos acesos. */
 function besta(a: Aparencia) {
   const raiz = new THREE.Group();
@@ -144,7 +277,7 @@ function besta(a: Aparencia) {
 /** Visual novo (KayKit) por padrão; o parâmetro visual=proc na URL volta aos personagens procedurais. */
 const VISUAL_PROC = typeof location !== 'undefined' && /[?&]visual=proc/.test(location.search);
 export function criarPersonagem(a: Aparencia): Personagem {
-  if (a.modelo && !VISUAL_PROC) return criarPersonagemGlb(a.modelo, a);
+  if (a.modelo && !VISUAL_PROC && a.estilo !== 'manhwa') return criarPersonagemGlb(a.modelo, a);
   return criarPersonagemProcedural(a);
 }
 
@@ -155,7 +288,7 @@ function criarPersonagemProcedural(a: Aparencia): Personagem {
   let t = 0;
   let dur = 0;
   let relogio = 0;
-  const h = a.besta ? null : humano(a);
+  const h = a.besta ? null : a.estilo === 'manhwa' ? humanoManhwa(a) : humano(a);
   const b = a.besta ? besta(a) : null;
   const raiz = (h ?? b)!.raiz;
   grupo.add(raiz);

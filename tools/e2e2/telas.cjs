@@ -52,6 +52,12 @@ const verificar = () => {
       await p.click('[data-acao="continuar"]');
       await p.waitForTimeout(600);
     };
+    // protótipo: telas sem rolagem e personagem no traço de manhwa
+    for (const m of ['jornada', 'evento', 'evento-opcoes', 'personagem']) {
+      await p.goto(`${base}/index.html?mock=${m}`);
+      await p.waitForTimeout(3500);
+      await shot(`00-mock-${m}`);
+    }
     await p.goto(`${base}/index.html`);
     await p.waitForTimeout(2000);
     await shot('01-titulo');
