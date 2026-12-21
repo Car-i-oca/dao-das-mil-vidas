@@ -10,7 +10,7 @@ export interface Aparencia {
   escala: number;
   /** Modelo 3D do pacote KayKit (opcional); sem ele, o personagem procedural. */
   modelo?: string;
-  /** Traço de manhwa (personagem procedural alongado); por enquanto só no protótipo. */
+  /** Traço de manhwa: o mesmo modelo, com cabeça menor, rabo de cavalo, sombra de dois tons e contorno mais grosso. */
   estilo?: 'manhwa';
 }
 
