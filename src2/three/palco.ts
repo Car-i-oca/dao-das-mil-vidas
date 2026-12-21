@@ -30,6 +30,8 @@ export interface Palco {
   romper(sucesso: boolean, cor: number): void;
   /** Pequena encenação da ação da Jornada (treinar, meditar, andar). */
   encenar(acao: 'treinar' | 'meditar' | 'andar' | 'estudar'): void;
+  /** Protótipo: deixa o personagem de pé, parado, para ser visto de corpo inteiro. */
+  dePe(): void;
   arenaIniciar(inimigo: Aparencia): void;
   arenaTurno(golpes: GolpeVisual[], cor: number): number;
   arenaFim(vencedor: 'jogador' | 'inimigo' | 'fuga'): void;
@@ -380,7 +382,7 @@ export function criarPalco(alvo: HTMLElement): Palco {
         const ang = janela ? jogador.grupo.rotation.y + 0.42 + Math.sin(t * 0.15) * 0.2 : 0.9 + Math.sin(t * 0.15) * 0.25;
         const d = janela ? 3.6 : 5;
         camPos.set(g.x + Math.sin(ang) * d, g.y + (janela ? 1.7 : 2.4), g.z + Math.cos(ang) * d);
-        camAlvo.set(g.x, g.y + (janela ? 0.8 : 1), g.z);
+        camAlvo.set(g.x, g.y + (janela ? (jogador.acao === 'meditar' ? 0.8 : 1.05) : 1), g.z);
       }
     } else {
       const y = alturaTerreno(8, 5);
@@ -503,6 +505,9 @@ export function criarPalco(alvo: HTMLElement): Palco {
         if (sucesso) pausaImpacto = 0.12;
         if (!sucesso) jogador.fazer('dano');
       });
+    },
+    dePe() {
+      jogador.fazer('parado');
     },
     encenar(acao) {
       if (modo === 'arena') return;

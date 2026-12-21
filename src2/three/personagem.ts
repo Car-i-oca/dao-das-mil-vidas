@@ -152,7 +152,7 @@ function humanoManhwa(a: Aparencia) {
   const tinta = new THREE.MeshBasicMaterial({ color: 0x15121a });
   const branco = new THREE.MeshBasicMaterial({ color: 0xffffff });
   for (const lado of [-1, 1]) {
-    const olho = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.02, 0.01), tinta);
+    const olho = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.024, 0.01), tinta);
     pos(olho, lado * 0.05, 0.0, 0.128, 0, 0, lado * -0.18);
     const brilho = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.012), branco);
     pos(brilho, lado * 0.05 + 0.01, 0.004, 0.133);

@@ -71,6 +71,7 @@ export function mostrarMock(ctx: Ctx, app: HTMLElement, qual: string): void {
   palco?.definirRegiao(REGIOES.ohak, 'Primavera');
   palco?.definirJogador('lamina', 2, 0x9fe6a0);
   palco?.definirModo(qual === 'personagem' ? 'cultivo' : 'jogo');
+  if (qual === 'personagem') palco?.dePe();
   app.innerHTML = qual === 'evento' ? evento(0) : qual === 'evento-opcoes' ? evento(1) : qual === 'personagem' ? personagem() : jornada();
 }
 
@@ -85,11 +86,13 @@ const CSS = `
 .mock-agora b { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--sangue); }
 .mock-agora p { margin: 2px 0 0; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .mock-agora .mais { color: var(--sangue); font-weight: 700; }
-.mock-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.mock-acao { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 62px; padding: 4px 2px; background: var(--papel) var(--grao); border: 3px solid var(--tinta); box-shadow: 3px 3px 0 var(--tinta); font-weight: 700; font-size: 13px; color: var(--texto); }
+.mock-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.mock-acao { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 62px; padding: 4px 2px; background: var(--papel) var(--grao); border: 3px solid var(--tinta); box-shadow: 3px 3px 0 var(--tinta); font-weight: 700; font-size: 13px; color: var(--texto); min-width: 0; }
+.mock-acao span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 340px) { .mock-acao { font-size: 11.5px; } }
 .mock-acao .ic { width: 22px; height: 22px; }
 .mock-acao small { font-size: 10px; font-weight: 600; opacity: .7; }
-.mock-extras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mock-extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .mock-extras button { min-height: 36px; background: var(--tinta); color: var(--papel); border: 2px solid var(--papel); font-weight: 700; font-size: 13px; }
 .mock-extras .aceso { background: var(--qi); color: var(--tinta); border-color: var(--tinta); }
 .evento-tela .mock-baixo { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
