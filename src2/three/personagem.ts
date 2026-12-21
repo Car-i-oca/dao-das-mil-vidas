@@ -128,7 +128,7 @@ function humanoManhwa(a: Aparencia) {
   // Gola cruzada: a túnica de baixo, clara, aparece em V no peito.
   for (const lado of [-1, 1]) {
     const gola = peca(tronco, new THREE.BoxGeometry(0.035, 0.3, 0.02), 0xf1ece2, 0, 1.12);
-    pos(gola, lado * 0.045, 0.41, 0.135, -0.18, 0, lado * 0.42);
+    pos(gola, lado * 0.05, 0.4, 0.13, -0.15, 0, -lado * 0.38);
   }
   // Faixa da cintura, com duas pontas soltas do lado.
   const faixa = peca(tronco, new THREE.CylinderGeometry(0.162, 0.162, 0.09, 14), a.faixa, 0.03, 1.05);
@@ -163,7 +163,7 @@ function humanoManhwa(a: Aparencia) {
   // Cabelo: calota, franja em mechas pontudas, duas mechas longas emoldurando o rosto e rabo alto com fita.
   const calota = peca(cabeca, new THREE.SphereGeometry(0.152, 16, 10, 0, Math.PI * 2, 0, Math.PI / 1.75), a.cabelo, 0.025, 1.05);
   calota.scale.set(1, 1.05, 1.04);
-  const franja: [number, number, number, number][] = [[-0.09, 0.2, 0.35, 0.16], [-0.04, 0.22, 0.12, 0.18], [0.02, 0.21, -0.1, 0.17], [0.07, 0.19, -0.3, 0.15], [0.11, 0.16, -0.5, 0.13]];
+  const franja: [number, number, number, number][] = [[-0.1, 0.13, 0.4, 0.19], [-0.05, 0.15, 0.15, 0.21], [0.01, 0.14, -0.08, 0.21], [0.06, 0.13, -0.3, 0.2], [0.1, 0.12, -0.5, 0.18]];
   for (const [x, comp, rz, y] of franja) {
     const m = peca(cabeca, new THREE.ConeGeometry(0.035, comp, 5), a.cabelo, 0, 1.08);
     pos(m, x, y - comp / 2 + 0.02, 0.118, 0.32, 0, rz);
