@@ -3,6 +3,7 @@
  * Abre com index.html?mock=jornada | evento | evento-opcoes | personagem. Não mexe em save nenhum.
  */
 import { REGIOES } from '../data/regioes';
+import { aparenciaDaTrilha } from '../data/aparencia';
 import type { Ctx } from './comum';
 
 const ic = (d: string) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -68,12 +69,14 @@ export function mostrarMock(ctx: Ctx, app: HTMLElement, qual: string): void {
   est.textContent = CSS;
   document.head.append(est);
   const palco = ctx.palco;
+  const trilha = new URLSearchParams(location.search).get('trilha') ?? 'lamina';
   palco?.definirRegiao(REGIOES.ohak, 'Primavera');
-  palco?.definirJogador('lamina', 2, 0x9fe6a0);
-  palco?.definirModo(qual === 'personagem' ? 'cultivo' : 'jogo');
+  palco?.definirJogador(trilha, 2, 0x9fe6a0);
+  palco?.definirModo(qual === 'personagem' || qual === 'meditar' ? 'cultivo' : 'jogo');
   if (qual === 'personagem') palco?.dePe();
+  if (qual === 'luta') palco?.arenaIniciar({ ...aparenciaDaTrilha('punho'), adulto: { corpo: 'm', roupa: 'patrulheiro', cabelo: 'raspado', barba: true } });
   (window as unknown as { depurar?: () => string }).depurar = () => palco?.depurar() ?? 'sem palco';
-  app.innerHTML = qual === 'evento' ? evento(0) : qual === 'evento-opcoes' ? evento(1) : qual === 'personagem' ? personagem() : jornada();
+  app.innerHTML = qual === 'evento' ? evento(0) : qual === 'evento-opcoes' ? evento(1) : qual === 'personagem' || qual === 'meditar' || qual === 'luta' ? personagem() : jornada();
 }
 
 const CSS = `

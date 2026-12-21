@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Acao, Aparencia, Personagem } from './personagem';
+import type { Adulto } from '../data/aparencia';
 import { comTinta, rampaToon } from './materiais';
 
 /**
@@ -28,6 +29,39 @@ interface Receita {
   /** Armas e acessórios do arquivo que não devem aparecer (o GLB traz todas as variantes). */
   esconder: string[];
   clipes: Record<Acao, { nome: string; laco: boolean }>;
+  /** Corpo adulto montado por peças (corpo, roupa, cabelo) em vez de um arquivo só. */
+  adulto?: boolean;
+}
+
+/**
+ * Corpos adultos (Quaternius: Universal Base Characters, Modular Character Outfits - Fantasy e
+ * Universal Animation Library 1 e 2, todos CC0). Todas as peças usam o mesmo esqueleto: a roupa e o
+ * cabelo são religados aos ossos do corpo, e as animações valem para qualquer combinação.
+ */
+const ANIMACOES_ADULTO = ['adulto/animacoes-1.glb', 'adulto/animacoes-2.glb'];
+async function montarAdulto(ad: Adulto): Promise<{ scene: THREE.Group; animations: THREE.AnimationClip[] }> {
+  const nomes = [`adulto/corpo-${ad.corpo}.glb`, `adulto/roupa-${ad.roupa}-${ad.corpo}.glb`, `adulto/cabelo-${ad.cabelo}.glb`];
+  if (ad.barba) nomes.push('adulto/barba.glb');
+  const [corpo, ...pecas] = await Promise.all(nomes.map(carregar));
+  const anims = await Promise.all(ANIMACOES_ADULTO.map(carregar));
+  const modelo = SkeletonUtils.clone(corpo.scene) as THREE.Group;
+  const ossos = new Map<string, THREE.Bone>();
+  let pai: THREE.Object3D = modelo;
+  modelo.traverse((o) => {
+    if ((o as THREE.Bone).isBone) ossos.set(o.name, o as THREE.Bone);
+    if ((o as THREE.SkinnedMesh).isSkinnedMesh) pai = o.parent ?? modelo;
+  });
+  for (const p of pecas) {
+    const copia = SkeletonUtils.clone(p.scene);
+    const malhas: THREE.SkinnedMesh[] = [];
+    copia.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) malhas.push(o as THREE.SkinnedMesh); });
+    for (const m of malhas) {
+      const esqueleto = new THREE.Skeleton(m.skeleton.bones.map((b) => ossos.get(b.name) ?? b), m.skeleton.boneInverses);
+      pai.add(m);
+      m.bind(esqueleto, m.bindMatrix);
+    }
+  }
+  return { scene: modelo, animations: anims.flatMap((g) => g.animations) };
 }
 const CLIPES_BASE: Record<Acao, { nome: string; laco: boolean }> = {
   parado: { nome: 'Idle', laco: true },
@@ -75,6 +109,14 @@ export const RECEITAS: Record<string, Receita> = {
   cobra: { arquivo: 'Cobra.glb', medida: 'maior', alvo: 2.6, esconder: [], clipes: CLIPES_COBRA },
   dragao: { arquivo: 'Dragao.glb', medida: 'maior', alvo: 3.4, esconder: [], clipes: CLIPES_DRAGAO },
 };
+
+const CLIPES_ADULTO: Record<Acao, { nome: string; laco: boolean }> = {
+  parado: c('Idle_Loop', true), andar: c('Walk_Loop', true), meditar: c('Sitting_Idle_Loop', true),
+  golpe: c('Punch_Jab'), pesado: c('Punch_Cross'), defesa: c('Sword_Block'), esquiva: c('Roll'),
+  foco: c('Spell_Simple_Enter'), dano: c('Hit_Chest'), rompimento: c('Spell_Simple_Idle_Loop', true),
+  queda: c('Death01'), vitoria: c('Yes'),
+};
+RECEITAS.adulto = { arquivo: '', medida: 'altura', alvo: 2.15, esconder: [], clipes: CLIPES_ADULTO, adulto: true };
 
 const DURACAO_PADRAO = 0.6;
 
@@ -221,23 +263,27 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
     voltarEm = nova === 'queda' || info.laco ? 0 : duraReal + 0.05;
   };
 
-  carregar(receita.arquivo).then((gltf) => {
-    const modelo = SkeletonUtils.clone(gltf.scene) as THREE.Group;
+  const fonte = receita.adulto && a.adulto ? montarAdulto(a.adulto) : carregar(receita.arquivo).then((g) => ({ scene: SkeletonUtils.clone(g.scene) as THREE.Group, animations: g.animations }));
+  fonte.then((gltf) => {
+    const modelo = gltf.scene;
     const rampa = manhwa ? rampaManhwa() : rampaToon();
     const tintas: { malha: THREE.SkinnedMesh; esp: { value: number } }[] = [];
     const nos: THREE.Object3D[] = [];
     modelo.traverse((o) => nos.push(o)); // lista fixa: os contornos criados abaixo não entram na varredura
     nos.forEach((o) => {
       if (receita.esconder.includes(o.name)) o.visible = false;
-      if (manhwa && /_(Helmet|Hat)$/.test(o.name)) o.visible = false;
+      if (manhwa && /_(Helmet|Hat)$|_Head_Hood$/.test(o.name)) o.visible = false;
       const malha = o as THREE.SkinnedMesh;
       if (!malha.isMesh) return;
       const velho = malha.material as THREE.MeshStandardMaterial;
       // as feras ganham a cor do modelo do jogo (lobo roxo, cobra do arrozal...) misturada à cor original
-      const cor = receita.medida === 'maior' ? velho.color.clone().lerp(new THREE.Color(a.roupa), 0.6) : velho.color;
+      let cor = receita.medida === 'maior' ? velho.color.clone().lerp(new THREE.Color(a.roupa), 0.6) : velho.color;
+      // cabelo dos corpos adultos: a textura dá os fios, a cor vem da aparência
+      if (receita.adulto && /^MI_Hair/.test(velho.name)) cor = new THREE.Color(a.cabelo).offsetHSL(0, 0, 0.12);
       malha.material = new THREE.MeshToonMaterial({ map: velho.map ?? null, color: cor, gradientMap: rampa, vertexColors: !!malha.geometry.attributes.color });
       materiais.push(malha.material as THREE.MeshToonMaterial);
-      if (malha.isSkinnedMesh && o.visible) {
+      const miudo = receita.adulto && /^MI_(Eyes|Hair_1)$/.test(velho.name); // olhos e sobrancelhas: sem contorno
+      if (malha.isSkinnedMesh && o.visible && !miudo) {
         const esp = { value: 0.018 };
         const t = new THREE.SkinnedMesh(geometriaSuave(malha.geometry), tintaPele(esp));
         t.position.copy(malha.position);
@@ -265,7 +311,7 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
     modelo.position.y -= caixa.min.y * k;
     modelo.position.x -= ((caixa.min.x + caixa.max.x) / 2) * k;
     modelo.position.z -= ((caixa.min.z + caixa.max.z) / 2) * k;
-    if (manhwa) {
+    if (manhwa && !receita.adulto) {
       ossoCabeca = modelo.getObjectByName('head') ?? null;
       let cabecaMalha: THREE.Mesh | null = null;
       modelo.traverse((o) => { if (!cabecaMalha && (o as THREE.Mesh).isMesh && /_Head$/.test(o.name)) cabecaMalha = o as THREE.Mesh; });
