@@ -88,8 +88,8 @@ function rampaManhwa(): THREE.DataTexture {
   rampa2.needsUpdate = true;
   return rampa2;
 }
-/** Quanto a cabeça encolhe no traço de manhwa (o corpo fica com cerca de seis cabeças em vez de três). */
-const CABECA_MANHWA = 0.74;
+/** Quanto a cabeça encolhe no traço de manhwa (menos cabeção, mais proporção de gente). */
+const CABECA_MANHWA = 0.66;
 
 /**
  * Cabelo de cultivador por cima da cabeça do modelo: calota, coque alto com fita e rabo de cavalo
@@ -265,16 +265,16 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
     modelo.position.y -= caixa.min.y * k;
     modelo.position.x -= ((caixa.min.x + caixa.max.x) / 2) * k;
     modelo.position.z -= ((caixa.min.z + caixa.max.z) / 2) * k;
-    grupo.add(modelo);
     if (manhwa) {
       ossoCabeca = modelo.getObjectByName('head') ?? null;
       let cabecaMalha: THREE.Mesh | null = null;
       modelo.traverse((o) => { if (!cabecaMalha && (o as THREE.Mesh).isMesh && /_Head$/.test(o.name)) cabecaMalha = o as THREE.Mesh; });
       if (ossoCabeca && cabecaMalha) {
-        modelo.updateWorldMatrix(true, true);
+        modelo.updateWorldMatrix(false, true); // ainda fora do grupo: o mundo aqui é o espaço do modelo, de frente para +z
         rabo = cabeloManhwa(cabecaMalha, ossoCabeca, a.cabelo, a.faixa)[0];
       }
     }
+    grupo.add(modelo);
     mixer = new THREE.AnimationMixer(modelo);
     acoes = {};
     (Object.keys(receita.clipes) as Acao[]).forEach((id) => {
