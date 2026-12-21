@@ -113,3 +113,8 @@ Legenda: [x] feito · [~] em andamento · [ ] a fazer
 - [ ] Decidir nomes de origem e títulos com gênero ("Filho dos arrozais", "Órfão dos canais", "O Fundador", "O Anônimo", "Caçador do abismo")
 - [x] Versão única 2.1.0 (2026-12-20, branch `feat/versao-unica`): main, PR #2, PR #3 e o lote 3 de 18/12 juntos; auditoria com cenas irmãs, gênero, conduta e rosto do Yeom; 10 ecos para as escolhas do lote 3
 - [x] Personagem 3D numa janela fixa, sem texto por cima (2026-12-20, pedido do Andre)
+- [x] Corpos adultos com cara de manhwa (Quaternius, CC0), meditação de pernas cruzadas e corpo que muda com a idade (2026-12-21, pedido do Andre)
+- [x] Jornada e eventos sem rolagem: ações em grade, folhas por cima e texto em páginas (2026-12-21, pedido do Andre)
+- [ ] Mundo em volta combinar com os corpos novos (o Andre achou estranho; pacotes de natureza e vila na branch `assets/packs-adultos`)
+- [ ] Arma na mão dos corpos adultos e inimigos humanos com corpo adulto
+- [ ] Abas Cultivo, Mundo e Diário sem rolagem

@@ -18,7 +18,7 @@ import { retrato } from './retrato';
 import { alcunhaAtual, nomeDaAlcunha, perfilConduta } from '../core/conduta';
 import { NOME_EIXO, type Eixo } from '../data/conduta';
 import type { Estado } from '../core/estado';
-import { aviso, avisarAlcunha, barra, esc, janela3d, pct, travarToques, type Ctx } from './comum';
+import { aviso, avisarAlcunha, barra, esc, faseDoJogador, janela3d, pct, travarToques, type Ctx } from './comum';
 
 const ICONES: Record<Ctx['aba'], string> = {
   jornada: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 20l6-14 4 8 3-5 5 11z"/></svg>',
@@ -36,6 +36,7 @@ const ICONE_ACAO: Record<string, string> = {
   lacos: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c1-4 4-6 6-6s5 2 6 6M12 20c1-4 2-6 4-6s5 2 6 6"/>',
   descansar: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   seita: '<path d="M3 5h18M5 9h14M7 5v15M17 5v15"/>',
+  viajar: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
 };
 /** Cor da data no cabeçalho, conforme a estação. */
 const ESTACAO_CLASSE: Record<string, string> = { Primavera: 'primavera', Verão: 'verao', Outono: 'outono', Inverno: 'inverno' };
@@ -79,43 +80,92 @@ function mapa(ctx: Ctx): string {
   return `<div class="quadro mapa"><h3>Mapa de Daeryun</h3><svg viewBox="0 0 320 220" role="img" aria-label="Mapa">${svg}</svg><p class="dica">Toque numa região ligada à sua para viajar.</p></div>`;
 }
 
+/** Folhas da Jornada: o que antes ficava rolando abaixo das ações abre por cima, só quando pedido. */
+type Folha = 'agora' | 'tutorial' | 'viajar' | 'ficha' | 'mercado' | 'seita';
+let folhaAberta: Folha | null = null;
+
+function folha(ctx: Ctx, qual: Folha): string {
+  const s = ctx.estado!;
+  const r = REGIOES[s.regiao];
+  const seitaAqui = SEITAS.find((x) => x.regiao === s.regiao);
+  const minhaAqui = !!s.seita && seitaDe(s.seita)?.regiao === s.regiao;
+  const corpo = (titulo: string, html: string) =>
+    `<div class="folha entra" role="dialog" aria-label="${esc(titulo)}"><div class="folha-topo"><h3>${esc(titulo)}</h3><button class="fechar" data-acao="fechar-folha">Fechar</button></div><div class="folha-corpo">${html}</div></div>`;
+  switch (qual) {
+    case 'tutorial':
+      return corpo(
+        'Primeiros passos',
+        `<p>Cada ação gasta semanas ou meses: escolha bem onde gastar os anos. <b>Meditar</b> enche o Qi; na aba <b>Cultivo</b>, use o Qi para abrir meridianos e, com meridianos suficientes, tente o <b>rompimento</b> para o próximo reino. Explorar leva a lutas; entrar numa seita abre técnicas. O mundo anda sozinho enquanto você vive.</p><button class="botao primario" data-acao="tutorial">Entendi</button>`,
+      );
+    case 'agora':
+      return corpo(
+        r.nome,
+        `${ctx.ultimo ? `<div class="quadro acontecimento"><p>${esc(ctx.ultimo)}</p></div>` : ''}${ctx.noticias.length ? `<div class="quadro"><h3>Enquanto você esteve fora</h3>${ctx.noticias.map((n) => `<p>${esc(n)}</p>`).join('')}</div>` : ''}<div class="quadro corte"><p>${esc(resumoDe(s, s.regiao, r.resumo))}</p></div>`,
+      );
+    case 'viajar': {
+      const rotas = (Object.keys(r.rotas) as RegiaoId[])
+        .map(
+          (d) =>
+            `<button class="botao" data-viajar="${d}">${esc(REGIOES[d].nome)}<small>${semanasViagem(s, d)} semana(s) de ${s.regiao === 'cais' || d === 'cais' ? 'barco' : 'estrada'}${d === 'margens' && s.reino < 2 ? ' · perigo mortal' : ''}</small></button>`,
+        )
+        .join('');
+      return corpo('Viajar', `${mapa(ctx)}<div class="opcoes">${rotas}</div>`);
+    }
+    case 'ficha': {
+      const atr = (Object.keys(NOME_ATRIBUTO) as Atributo[]).map((k) => `<div><b>${Math.floor(s.atributos[k])}</b><span>${NOME_ATRIBUTO[k]}</span></div>`).join('');
+      return corpo('Ficha', `<div class="atributos">${atr}</div><p class="nota">Reputação em ${esc(r.nome)}: ${Math.floor(s.reputacao[s.regiao] ?? 0)}.</p>`);
+    }
+    case 'mercado':
+      return corpo(
+        'Mercado',
+        `<div class="opcoes">${(MERCADO[s.regiao] ?? [])
+          .map(
+            (i) =>
+              `<button class="botao" data-comprar="${i}" ${s.prata < PRECO[i] ? 'disabled' : ''}>${{ remedio: 'Remédio', pilula: 'Pílula de Qi', manual: 'Manual raro' }[i]}<small>${PRECO[i]} de prata · ${{ remedio: 'cura metade', pilula: '+Qi, um pouco de corrupção', manual: 'Mente e Fluxo, 1 por ano' }[i]}</small></button>`,
+          )
+          .join('')}</div><p class="nota">Você tem ${s.prata} de prata.</p>`,
+      );
+    case 'seita':
+      return corpo(
+        'Seita',
+        `<div class="opcoes">${seitaAqui && !s.seita ? `<button class="botao primario" data-acao="seita">${ic('seita')}Pedir entrada<small>${esc(seitaAqui.nome)}</small></button>` : ''}${minhaAqui ? `<button class="botao" data-acao="doar" ${s.prata < PRECO.doacao ? 'disabled' : ''}>Doar à seita<small>${PRECO.doacao} de prata · fortalece a seita</small></button>` : ''}${!podeFundar(s) ? '<button class="botao primario" data-acao="fundar">Fundar a sua própria seita<small>Encerra a vida com o final do Fundador · 150 de prata</small></button>' : ''}</div>`,
+      );
+  }
+}
+
+/** Jornada sem rolagem: o que aconteceu, oito ações e atalhos; o resto abre em folhas. */
 function jornada(ctx: Ctx): string {
   const s = ctx.estado!;
   const r = REGIOES[s.regiao];
   const seitaAqui = SEITAS.find((x) => x.regiao === s.regiao);
-  const atr = (Object.keys(NOME_ATRIBUTO) as Atributo[]).map((k) => `<div><b>${Math.floor(s.atributos[k])}</b><span>${NOME_ATRIBUTO[k]}</span></div>`).join('');
+  const minhaAqui = !!s.seita && seitaDe(s.seita)?.regiao === s.regiao;
   const perigoso = s.regiao === 'margens' && s.reino < 2;
-  const rotas = (Object.keys(r.rotas) as RegiaoId[])
-    .map((d) => `<button class="botao" data-viajar="${d}">${esc(REGIOES[d].nome)}<small>${semanasViagem(s, d)} semana(s) de ${s.regiao === 'cais' || d === 'cais' ? 'barco' : 'estrada'}${d === 'margens' && s.reino < 2 ? ' · perigo mortal' : ''}</small></button>`)
-    .join('');
-  const fundar = podeFundar(s);
   const tutorial = !ctx.legado.tutorialVisto && ctx.legado.vidas.length === 0;
-  return `
-    ${tutorial ? `<div class="quadro evento entra"><h3>Primeiros passos</h3><p>Cada ação gasta semanas ou meses: escolha bem onde gastar os anos. <b>Meditar</b> enche o Qi; na aba <b>Cultivo</b>, use o Qi para abrir meridianos e, com meridianos suficientes, tente o <b>rompimento</b> para o próximo reino. Explorar leva a lutas; entrar numa seita abre técnicas. O mundo anda sozinho enquanto você vive.</p><button class="botao" data-acao="tutorial">Entendi</button></div>` : ''}
-    ${ctx.ultimo ? `<div class="quadro acontecimento entra"><p>${esc(ctx.ultimo)}</p></div>` : ''}
-    ${ctx.noticias.length ? `<div class="quadro entra"><h3>Enquanto você esteve fora</h3>${ctx.noticias.map((n) => `<p>${esc(n)}</p>`).join('')}</div>` : ''}
-    <div class="quadro corte"><h2>${esc(r.nome)}</h2><p>${esc(resumoDe(s, s.regiao, r.resumo))}</p></div>
-    ${!fundar ? '<button class="botao primario" data-acao="fundar">Fundar a sua própria seita<small>Encerra a vida com o final do Fundador · 150 de prata</small></button>' : ''}
-    <div class="atributos">${atr}</div>
-    <div class="grade">
-      <button class="botao" data-treinar="corpo">${ic('corpo')}Treinar o corpo<small>1 mês · Corpo</small></button>
-      <button class="botao qi" data-treinar="fluxo">${ic('meditar')}Meditar<small>1 mês · Fluxo e Qi</small></button>
-      <button class="botao" data-treinar="mente">${ic('estudar')}Estudar<small>1 mês · Mente</small></button>
-      <button class="botao" data-acao="trabalhar">${ic('trabalhar')}Trabalhar<small>1 mês · prata</small></button>
-      <button class="botao" data-acao="explorar">${ic('explorar')}Explorar<small class="${perigoso ? 'aviso-perigo' : ''}">${perigoso ? 'bestas letais!' : `1 mês · risco ${r.perigo}`}</small></button>
-      <button class="botao" data-acao="lacos">${ic('lacos')}Criar laços<small>2 semanas · reputação ${Math.floor(s.reputacao[s.regiao] ?? 0)}</small></button>
-      <button class="botao" data-acao="descansar">${ic('descansar')}Descansar<small>2 semanas</small></button>
-      ${seitaAqui && !s.seita ? `<button class="botao primario" data-acao="seita">${ic('seita')}Pedir entrada<small>${esc(seitaAqui.nome)}</small></button>` : ''}
+  if (tutorial) folhaAberta = 'tutorial';
+  const temSeita = (seitaAqui && !s.seita) || minhaAqui || !podeFundar(s);
+  const temMercado = !!MERCADO[s.regiao]?.length;
+  const acao = (dados: string, icone: string, nome: string, nota: string, extra = '') => `<button class="acao${extra}" ${dados}>${ic(icone)}<span>${nome}</span><small>${nota}</small></button>`;
+  const agoraTitulo = ctx.noticias.length ? 'Enquanto você esteve fora' : 'Agora';
+  const agoraTexto = ctx.noticias.length ? ctx.noticias[0] : (ctx.ultimo ?? resumoDe(s, s.regiao, r.resumo));
+  return `<div class="painel">
+    <button class="agora" data-folha="agora"><b>${agoraTitulo}</b><p>${esc(agoraTexto)}</p></button>
+    <div class="acoes">
+      ${acao('data-treinar="fluxo"', 'meditar', 'Meditar', 'Fluxo e Qi', ' qi')}
+      ${acao('data-treinar="corpo"', 'corpo', 'Treinar', 'Corpo')}
+      ${acao('data-treinar="mente"', 'estudar', 'Estudar', 'Mente')}
+      ${acao('data-acao="trabalhar"', 'trabalhar', 'Trabalhar', 'prata')}
+      ${acao('data-acao="explorar"', 'explorar', 'Explorar', perigoso ? 'letal!' : `risco ${r.perigo}`, perigoso ? ' perigo' : '')}
+      ${acao('data-acao="lacos"', 'lacos', 'Laços', '2 semanas')}
+      ${acao('data-acao="descansar"', 'descansar', 'Descansar', '2 semanas')}
+      ${acao('data-folha="viajar"', 'viajar', 'Viajar', 'mapa')}
     </div>
-    ${
-      MERCADO[s.regiao] || (s.seita && seitaDe(s.seita)?.regiao === s.regiao)
-        ? `<div class="quadro"><h3>Mercado</h3><div class="grade">${(MERCADO[s.regiao] ?? [])
-            .map((i) => `<button class="botao" data-comprar="${i}" ${s.prata < PRECO[i] ? 'disabled' : ''}>${{ remedio: 'Remédio', pilula: 'Pílula de Qi', manual: 'Manual raro' }[i]}<small>${PRECO[i]} de prata · ${{ remedio: 'cura metade', pilula: '+Qi, um pouco de corrupção', manual: 'Mente e Fluxo, 1 por ano' }[i]}</small></button>`)
-            .join('')}${s.seita && seitaDe(s.seita)?.regiao === s.regiao ? `<button class="botao" data-acao="doar" ${s.prata < PRECO.doacao ? 'disabled' : ''}>Doar à seita<small>${PRECO.doacao} de prata · fortalece a seita</small></button>` : ''}</div></div>`
-        : ''
-    }
-    ${mapa(ctx)}
-    <div class="quadro"><h3>Estradas</h3><div class="opcoes">${rotas}</div></div>`;
+    <div class="atalhos">
+      <button data-folha="ficha">Ficha</button>
+      ${temMercado ? '<button data-folha="mercado">Mercado</button>' : ''}
+      ${temSeita ? `<button data-folha="seita" class="${seitaAqui && !s.seita ? 'aceso' : ''}">Seita</button>` : ''}
+      ${podeRomper(s) ? '' : '<button data-aba="cultivo" class="aceso qi">Romper</button>'}
+    </div>
+  </div>${folhaAberta ? folha(ctx, folhaAberta) : ''}`;
 }
 
 const POS_MERIDIANO: [number, number][] = [
@@ -257,25 +307,28 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
   const s = ctx.estado!;
   ctx.palco?.definirModo(ctx.aba === 'cultivo' ? 'cultivo' : 'jogo');
   ctx.palco?.definirRegiao(REGIOES[s.regiao], estacao(s));
-  ctx.palco?.definirJogador(trilhaDe(s), s.reino, TRILHAS[trilhaDe(s)].cor);
+  ctx.palco?.definirJogador(trilhaDe(s), s.reino, TRILHAS[trilhaDe(s)].cor, faseDoJogador(s));
   som.musica(s.regiao);
   const conteudo = { jornada, cultivo, lacos, diario }[ctx.aba](ctx);
   const podeRomperAgora = !podeRomper(s);
   app.innerHTML = `
-    <div class="com-abas tem-janela">
+    <div class="com-abas tem-janela${ctx.aba === 'jornada' ? ' fixa' : ''}">
       <header class="hud">
         <div class="linha"><span class="nome">${esc(s.nome)}</span><span class="reino">${esc(REINOS[s.reino].nome)}</span><button class="menu" data-acao="menu">Menu</button></div>
         <div class="sub"><span>${idade(s)} anos · ${s.prata} de prata${s.seita ? ` · ${esc(seitaDe(s.seita)!.nome)}` : ''}</span><span class="data est-${ESTACAO_CLASSE[estacao(s)] ?? ''}">${esc(dataTexto(s))}</span></div>
         <div class="barras">${barra('Saúde', s.saude, s.saudeMax, '')}${barra('Qi', s.qi, qiMax(s), 'qi', 'hud-qi')}${barra('Corr.', s.corrupcao, 100, 'corr')}</div>
       </header>
       ${janela3d(REGIOES[s.regiao].nome)}
-      <div class="rolavel"><section class="tela desliza">${conteudo}</section></div>
+      ${ctx.aba === 'jornada' ? conteudo : `<div class="rolavel"><section class="tela desliza">${conteudo}</section></div>`}
       <nav class="abas">${(Object.keys(NOME_ABA) as Ctx['aba'][])
         .map((a) => `<button class="aba ${a === ctx.aba ? 'ativa' : ''}" data-aba="${a}">${ICONES[a]}${NOME_ABA[a]}${a === 'cultivo' && podeRomperAgora && ctx.aba !== 'cultivo' ? '<span class="ponto"></span>' : ''}</button>`)
         .join('')}</nav>
     </div>`;
   const hud = app.querySelector<HTMLElement>('.hud')!;
   document.documentElement.style.setProperty('--hud-h', `${hud.offsetHeight}px`);
+  // a janela do personagem fica com toda a altura que o painel da Jornada não usa
+  const painel = app.querySelector<HTMLElement>('.painel');
+  if (painel) document.documentElement.style.setProperty('--painel-h', `${painel.offsetHeight}px`);
 
   const alcunhaAntes = s.alcunha;
   const agir = (r: Resultado, cena?: 'treinar' | 'meditar' | 'andar' | 'estudar') => {
@@ -286,6 +339,7 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
     }
     ctx.ultimo = r.texto;
     ctx.noticias = [];
+    if (folhaAberta !== 'mercado') folhaAberta = null;
     if (cena) ctx.palco?.encenar(cena);
     if (!s.combate && !s.cena) sortearEvento(s);
     if (s.alcunha !== alcunhaAntes) avisarAlcunha(s);
@@ -305,6 +359,7 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
   };
   app.querySelectorAll<HTMLButtonElement>('[data-aba]').forEach((b) =>
     b.addEventListener('click', () => {
+      folhaAberta = null;
       ctx.aba = b.dataset.aba as Ctx['aba'];
       ctx.render();
     }),
@@ -324,7 +379,20 @@ export function telaJogo(ctx: Ctx, app: HTMLElement, irTitulo: () => void): void
     }),
   );
   app.querySelector('[data-acao="trabalhar"]')?.addEventListener('click', () => agir(trabalhar(s), 'andar'));
+  app.querySelectorAll<HTMLButtonElement>('[data-folha]').forEach((b) =>
+    b.addEventListener('click', () => {
+      folhaAberta = b.dataset.folha as Folha;
+      ctx.render();
+    }),
+  );
+  app.querySelector('[data-acao="fechar-folha"]')?.addEventListener('click', () => {
+    if (folhaAberta === 'tutorial') ctx.legado.tutorialVisto = true;
+    folhaAberta = null;
+    ctx.salvarLegado();
+    ctx.render();
+  });
   app.querySelector('[data-acao="tutorial"]')?.addEventListener('click', () => {
+    folhaAberta = null;
     ctx.legado.tutorialVisto = true;
     ctx.salvarLegado();
     ctx.render();

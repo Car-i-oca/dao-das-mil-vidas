@@ -1,5 +1,14 @@
 # DEVLOG do Renascimento (Murim Quest 2.0)
 
+## 2026-12-21 — Corpos adultos, idade e telas sem rolagem (pedido do Andre)
+- **Pedido:** "acho chato ficar scrolando tela" e modelos que lembrem os manhwa do gênero. Depois de dois protótipos (o primeiro, feito por código, perdeu qualidade; o segundo, por cima do KayKit, continuava baixinho), o Andre escolheu testar corpos adultos e aprovou. Também pediu que o corpo mude com a idade.
+- **Corpos adultos:** pacotes grátis da Quaternius (CC0; ver `docs/licencas.md`), subidos pela sessão do PC na branch `assets/packs-adultos` (PR #5, ~980 MB, não vai para o main). `tools/adultos/preparar.mjs` reduz para ~20 MB em `public/modelos/adulto/` e `tools/adultos/mascaras.mjs` grava, por roupa, os triângulos de pele que ficam por baixo do pano. No jogo, `montarAdulto` religa roupa, cabelo e barba ao esqueleto do corpo e usa as animações da Universal Animation Library. Sombra de três tons, olhos sem sombra, contorno fino.
+- **Meditação:** os pacotes só têm "sentado na cadeira"; as pernas se cruzam por código depois da animação (`cruzarPernas`) e o corpo desce até o chão.
+- **Idade:** `faseDaIdade` (criança abaixo de 13, jovem até 18, idoso a 8 anos da velhice do reino). Criança: corpo menor e cabeça proporcionalmente maior; jovem: um pouco mais baixo; idoso: cabelo grisalho, costas curvas e passo mais lento.
+- **Jornada sem rolagem:** painel fixo embaixo (o que acabou de acontecer, 8 ações em grade, atalhos Ficha, Mercado, Seita e Romper); mapa e estradas, mercado, seita, ficha, notícias e primeiros passos abrem numa folha por cima. A janela do personagem fica com toda a altura que sobra (maior em celulares altos).
+- **Evento sem rolagem:** o texto vira páginas que cabem acima das escolhas ("Continuar ▸" e pontinhos), as escolhas ficam fixas embaixo e a janela do 3D com o resto.
+- **Pendências:** o mundo em volta ficou estranho perto dos corpos novos (o Andre notou; os pacotes de natureza e vila já estão na branch de assets); as roupas femininas grátis deixam a barriga de fora; ainda sem arma na mão; inimigos humanos continuam KayKit; as abas Cultivo, Mundo e Diário ainda rolam.
+
 ## 2026-12-20 — Versão única (2.1.0): main, regiões, melhorias de 15/12 e lote 3 de 18/12
 - **Pedido do Andre:** "Eu gostaria que tudo se unisse, em uma versão só", e depois a regra: juntar todos, entender em que ponto do plano estamos, auditar e validar a junção e seguir com a tarefa semanal. Branch `feat/versao-unica`.
 - **O que havia:** `main` (a 2.0 desde 04/12, com combate, 80 eventos, visual CC0 e ecos), `feat/regioes-e-ecos` (PR #2) em cima do `main`, `feat/melhorias-15-12` (PR #3) em cima do #2, a `renascimento` remota parada em 04/12 e já inteira dentro do `main`, e o commit de 18/12 da tarefa semanal, que só existia no `renascimento-2026-12-18.patch` do PC do Andre, feito sobre a `renascimento` de 04/12. As branches `arquivo/v1-dois-modos`, `feat/dois-modos` e `arquivo/v2-reestruturacao` (1.x e Xianxia) ficaram de fora de propósito.
@@ -167,3 +176,4 @@
 - **Feito:** das 78 marcas que o jogo gravava e nenhum evento lia, 9 agora são lidas por eventos novos em `src2/data/eventos-ecos.ts` (Muralha jurada e recusada, a grande tigela e a traição ao Culto, a velha da feira, o arroz do inverno saqueado, a revanche de Eun-ho, o que Pyo vendeu, as cinzas do Tratado). Cada opção muda o estado e o teste que percorre todas as opções cobre os novos. **Texto novo para o Andre revisar.**
 - **Faltou:** ~65 marcas ainda sem leitura (lista em `PLANO.md`).
 - **Build:** `test2` 48 OK · `build` OK · estratégico 200 vidas OK (ritmo e combate iguais).
+

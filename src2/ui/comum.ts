@@ -3,6 +3,9 @@ import { nomeDaAlcunha } from '../core/conduta';
 import type { Armazem } from '../core/save';
 import type { Palco } from '../three/palco';
 import type { Legado } from '../core/legado';
+import { faseDaIdade, type Fase } from '../data/aparencia';
+import { idadeVelhice } from '../core/cultivo';
+import { idade } from '../core/tempo';
 
 export interface Ctx {
   estado: Estado | null;
@@ -112,3 +115,6 @@ export function avisarAlcunha(s: Estado): void {
   const nome = nomeDaAlcunha(s);
   aviso(nome ? `Agora chamam você de ${nome}.` : 'Já não chamam você por nenhum nome.', 'bom');
 }
+
+/** Fase do corpo do personagem pela idade (o 3D muda de criança a idoso). */
+export const faseDoJogador = (s: Estado): Fase => faseDaIdade(idade(s), idadeVelhice(s));

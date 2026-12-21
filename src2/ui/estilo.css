@@ -344,3 +344,40 @@ button:disabled { cursor: default; }
 .sobre.escuro.tem-janela { background: none; }
 .tem-janela .rolavel { background: var(--tinta-2) var(--grao); }
 #palco.na-janela::after { display: none; }
+
+/* Jornada sem rolagem: painel fixo embaixo, janela do personagem com o resto da altura, folhas por cima */
+.com-abas.fixa .janela-3d { height: auto; bottom: calc(var(--barra-abas) + env(safe-area-inset-bottom) + var(--painel-h, 260px)); }
+.painel { position: absolute; left: 0; right: 0; bottom: calc(var(--barra-abas) + env(safe-area-inset-bottom)); z-index: 4; background: var(--tinta-2) var(--grao); padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+.painel .agora { text-align: left; background: var(--papel) var(--grao); border: 3px solid var(--tinta); box-shadow: var(--sombra); padding: 6px 10px; color: var(--texto); font: inherit; width: 100%; }
+.painel .agora b { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--sangue); }
+.painel .agora p { margin: 2px 0 0; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.painel .acoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.painel .acao { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 62px; padding: 4px 2px; background: var(--papel) var(--grao); border: 3px solid var(--tinta); box-shadow: 3px 3px 0 var(--tinta); font: inherit; font-weight: 700; font-size: 13px; color: var(--texto); min-width: 0; }
+.painel .acao:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--tinta); }
+.painel .acao span, .painel .acao small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.painel .acao .ic { width: 22px; height: 22px; }
+.painel .acao small { font-size: 10px; font-weight: 600; opacity: .7; }
+.painel .acao.qi { background: linear-gradient(var(--papel), #dff3fb); }
+.painel .acao.perigo small { color: var(--sangue); opacity: 1; }
+@media (max-width: 340px) { .painel .acao { font-size: 11.5px; } }
+.painel .atalhos { display: flex; gap: 6px; }
+.painel .atalhos button { flex: 1 1 0; min-width: 0; min-height: 36px; background: var(--tinta); color: var(--papel); border: 2px solid var(--papel); font: inherit; font-weight: 700; font-size: 13px; }
+.painel .atalhos .aceso { background: var(--papel); color: var(--tinta); border-color: var(--tinta); }
+.painel .atalhos .aceso.qi { background: var(--qi); }
+.folha { position: absolute; left: 0; right: 0; top: var(--hud-h, 118px); bottom: calc(var(--barra-abas) + env(safe-area-inset-bottom)); z-index: 6; display: flex; flex-direction: column; background: var(--tinta-2) var(--grao); border-top: 3px solid var(--papel); }
+.folha-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 6px; }
+.folha-topo h3 { margin: 0; color: var(--papel); font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folha-topo .fechar { flex: none; min-height: 34px; padding: 0 12px; background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta); font: inherit; font-weight: 700; }
+.folha-corpo { flex: 1; overflow-y: auto; padding: 6px 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.folha-corpo > p { color: var(--papel); margin: 0; line-height: 1.4; }
+.folha-corpo .nota { font-size: 13px; opacity: .85; }
+
+/* Evento sem rolagem: painel embaixo (texto em páginas + escolhas), janela do 3D em cima */
+.sobre.fixa .janela-3d { height: auto; bottom: calc(var(--painel-h, 320px) + max(0px, env(safe-area-inset-bottom))); }
+.painel-evento { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 12px max(10px, env(safe-area-inset-bottom)); background: var(--tinta-2) var(--grao); display: flex; flex-direction: column; gap: 8px; }
+.painel-evento .quadro { margin: 0; }
+.painel-evento .opcoes { margin: 0; }
+.painel-evento .paginas { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+.painel-evento .paginas:empty { display: none; }
+.painel-evento .paginas i { width: 8px; height: 8px; border: 2px solid var(--tinta); border-radius: 50%; }
+.painel-evento .paginas i.on { background: var(--tinta); }

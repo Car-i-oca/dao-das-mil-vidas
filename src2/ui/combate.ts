@@ -3,7 +3,7 @@ import { trilhaDe } from '../core/cultivo';
 import { tecnicaPorId, TRILHAS } from '../data/tecnicas';
 import { aparenciaDaTrilha, type Aparencia } from '../data/aparencia';
 import { nomeTipo } from './cenas';
-import { barra, esc, tremer, type Ctx } from './comum';
+import { barra, esc, faseDoJogador, tremer, type Ctx } from './comum';
 import { som } from '../audio/som';
 
 let arenaDe: Combate | null = null;
@@ -42,7 +42,7 @@ export function telaCombate(ctx: Ctx, app: HTMLElement): void {
   const c = s.combate!;
   if (arenaDe !== c) {
     arenaDe = c;
-    ctx.palco?.definirJogador(trilhaDe(s), s.reino, TRILHAS[trilhaDe(s)].cor);
+    ctx.palco?.definirJogador(trilhaDe(s), s.reino, TRILHAS[trilhaDe(s)].cor, faseDoJogador(s));
     ctx.palco?.arenaIniciar(aparenciaInimigo(c));
   }
   const j = c.jogador;

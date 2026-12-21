@@ -7,6 +7,8 @@ import { eventoAberto, eventosPossiveis, resolverEvento, sortearEvento } from '.
 import { EVENTOS } from '../src2/data/eventos';
 import { NPCS } from '../src2/data/npcs';
 import { temRosto } from '../src2/ui/retrato';
+import { aparenciaDaTrilha, faseDaIdade } from '../src2/data/aparencia';
+import { existsSync } from 'node:fs';
 import { LOTE3 } from '../src2/data/eventos-lote3';
 import { PARES_DE_IRMAS } from '../src2/data/cenas-irmas';
 import { EVENTOS_ECOS_5 } from '../src2/data/eventos-ecos-5';
@@ -984,6 +986,25 @@ teste('ecos do lote 3: só aparecem anos depois da escolha que os chama', () => 
 
 teste('toda pessoa da aba Laços tem rosto próprio', () => {
   for (const n of NPCS) assert.ok(temRosto(n.id), `${n.id} sem rosto`);
+});
+
+teste('corpo adulto: toda trilha tem as peças e a máscara da pele no pacote do jogo', () => {
+  for (const t of ['lamina', 'punho', 'lua', 'vento', 'andarilho', 'qualquer']) {
+    const ad = aparenciaDaTrilha(t).adulto!;
+    const pecas = [`corpo-${ad.corpo}.glb`, `roupa-${ad.roupa}-${ad.corpo}.glb`, `cabelo-${ad.cabelo}.glb`, `mascara-${ad.corpo}-${ad.roupa}.json`, 'animacoes-1.glb', 'animacoes-2.glb'];
+    if (ad.barba) pecas.push('barba.glb');
+    for (const p of pecas) assert.ok(existsSync(`public/modelos/adulto/${p}`), `${t}: falta ${p}`);
+  }
+});
+
+teste('fase do corpo pela idade: criança, jovem, adulto e idoso (velhice mais tarde para quem cultiva)', () => {
+  assert.equal(faseDaIdade(10, 55), 'crianca');
+  assert.equal(faseDaIdade(15, 55), 'jovem');
+  assert.equal(faseDaIdade(30, 55), 'adulto');
+  assert.equal(faseDaIdade(50, 55), 'idoso');
+  assert.equal(faseDaIdade(50, 55 + 3 * 12), 'adulto');
+  const s = criarPersonagem(base);
+  assert.equal(faseDaIdade(15, idadeVelhice(s)), 'jovem');
 });
 
 console.log(`\n${n} testes passaram.`);
