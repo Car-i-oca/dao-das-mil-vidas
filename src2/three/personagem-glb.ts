@@ -39,12 +39,35 @@ interface Receita {
  * cabelo são religados aos ossos do corpo, e as animações valem para qualquer combinação.
  */
 const ANIMACOES_ADULTO = ['adulto/animacoes-1.glb', 'adulto/animacoes-2.glb'];
+const mascaras = new Map<string, Promise<number[] | null>>();
+function mascaraDaPele(ad: Adulto): Promise<number[] | null> {
+  const chave = `${ad.corpo}-${ad.roupa}`;
+  let p = mascaras.get(chave);
+  if (!p) {
+    p = fetch(`${CAMINHO}adulto/mascara-${chave}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => (j ? (j.esconder as number[]) : null)).catch(() => null);
+    mascaras.set(chave, p);
+  }
+  return p;
+}
 async function montarAdulto(ad: Adulto): Promise<{ scene: THREE.Group; animations: THREE.AnimationClip[] }> {
   const nomes = [`adulto/corpo-${ad.corpo}.glb`, `adulto/roupa-${ad.roupa}-${ad.corpo}.glb`, `adulto/cabelo-${ad.cabelo}.glb`];
   if (ad.barba) nomes.push('adulto/barba.glb');
   const [corpo, ...pecas] = await Promise.all(nomes.map(carregar));
   const anims = await Promise.all(ANIMACOES_ADULTO.map(carregar));
+  const mascara = await mascaraDaPele(ad);
   const modelo = SkeletonUtils.clone(corpo.scene) as THREE.Group;
+  // a pele que fica por baixo da roupa não é desenhada (tools/adultos/mascaras.mjs)
+  modelo.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isSkinnedMesh || !/^MI_Superhero/.test((m.material as THREE.Material).name) || !mascara) return;
+    const g = m.geometry.clone();
+    const idx = g.getIndex()!;
+    const fora = new Set(mascara);
+    const novo: number[] = [];
+    for (let t = 0; t < idx.count / 3; t++) if (!fora.has(t)) novo.push(idx.getX(t * 3), idx.getX(t * 3 + 1), idx.getX(t * 3 + 2));
+    g.setIndex(novo);
+    m.geometry = g;
+  });
   const ossos = new Map<string, THREE.Bone>();
   let pai: THREE.Object3D = modelo;
   modelo.traverse((o) => {
