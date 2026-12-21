@@ -3,7 +3,7 @@
  * Abre com index.html?mock=jornada | evento | evento-opcoes | personagem. Não mexe em save nenhum.
  */
 import { REGIOES } from '../data/regioes';
-import { aparenciaDaTrilha } from '../data/aparencia';
+import { aparenciaDaTrilha, type Fase } from '../data/aparencia';
 import type { Ctx } from './comum';
 
 const ic = (d: string) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -69,9 +69,11 @@ export function mostrarMock(ctx: Ctx, app: HTMLElement, qual: string): void {
   est.textContent = CSS;
   document.head.append(est);
   const palco = ctx.palco;
-  const trilha = new URLSearchParams(location.search).get('trilha') ?? 'lamina';
+  const q = new URLSearchParams(location.search);
+  const trilha = q.get('trilha') ?? 'lamina';
+  const fase = (q.get('fase') ?? 'adulto') as Fase;
   palco?.definirRegiao(REGIOES.ohak, 'Primavera');
-  palco?.definirJogador(trilha, 2, 0x9fe6a0);
+  palco?.definirJogador(trilha, 2, 0x9fe6a0, fase);
   palco?.definirModo(qual === 'personagem' || qual === 'meditar' ? 'cultivo' : 'jogo');
   if (qual === 'personagem') palco?.dePe();
   if (qual === 'luta') palco?.arenaIniciar({ ...aparenciaDaTrilha('punho'), adulto: { corpo: 'm', roupa: 'patrulheiro', cabelo: 'raspado', barba: true } });

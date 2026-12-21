@@ -53,11 +53,11 @@ const verificar = () => {
       await p.waitForTimeout(600);
     };
     // protótipo: telas sem rolagem e personagem no traço de manhwa
-    for (const m of ['personagem', 'personagem&trilha=lua', 'personagem&trilha=punho', 'personagem&trilha=vento', 'meditar', 'luta', 'jornada', 'evento-opcoes']) {
+    for (const m of ['personagem&fase=crianca', 'personagem&fase=jovem', 'personagem', 'personagem&fase=idoso', 'personagem&trilha=lua&fase=idoso', 'meditar&fase=idoso', 'luta', 'jornada']) {
       await p.goto(`${base}/index.html?mock=${m}`);
       await p.waitForTimeout(m === 'luta' ? 5000 : 4500);
       await shot(`00-mock-${m.replace(/[&=]/g, '-')}`);
-      if (m === 'personagem') console.log('DEPURAR', w, await p.evaluate(() => window.depurar && window.depurar()));
+      if (m.startsWith('personagem')) console.log('DEPURAR', w, await p.evaluate(() => window.depurar && window.depurar()));
     }
     if ((process.env.GITHUB_REF_NAME || '').includes('prototipo')) { console.log(w, h, 'erros JS:', erros.length ? erros.slice(0, 3) : 'nenhum'); await ctx.close(); continue; } // protótipo: só as telas do mock
     await p.goto(`${base}/index.html`);

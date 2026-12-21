@@ -21,6 +21,17 @@ export interface Adulto {
   roupa: 'campones' | 'patrulheiro';
   cabelo: 'longo' | 'coques' | 'repartido' | 'raspado';
   barba?: boolean;
+  /** Fase da vida: muda o tamanho, a cabeça, o cabelo e a postura do mesmo corpo. */
+  fase?: Fase;
+}
+
+export type Fase = 'crianca' | 'jovem' | 'adulto' | 'idoso';
+/** Fase do corpo pela idade; a velhice chega mais tarde para quem cultiva (ver idadeVelhice). */
+export function faseDaIdade(anos: number, velhice: number): Fase {
+  if (anos < 13) return 'crianca';
+  if (anos < 19) return 'jovem';
+  if (anos >= velhice - 8) return 'idoso';
+  return 'adulto';
 }
 
 /** Protótipo: corpo adulto de cada caminho. */
@@ -36,8 +47,8 @@ const ADULTO_DA_TRILHA: Record<string, Adulto> = {
 const MODELO_DA_TRILHA: Record<string, string> = { lamina: 'cavaleiro', punho: 'barbaro', lua: 'mago', vento: 'encapuzado', andarilho: 'ladino' };
 
 /** Aparência a partir da trilha (cores e arma de cada caminho). */
-export function aparenciaDaTrilha(trilha: string, cabelo = 0x15121a): Aparencia {
-  const base = { cabelo, pele: 0xf1c9a5, besta: false, escala: 1, modelo: MODELO_DA_TRILHA[trilha] ?? 'ladino', estilo: 'manhwa' as const, adulto: ADULTO_DA_TRILHA[trilha] ?? ADULTO_DA_TRILHA.andarilho };
+export function aparenciaDaTrilha(trilha: string, cabelo = 0x15121a, fase: Fase = 'adulto'): Aparencia {
+  const base = { cabelo, pele: 0xf1c9a5, besta: false, escala: 1, modelo: MODELO_DA_TRILHA[trilha] ?? 'ladino', estilo: 'manhwa' as const, adulto: { ...(ADULTO_DA_TRILHA[trilha] ?? ADULTO_DA_TRILHA.andarilho), fase } };
   switch (trilha) {
     case 'lamina':
       return { ...base, roupa: 0x9aa0ab, faixa: 0x3a5f8f, arma: 'espada' };

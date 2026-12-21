@@ -8,7 +8,7 @@ import { comTinta, toon } from './materiais';
 import { Particulas } from './particulas';
 import { Ondas } from './ondas';
 import { criarPersonagem, type Personagem } from './personagem';
-import { aparenciaDaTrilha, type Aparencia } from '../data/aparencia';
+import { aparenciaDaTrilha, type Aparencia, type Fase } from '../data/aparencia';
 
 /**
  * Palco 3D: o mundo (terreno partido pela Fenda, cenário da região, o cultivador)
@@ -26,7 +26,7 @@ export interface Palco {
   /** Cores e clima da região; a estação puxa as cores (outono mais quente, inverno com geada). */
   definirRegiao(r: Regiao, estacao?: string): void;
   definirModo(m: Modo): void;
-  definirJogador(trilha: string, reino: number, cor: number): void;
+  definirJogador(trilha: string, reino: number, cor: number, fase?: Fase): void;
   romper(sucesso: boolean, cor: number): void;
   /** Pequena encenação da ação da Jornada (treinar, meditar, andar). */
   encenar(acao: 'treinar' | 'meditar' | 'andar' | 'estudar'): void;
@@ -472,13 +472,13 @@ export function criarPalco(alvo: HTMLElement): Palco {
       if (modo === 'arena' && m !== 'arena') this.arenaSair();
       modo = m;
     },
-    definirJogador(trilha, reino, cor) {
+    definirJogador(trilha, reino, cor, fase = 'adulto') {
       reinoJogador = reino;
       corJogador = cor;
-      const chave = `${trilha}`;
+      const chave = `${trilha}:${fase}`;
       if ((jogador.grupo.userData.trilha as string) === chave) return;
       cena.remove(jogador.grupo);
-      jogador = criarPersonagem(aparenciaDaTrilha(trilha));
+      jogador = criarPersonagem(aparenciaDaTrilha(trilha, undefined, fase));
       jogador.grupo.userData.trilha = chave;
       cena.add(jogador.grupo);
       colocarMeditando();

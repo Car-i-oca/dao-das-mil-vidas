@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Acao, Aparencia, Personagem } from './personagem';
-import type { Adulto } from '../data/aparencia';
+import type { Adulto, Fase } from '../data/aparencia';
 import { comTinta, rampaToon } from './materiais';
 
 /**
@@ -188,6 +188,27 @@ function cruzarPernas(modelo: THREE.Object3D, raiz: THREE.Object3D, alturaChao: 
   return descer;
 }
 
+/** O que cada fase da vida muda no corpo adulto: altura, cabeça, postura e passo. */
+const FASES: Record<Fase, { altura: number; cabeca: number; curva: number; passo: number }> = {
+  crianca: { altura: 0.6, cabeca: 1.32, curva: 0, passo: 1.4 },
+  jovem: { altura: 0.93, cabeca: 1.05, curva: 0, passo: 1.3 },
+  adulto: { altura: 1, cabeca: 1, curva: 0, passo: 1.3 },
+  idoso: { altura: 0.97, cabeca: 1, curva: 0.32, passo: 0.9 },
+};
+const _eixo = new THREE.Vector3();
+/** Curva um osso para a frente (eixo x do modelo), depois da animação: costas do idoso. */
+function curvar(modelo: THREE.Object3D, osso: THREE.Object3D | undefined, angulo: number) {
+  if (!osso || !angulo) return;
+  modelo.updateWorldMatrix(true, false);
+  _eixo.set(1, 0, 0).applyQuaternion(modelo.getWorldQuaternion(_q));
+  const giro = new THREE.Quaternion().setFromAxisAngle(_eixo, angulo);
+  osso.updateWorldMatrix(true, false);
+  const mundo = osso.getWorldQuaternion(new THREE.Quaternion()).premultiply(giro);
+  osso.parent!.getWorldQuaternion(_qp);
+  osso.quaternion.copy(_qp.invert().multiply(mundo));
+  osso.updateWorldMatrix(false, true);
+}
+
 const DURACAO_PADRAO = 0.6;
 
 /** Sombra de dois tons, dura, como a retícula chapada dos manhwa de murim. */
@@ -301,7 +322,7 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
   const receita = RECEITAS[receitaId];
   const grupo = new THREE.Group();
   const peito = new THREE.Object3D();
-  peito.position.set(0, receita.medida === 'altura' ? 1.35 * a.escala : 0.8, receita.medida === 'altura' ? 0.1 : 0.5);
+  peito.position.set(0, receita.medida === 'altura' ? 1.35 * a.escala * (receita.adulto ? FASES[a.adulto?.fase ?? 'adulto'].altura : 1) : 0.8, receita.medida === 'altura' ? 0.1 : 0.5);
   grupo.add(peito);
 
   let acao: Acao = 'parado';
@@ -320,6 +341,8 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
   let tempo = 0;
   let modeloAdulto: THREE.Object3D | null = null;
   let baseY = 0;
+  const fase = FASES[(receita.adulto && a.adulto?.fase) || 'adulto'];
+  let ossosFase: { cabeca?: THREE.Object3D; costas?: THREE.Object3D; pescoco?: THREE.Object3D } = {};
 
   const tocar = (nova: Acao, duracao?: number) => {
     acao = nova;
@@ -337,7 +360,7 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
     alvo.clampWhenFinished = !info.laco;
     if (!info.laco && duracao) alvo.timeScale = alvo.getClip().duration / duracao;
     else if (!info.laco) alvo.timeScale = Math.max(1, alvo.getClip().duration / (nova === 'golpe' ? 0.5 : DURACAO_PADRAO + 0.2));
-    else alvo.timeScale = nova === 'andar' ? 1.3 : 1;
+    else alvo.timeScale = nova === 'andar' ? (receita.adulto ? fase.passo : 1.3) : 1;
     alvo.play();
     if (antes && antes !== alvo) antes.crossFadeTo(alvo, 0.12, false);
     atual = alvo;
@@ -361,7 +384,7 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
       // as feras ganham a cor do modelo do jogo (lobo roxo, cobra do arrozal...) misturada à cor original
       let cor = receita.medida === 'maior' ? velho.color.clone().lerp(new THREE.Color(a.roupa), 0.6) : velho.color;
       // cabelo dos corpos adultos: a textura dá os fios, a cor vem da aparência
-      if (receita.adulto && /^MI_Hair/.test(velho.name)) cor = new THREE.Color(a.cabelo).offsetHSL(0, 0, 0.12);
+      if (receita.adulto && /^MI_Hair/.test(velho.name)) cor = fase.curva ? new THREE.Color(0xcfcac4) : new THREE.Color(a.cabelo).offsetHSL(0, 0, 0.12);
       // roupa dos corpos adultos puxa para a cor do caminho (e não se confunde com a pele)
       if (receita.adulto && /^MI_(Peasant|Ranger)/.test(velho.name)) cor = new THREE.Color(0xffffff).lerp(new THREE.Color(a.roupa), 0.5);
       malha.material = new THREE.MeshToonMaterial({ map: velho.map ?? null, color: cor, gradientMap: receita.adulto ? rampaPele() : rampa, vertexColors: !!malha.geometry.attributes.color });
@@ -390,7 +413,7 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
     modelo.updateMatrixWorld(true);
     const caixa = new THREE.Box3().setFromObject(modelo);
     const dim = receita.medida === 'altura' ? caixa.max.y - caixa.min.y : Math.max(caixa.max.x - caixa.min.x, caixa.max.y - caixa.min.y, caixa.max.z - caixa.min.z);
-    const k = (receita.alvo * (receita.medida === 'altura' ? a.escala : Math.min(1.2, a.escala))) / Math.max(0.1, dim);
+    const k = (receita.alvo * (receita.adulto ? fase.altura : 1) * (receita.medida === 'altura' ? a.escala : Math.min(1.2, a.escala))) / Math.max(0.1, dim);
     modelo.scale.setScalar(k);
     const dimMax = Math.max(caixa.max.x - caixa.min.x, caixa.max.y - caixa.min.y, caixa.max.z - caixa.min.z);
     for (const { malha, esp } of tintas) {
@@ -405,6 +428,7 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
     if (receita.adulto) {
       modeloAdulto = modelo;
       baseY = modelo.position.y;
+      ossosFase = { cabeca: modelo.getObjectByName('Head'), costas: modelo.getObjectByName('spine_02'), pescoco: modelo.getObjectByName('neck_01') };
     }
     if (manhwa && !receita.adulto) {
       ossoCabeca = modelo.getObjectByName('head') ?? null;
@@ -441,7 +465,12 @@ export function criarPersonagemGlb(receitaId: string, a: Aparencia): Personagem 
       tempo += dt;
       if (modeloAdulto) {
         modeloAdulto.position.y = baseY;
-        if (acao === 'meditar' && atual?.getClip().name.includes('Sitting')) cruzarPernas(modeloAdulto, modeloAdulto, 0, receita.alvo * a.escala);
+        if (acao === 'meditar' && atual?.getClip().name.includes('Sitting')) cruzarPernas(modeloAdulto, modeloAdulto, 0, receita.alvo * a.escala * fase.altura);
+        if (fase.cabeca !== 1) ossosFase.cabeca?.scale.setScalar(fase.cabeca);
+        if (fase.curva) {
+          curvar(modeloAdulto, ossosFase.costas, fase.curva);
+          curvar(modeloAdulto, ossosFase.pescoco, -fase.curva * 0.6); // olha para a frente, não para o chão
+        }
       }
       if (ossoCabeca) ossoCabeca.scale.setScalar(CABECA_MANHWA);
       if (rabo) rabo.rotation.z = Math.sin(tempo * 1.7) * 0.08;
