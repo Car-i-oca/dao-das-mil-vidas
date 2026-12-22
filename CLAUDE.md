@@ -6,14 +6,7 @@ A 1.x está preservada na branch `arquivo/v1` e na tag `v1-final` (e `arquivo/v1
 ## Antes de qualquer coisa
 Leia `docs/renascimento/roteiro.md`, `arquitetura.md`, `mundo.md` e as 2 últimas entradas de `DEVLOG.md`. Leia trechos com rg; não abra arquivos grandes inteiros.
 
-## Mapa de pastas
-- `index.html`, `vite.config.ts`, `tsconfig.json`: entrada e build (saída em `dist/`).
-- `src2/core/`: lógica pura (rng, estado, tempo, save, cultivo, combate, eventos, efeitos, mundo, legado). Sem DOM nem Three.
-- `src2/data/`: conteúdo escrito à mão (regiões, eventos, seitas, técnicas, inimigos, NPCs).
-- `src2/ui/`: telas DOM e CSS. `src2/audio/`: som sintetizado. `src2/three/`: palco 3D.
-- `sim2/`: testes (`teste.ts`), bots (`bot.ts`, `estrategico.ts`) e saves para o e2e (`saves-e2e.ts`).
-- `tools/e2e2/telas.cjs`: prints nos 4 tamanhos de celular. `docs/renascimento/`: visão, mundo, arquitetura, roteiro, DEVLOG.
-- `capacitor.config.json` (appId `app.cultivo.jogo`, nome "Murim Quest", webDir `dist`), `assets/` (ícones do APK), `public/sw.js` (limpa o service worker da 1.x).
+`src2/core/` é lógica pura: sem DOM nem Three.
 
 ## Comandos
 - `npm run dev`: servidor local. `npm run build` (ou `build2`): tsc + vite.
