@@ -1,5 +1,10 @@
 # DEVLOG do Renascimento (Murim Quest 2.0)
 
+## 2026-12-22 — CLAUDE.md mais curto
+- **Feito:** o mapa de pastas saiu do `CLAUDE.md` (dá para ver pelo próprio repositório); ficou só a regra de que `src2/core/` não usa DOM nem Three.
+- **Faltou:** nada.
+- **Build:** `test2` 50 OK · `build` OK · estratégico 200 vidas OK.
+
 ## 2026-12-11 (execução semanal agendada) — F10: ecos de escolhas antigas
 - **Contexto:** a 2.0 já é o `main` desde 04/12. O prompt agendado ainda manda trabalhar em `renascimento` e nunca fazer merge em `main`; o `CLAUDE.md` manda trabalhar em `feat/...` e fazer merge no `main`. Para não arriscar nenhum dos dois, o trabalho ficou na branch `feat/ecos`, sem merge: o Andre decide se entra no `main` (que gera o APK).
 - **Feito:** lote 6 de eventos (`src2/data/eventos-ecos.ts`), com 17 "ecos": escolhas que antes só deixavam uma marca no personagem agora voltam de 1 a 5 anos depois, na região certa (a caixa lacrada de Harin, o rapaz do cais que vigia uma barcaça do Culto, a agulha da peregrina reconhecida no Bambuzal, o salvo-conduto no portão fechado de Yeonseong, a febre nas palafitas para quem aprendeu o caldo, o mercador de ossos roubado, os Mok descobrindo o veio de mica, o pedágio nas trilhas vendidas, o sino de gelo desafinado, a fera do ninho poupado que salva você e a mãe do ninho quebrado que caça você, os lobos da névoa e a presa, o desenho mostrado ao Abade, o febril acalmado no ritmo da chama, o irmão do febril abandonado, o cartaz em Yeonseong para quem saqueou a fronteira, e Yoo-seul de volta como sacerdotisa). Cada um é agendado na opção que deixa a marca e confere a marca antes de acontecer; algumas opções tiram a marca (vender a carta, devolver a agulha, queimar o desenho, jogar a presa).
